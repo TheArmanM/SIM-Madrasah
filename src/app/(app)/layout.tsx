@@ -15,6 +15,8 @@ const MENU = [
   { href: "/absensi/guru", label: "Absensi Guru" },
   { href: "/jurnal", label: "Jurnal Mengajar" },
   { href: "/kalender", label: "Kalender Akademik" },
+  { href: "/nilai", label: "Penilaian" },
+  { href: "/rapor", label: "Rapor" },
 ];
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
@@ -23,7 +25,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen">
-      <aside className="flex w-60 shrink-0 flex-col bg-emerald-950 text-emerald-50">
+      <aside className="flex w-60 shrink-0 flex-col bg-emerald-950 text-emerald-50 print:hidden">
         <div className="border-b border-emerald-900 px-5 py-5">
           <p className="text-lg font-bold">SIM Madrasah</p>
           <p className="mt-0.5 truncate text-xs text-emerald-300">
@@ -63,7 +65,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           </form>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 px-8 py-8">{children}</main>
+      <main className="min-w-0 flex-1 px-8 py-8 print:px-0 print:py-0">{children}</main>
     </div>
   );
 }

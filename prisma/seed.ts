@@ -226,6 +226,80 @@ async function main() {
         },
       });
     }
+    // Tahap 3: KKM, komponen nilai, nilai, dan sikap rapor contoh.
+    await prisma.kkmMapel.upsert({
+      where: {
+        madrasahId_mataPelajaranId: {
+          madrasahId: madrasah.id,
+          mataPelajaranId: mapel.id,
+        },
+      },
+      update: { kkm: 75 },
+      create: { madrasahId: madrasah.id, mataPelajaranId: mapel.id, kkm: 75 },
+    });
+
+    const komponenContoh = [
+      { nama: "Tugas 1", jenis: "TUGAS" as const, bobot: 40, nilai: 85 },
+      { nama: "UTS", jenis: "UTS" as const, bobot: 60, nilai: 90 },
+    ];
+    for (const k of komponenContoh) {
+      let komponen = await prisma.komponenNilai.findFirst({
+        where: {
+          madrasahId: madrasah.id,
+          semesterId: semester.id,
+          rombelId: rombel.id,
+          mataPelajaranId: mapel.id,
+          nama: k.nama,
+        },
+      });
+      komponen ??= await prisma.komponenNilai.create({
+        data: {
+          madrasahId: madrasah.id,
+          semesterId: semester.id,
+          rombelId: rombel.id,
+          mataPelajaranId: mapel.id,
+          guruId: guru.id,
+          nama: k.nama,
+          jenis: k.jenis,
+          bobot: k.bobot,
+        },
+      });
+      await prisma.nilaiSiswa.upsert({
+        where: {
+          komponenNilaiId_siswaId: {
+            komponenNilaiId: komponen.id,
+            siswaId: siswa.id,
+          },
+        },
+        update: { nilai: k.nilai },
+        create: {
+          madrasahId: madrasah.id,
+          komponenNilaiId: komponen.id,
+          siswaId: siswa.id,
+          nilai: k.nilai,
+        },
+      });
+    }
+
+    await prisma.sikapRapor.upsert({
+      where: {
+        madrasahId_siswaId_semesterId: {
+          madrasahId: madrasah.id,
+          siswaId: siswa.id,
+          semesterId: semester.id,
+        },
+      },
+      update: {},
+      create: {
+        madrasahId: madrasah.id,
+        siswaId: siswa.id,
+        semesterId: semester.id,
+        predikatSikap: "B",
+        deskripsiSikap: "Menunjukkan sikap baik dan bertanggung jawab.",
+        ekstrakurikuler: "Pramuka (Baik)",
+        catatanWali: "Pertahankan semangat belajarnya.",
+      },
+    });
   }
 
   const agendaAda = await prisma.agendaMadrasah.findFirst({

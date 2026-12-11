@@ -45,7 +45,21 @@ Rancangan lengkapnya ada di [docs/blueprint.md](docs/blueprint.md).
 - Dashboard menampilkan jadwal hari ini, ringkasan absensi, dan agenda
   berikutnya
 
-Tahap berikutnya: penilaian dan rapor.
+**Tahap 3 (penilaian & rapor) selesai di-scaffold:**
+
+- KKM per mata pelajaran dan komponen nilai berbobot (tugas, ulangan,
+  UTS, UAS, praktik) per rombel/semester aktif (`/nilai`)
+- Input nilai massal per komponen dengan rata-rata kelas
+  (`/nilai/input`), nilai akhir tertimbang bobot yang dinormalisasi
+- Rekap nilai akhir siswa × mata pelajaran beserta peringkat rombel
+  (`/nilai/rekap`)
+- Rapor semester per siswa: nilai akhir, predikat, KKM, ketuntasan,
+  rekap kehadiran, sikap/ekstrakurikuler/catatan wali, siap cetak
+  (`/rapor`)
+- Kenaikan kelas massal antar-rombel dan penandaan lulus
+  (`/rapor/kenaikan`)
+
+Tahap berikutnya: PPDB.
 
 ## Menjalankan secara lokal
 
