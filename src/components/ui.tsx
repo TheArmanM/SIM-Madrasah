@@ -8,18 +8,34 @@ export function PageTitle({
   description?: string;
 }) {
   return (
-    <div className="mb-6">
-      <h1 className="text-2xl font-bold text-emerald-950">{title}</h1>
+    <div className="animate-naik mb-6">
+      <h1 className="font-serif text-[28px] font-bold leading-tight text-emerald-950">
+        {title}
+      </h1>
+      <span
+        aria-hidden="true"
+        className="mt-2 block h-1 w-14 rounded-full bg-gradient-to-r from-amber-400 to-amber-500"
+      />
       {description ? (
-        <p className="mt-1 text-sm text-slate-600">{description}</p>
+        <p className="mt-2.5 max-w-3xl text-sm leading-relaxed text-slate-600">
+          {description}
+        </p>
       ) : null}
     </div>
   );
 }
 
-export function Card({ children }: { children: ReactNode }) {
+export function Card({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section
+      className={`rounded-2xl border border-emerald-900/[0.07] bg-white p-5 shadow-[0_2px_16px_-6px_rgba(2,44,34,0.14)] transition-shadow duration-300 hover:shadow-[0_10px_32px_-12px_rgba(2,44,34,0.22)] print:rounded-none print:border-0 print:shadow-none ${className}`}
+    >
       {children}
     </section>
   );
@@ -28,7 +44,13 @@ export function Card({ children }: { children: ReactNode }) {
 export function ErrorBanner({ message }: { message?: string }) {
   if (!message) return null;
   return (
-    <p className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+    <p
+      role="alert"
+      className="animate-naik mb-4 flex items-start gap-2.5 rounded-2xl border border-red-200/80 bg-gradient-to-r from-red-50 to-rose-50/60 px-4 py-3 text-sm text-red-800 shadow-sm"
+    >
+      <span aria-hidden="true" className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-100 text-xs font-bold text-red-700">
+        !
+      </span>
       {message}
     </p>
   );
@@ -37,17 +59,23 @@ export function ErrorBanner({ message }: { message?: string }) {
 export function SuccessBanner({ message }: { message?: string }) {
   if (!message) return null;
   return (
-    <p className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+    <p
+      role="status"
+      className="animate-naik mb-4 flex items-start gap-2.5 rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50 to-teal-50/60 px-4 py-3 text-sm text-emerald-900 shadow-sm"
+    >
+      <span aria-hidden="true" className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[11px] font-bold text-white">
+        ✓
+      </span>
       {message}
     </p>
   );
 }
 
 export const inputClass =
-  "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100";
-export const labelClass = "mb-1 block text-sm font-medium text-slate-700";
+  "w-full rounded-xl border border-slate-300/90 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-[inset_0_1px_2px_rgba(2,44,34,0.04)] outline-none transition duration-300 placeholder:text-slate-400 hover:border-emerald-300 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10 disabled:bg-slate-50 disabled:text-slate-500";
+export const labelClass = "mb-1.5 block text-sm font-medium text-slate-700";
 export const buttonClass =
-  "rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-emerald-700 to-emerald-900 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-emerald-900/20 transition duration-300 hover:-translate-y-px hover:shadow-lg hover:shadow-emerald-900/25 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 active:translate-y-0 disabled:pointer-events-none disabled:opacity-60 print:hidden";
 
 export function Field({
   label,
@@ -67,17 +95,45 @@ export function Field({
 export function EmptyRow({ colSpan, text }: { colSpan: number; text: string }) {
   return (
     <tr>
-      <td colSpan={colSpan} className="px-3 py-6 text-center text-slate-500">
-        {text}
+      <td colSpan={colSpan} className="px-3 py-10 text-center">
+        <span aria-hidden="true" className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="h-5 w-5">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5Z" />
+            <path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" />
+          </svg>
+        </span>
+        <span className="text-sm text-slate-500">{text}</span>
       </td>
     </tr>
   );
 }
 
-export const tableClass = "w-full text-left text-sm";
+export const tableClass = "w-full text-left text-sm [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-emerald-50/60";
 export const thClass =
-  "border-b border-slate-200 px-3 py-2 font-semibold text-slate-700";
-export const tdClass = "border-b border-slate-100 px-3 py-2 text-slate-800";
+  "sticky top-0 z-[1] border-b border-emerald-100 bg-emerald-50/95 px-3 py-2.5 text-xs font-bold uppercase tracking-wide text-emerald-900 backdrop-blur first:rounded-tl-xl last:rounded-tr-xl print:static print:bg-white";
+export const tdClass = "border-b border-slate-100 px-3 py-2.5 text-slate-800";
+
+/** Badge status berwarna lembut; warna dipilih dari kata kunci status. */
+export function StatusBadge({ children }: { children: ReactNode }) {
+  const teks = String(children).toLowerCase();
+  const warna =
+    /(lunas|aktif|hadir|diterima|disetujui|tuntas|baik|selesai|dikembalikan)/.test(teks) &&
+    !/(belum|tidak|nonaktif)/.test(teks)
+      ? "bg-emerald-50 text-emerald-800 ring-emerald-200"
+      : /(belum|terdaftar|menunggu|sebagian|cadangan|izin|sakit|terlambat|dipinjam)/.test(teks)
+        ? "bg-amber-50 text-amber-800 ring-amber-200"
+        : /(ditolak|alpa|rusak|batal|nonaktif|gagal)/.test(teks)
+          ? "bg-red-50 text-red-700 ring-red-200"
+          : "bg-slate-100 text-slate-700 ring-slate-200";
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${warna}`}
+    >
+      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />
+      {children}
+    </span>
+  );
+}
 
 /** Tombol Edit (form terisi dalam <details>) + Hapus berkonfirmasi checkbox. */
 export function EditHapus({
@@ -96,42 +152,42 @@ export function EditHapus({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-1">
-      <details>
-        <summary className="cursor-pointer rounded-md border border-slate-300 px-2 py-1 text-center text-xs font-semibold text-slate-700">
+    <div className="flex flex-col gap-1.5 print:hidden">
+      <details className="group">
+        <summary className="cursor-pointer list-none rounded-lg border border-emerald-200 bg-emerald-50/60 px-2.5 py-1.5 text-center text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-emerald-600 [&::-webkit-details-marker]:hidden">
           Edit
         </summary>
         <form
           action={editAction}
-          className="mt-2 w-64 space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-3"
+          className="animate-naik mt-2 w-64 space-y-3 rounded-2xl border border-emerald-100 bg-gradient-to-b from-emerald-50/70 to-white p-3.5 shadow-lg shadow-emerald-950/[0.06]"
         >
           <input type="hidden" name={idName} value={idValue} />
           {children}
           <button
             type="submit"
-            className="rounded-md bg-emerald-800 px-3 py-1.5 text-xs font-semibold text-white"
+            className="w-full rounded-lg bg-gradient-to-br from-emerald-700 to-emerald-900 px-3 py-2 text-xs font-semibold text-white shadow transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-emerald-700"
           >
             Simpan Perubahan
           </button>
         </form>
       </details>
       <details>
-        <summary className="cursor-pointer rounded-md border border-red-300 px-2 py-1 text-center text-xs font-semibold text-red-700">
+        <summary className="cursor-pointer list-none rounded-lg border border-red-200 bg-red-50/60 px-2.5 py-1.5 text-center text-xs font-semibold text-red-700 transition hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-red-500 [&::-webkit-details-marker]:hidden">
           Hapus
         </summary>
         <form
           action={hapusAction}
-          className="mt-2 w-64 space-y-2 rounded-lg border border-red-200 bg-red-50 p-3"
+          className="animate-naik mt-2 w-64 space-y-2.5 rounded-2xl border border-red-100 bg-gradient-to-b from-red-50/80 to-white p-3.5 shadow-lg shadow-red-950/[0.05]"
         >
           <input type="hidden" name={idName} value={idValue} />
-          <label className="flex items-start gap-2 text-xs text-red-800">
-            <input name="konfirmasi" type="checkbox" required className="mt-0.5" />
+          <label className="flex items-start gap-2 text-xs leading-relaxed text-red-800">
+            <input name="konfirmasi" type="checkbox" required className="mt-0.5 accent-red-700" />
             Saya yakin menghapus {nama}. Data hilang dari daftar, riwayat
             terkait tetap tersimpan.
           </label>
           <button
             type="submit"
-            className="rounded-md bg-red-700 px-3 py-1.5 text-xs font-semibold text-white"
+            className="w-full rounded-lg bg-gradient-to-br from-red-600 to-red-800 px-3 py-2 text-xs font-semibold text-white shadow transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-red-600"
           >
             Ya, Hapus
           </button>

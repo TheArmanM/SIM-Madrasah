@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const TAUTAN = [
   { href: "/keuangan", label: "Ringkasan" },
@@ -9,17 +12,33 @@ const TAUTAN = [
 ];
 
 export function KeuanganNav() {
+  const pathname = usePathname();
+  const aktif = TAUTAN.filter(
+    (t) => pathname === t.href || pathname.startsWith(`${t.href}/`),
+  ).sort((a, b) => b.href.length - a.href.length)[0];
+
   return (
-    <nav className="mb-6 flex flex-wrap gap-2 print:hidden">
-      {TAUTAN.map((t) => (
-        <Link
-          key={t.href}
-          href={t.href}
-          className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-sm font-medium text-emerald-900 hover:bg-emerald-100"
-        >
-          {t.label}
-        </Link>
-      ))}
+    <nav
+      aria-label="Menu keuangan"
+      className="animate-naik mb-6 flex flex-wrap gap-1.5 rounded-2xl border border-emerald-900/[0.07] bg-white/80 p-1.5 shadow-sm backdrop-blur print:hidden"
+    >
+      {TAUTAN.map((t) => {
+        const isAktif = aktif?.href === t.href;
+        return (
+          <Link
+            key={t.href}
+            href={t.href}
+            aria-current={isAktif ? "page" : undefined}
+            className={`rounded-xl px-3.5 py-2 text-sm font-medium transition duration-300 focus-visible:outline-2 focus-visible:outline-emerald-700 ${
+              isAktif
+                ? "bg-gradient-to-br from-emerald-700 to-emerald-900 font-semibold text-white shadow-md shadow-emerald-900/20"
+                : "text-emerald-950/75 hover:bg-emerald-50 hover:text-emerald-950"
+            }`}
+          >
+            {t.label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }
