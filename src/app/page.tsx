@@ -2,40 +2,40 @@ import Image from "next/image";
 import Link from "next/link";
 
 const FOTO = {
-  hero: "https://images.pexels.com/photos/32711387/pexels-photo-32711387.jpeg?auto=compress&cs=tinysrgb&w=1600",
+  hero: "https://images.pexels.com/photos/35865722/pexels-photo-35865722.jpeg?auto=compress&cs=tinysrgb&w=1600",
   sambutan:
     "https://images.pexels.com/photos/17502790/pexels-photo-17502790.jpeg?auto=compress&cs=tinysrgb&w=1200",
   akademik:
-    "https://images.pexels.com/photos/8164734/pexels-photo-8164734.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "https://images.pexels.com/photos/32719719/pexels-photo-32719719.jpeg?auto=compress&cs=tinysrgb&w=800",
   kelas:
     "https://images.pexels.com/photos/35865693/pexels-photo-35865693.jpeg?auto=compress&cs=tinysrgb&w=800",
   perpustakaan:
-    "https://images.pexels.com/photos/10638219/pexels-photo-10638219.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "https://images.pexels.com/photos/12719336/pexels-photo-12719336.jpeg?auto=compress&cs=tinysrgb&w=800",
   tahfidz:
-    "https://images.pexels.com/photos/32986958/pexels-photo-32986958.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "https://images.pexels.com/photos/12719304/pexels-photo-12719304.jpeg?auto=compress&cs=tinysrgb&w=800",
   digital:
-    "https://images.pexels.com/photos/6281954/pexels-photo-6281954.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "https://images.pexels.com/photos/35865718/pexels-photo-35865718.jpeg?auto=compress&cs=tinysrgb&w=800",
 };
 
 const GALERI = [
   {
-    id: 448877,
+    id: 19954774,
     alt: "Foto ilustrasi siswa belajar bersama di kelas",
   },
   {
-    id: 8164735,
+    id: 12719295,
     alt: "Foto ilustrasi kegiatan belajar siswa madrasah",
   },
   {
-    id: 10783514,
+    id: 12719308,
     alt: "Foto ilustrasi siswa membaca dan belajar",
   },
   {
-    id: 36545849,
+    id: 12719300,
     alt: "Foto ilustrasi suasana kegiatan di lingkungan pendidikan Islam",
   },
   {
-    id: 32711377,
+    id: 12719334,
     alt: "Foto ilustrasi gedung dan lingkungan madrasah",
   },
 ];
