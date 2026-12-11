@@ -2,6 +2,14 @@
 
 Sistem Informasi Manajemen Madrasah multi-tenant untuk semua jenjang (RA, MI, MTs, MA/MAK). Banyak madrasah dapat memakai satu platform, masing-masing dengan akun dan data yang terisolasi.
 
+**Aplikasi live:** https://si-madrasah.vercel.app/
+
+Landing page modern dan dinamis (hero slideshow foto siswa Indonesia,
+animasi scroll, preview modul interaktif, FAQ), halaman admin dengan
+sidebar emerald berkelompok dan dashboard bergrafik, serta layout
+responsif penuh untuk HP (menu hamburger, drawer sidebar, tabel yang
+dapat digeser menyamping, form satu kolom, target sentuh besar).
+
 ## Stack
 
 - Next.js (App Router, TypeScript)
@@ -24,7 +32,7 @@ Rancangan lengkapnya ada di [docs/blueprint.md](docs/blueprint.md).
 
 ## Status
 
-**Tahap 1 (fondasi) selesai di-scaffold:**
+**Tahap 1 (fondasi) selesai dan teruji di produksi:**
 
 - Registrasi madrasah baru + akun admin (`/daftar`), login email/kata sandi
   dengan sesi cookie httpOnly (`/login`)
@@ -35,7 +43,7 @@ Rancangan lengkapnya ada di [docs/blueprint.md](docs/blueprint.md).
 - Skema database multi-tenant: semua entitas operasional terfilter
   `madrasahId` dari sesi, plus audit log
 
-**Tahap 2 (kegiatan belajar) selesai di-scaffold:**
+**Tahap 2 (kegiatan belajar) selesai dan teruji di produksi:**
 
 - Jadwal pelajaran per hari untuk tahun ajaran/semester aktif, lengkap
   dengan data ruang dan deteksi bentrok rombel/guru/ruang di server
@@ -47,7 +55,7 @@ Rancangan lengkapnya ada di [docs/blueprint.md](docs/blueprint.md).
 - Dashboard menampilkan jadwal hari ini, ringkasan absensi, dan agenda
   berikutnya
 
-**Tahap 3 (penilaian & rapor) selesai di-scaffold:**
+**Tahap 3 (penilaian & rapor) selesai dan teruji di produksi:**
 
 - KKM per mata pelajaran dan komponen nilai berbobot (tugas, ulangan,
   UTS, UAS, praktik) per rombel/semester aktif (`/nilai`)
@@ -61,7 +69,7 @@ Rancangan lengkapnya ada di [docs/blueprint.md](docs/blueprint.md).
 - Kenaikan kelas massal antar-rombel dan penandaan lulus
   (`/rapor/kenaikan`)
 
-**Tahap 4 (PPDB) selesai di-scaffold:**
+**Tahap 4 (PPDB) selesai dan teruji di produksi:**
 
 - Gelombang PPDB per tahun ajaran/jenjang dengan periode dan kuota,
   ringkasan pendaftar per status (`/ppdb`)
@@ -72,7 +80,7 @@ Rancangan lengkapnya ada di [docs/blueprint.md](docs/blueprint.md).
   pendaftar; penerimaan diblokir bila kuota gelombang penuh dan otomatis
   membuat data siswa + wali murid serta penempatan rombel bila dipilih
 
-**Tahap 5 (keuangan & SPP) selesai di-scaffold:**
+**Tahap 5 (keuangan & SPP) selesai dan teruji di produksi:**
 
 - Jenis tagihan (SPP, uang gedung, dll) dengan nominal default dan
   periode (`/keuangan/jenis`)
@@ -89,7 +97,7 @@ Rancangan lengkapnya ada di [docs/blueprint.md](docs/blueprint.md).
   per bulan (`/keuangan`, `/keuangan/kas`); tulis hanya admin &
   bendahara, kepala madrasah dan tata usaha melihat
 
-**Tahap 6 (perpustakaan, inventaris, persuratan) selesai di-scaffold:**
+**Tahap 6 (perpustakaan, inventaris, persuratan) selesai dan teruji di produksi:**
 
 - Katalog buku dengan pencarian dan stok tersedia, peminjaman ke siswa
   atau guru, pengembalian dengan denda keterlambatan otomatis
@@ -100,7 +108,7 @@ Rancangan lengkapnya ada di [docs/blueprint.md](docs/blueprint.md).
 - Agenda surat masuk/keluar terfilter dan dapat dicari, nomor surat
   keluar otomatis bila dikosongkan, ringkasan bulan ini (`/persuratan`)
 
-**Tahap 7 (portal, notifikasi, laporan) selesai di-scaffold:**
+**Tahap 7 (portal, notifikasi, laporan) selesai dan teruji di produksi:**
 
 - Pengelolaan pengguna oleh admin madrasah: buat akun staf/guru/siswa/
   wali murid, ubah role, aktif/nonaktif, tautan akun portal ke data
@@ -152,6 +160,10 @@ ekspor CSV.
 ## Deploy
 
 Produksi berjalan di Vercel + Neon PostgreSQL (region Singapore).
+Fungsi Vercel dikunci ke region Singapura (`vercel.json`:
+`regions: ["sin1"]`) agar dekat dengan database dan pengguna Indonesia;
+halaman admin/portal memakai skeleton loading dan foto landing
+dioptimasi (AVIF/WebP) untuk kecepatan.
 Environment variables yang wajib diset di hosting (nilai rahasia tidak
 pernah masuk repository):
 
