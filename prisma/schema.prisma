@@ -7,8 +7,12 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  // DATABASE_URL: koneksi pooled untuk aplikasi (Neon: host berakhiran -pooler).
+  url       = env("DATABASE_URL")
+  // DIRECT_URL: koneksi langsung untuk migrasi Prisma (Neon: tanpa -pooler).
+  // Untuk PostgreSQL lokal, isi sama dengan DATABASE_URL.
+  directUrl = env("DIRECT_URL")
 }
 
 enum Role {

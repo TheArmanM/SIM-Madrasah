@@ -38,7 +38,9 @@ Tahap berikutnya: jadwal pelajaran, absensi, dan jurnal mengajar.
 ## Menjalankan secara lokal
 
 Prasyarat: Node.js 20+ dan PostgreSQL yang berjalan (lokal atau layanan
-seperti Neon/Supabase).
+seperti Neon/Supabase). Untuk Neon, isi `DATABASE_URL` dengan string
+pooled (host berakhiran `-pooler`, untuk aplikasi) dan `DIRECT_URL`
+dengan string langsung tanpa `-pooler` (untuk migrasi Prisma).
 
 ```bash
 npm install
