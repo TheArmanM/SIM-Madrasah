@@ -11,6 +11,7 @@ import {
 } from "@/lib/kegiatan";
 import { redirect } from "next/navigation";
 import { requireSession, ROLE_LABEL } from "@/lib/auth";
+import { getSemesterAktif, getTahunAjaranAktif } from "@/lib/konteks";
 import {
   Card,
   EmptyRow,
@@ -240,7 +241,7 @@ export default async function DashboardPage({
   const madrasahId = session.madrasahId;
   const tanggalStr = tanggalHariIni();
   const tanggal = parseTanggal(tanggalStr)!;
-  const [siswa, guru, rombel, mapel, tahunAktif, semesterAktif] =
+  const [siswa, guru, rombel, mapel, tahunAktif, semesterAktif, absensiHariIni, agendaBerikutnya] =
     await Promise.all([
       prisma.siswa.count({
         where: { madrasahId, deletedAt: null, status: "AKTIF" },
@@ -250,17 +251,25 @@ export default async function DashboardPage({
       }),
       prisma.rombel.count({ where: { madrasahId, deletedAt: null } }),
       prisma.mataPelajaran.count({ where: { madrasahId, deletedAt: null } }),
-      prisma.tahunAjaran.findFirst({
-        where: { madrasahId, isAktif: true, deletedAt: null },
+      getTahunAjaranAktif(madrasahId),
+      getSemesterAktif(madrasahId),
+      prisma.absensiSiswa.groupBy({
+        by: ["status"],
+        where: { madrasahId, tanggal },
+        _count: { _all: true },
       }),
-      prisma.semester.findFirst({
-        where: { madrasahId, isAktif: true, deletedAt: null },
+      prisma.agendaMadrasah.findFirst({
+        where: {
+          madrasahId,
+          OR: [{ tanggalMulai: { gte: tanggal } }, { tanggalSelesai: { gte: tanggal } }],
+        },
+        orderBy: { tanggalMulai: "asc" },
       }),
     ]);
 
-  const [jadwalHariIni, absensiHariIni, agendaBerikutnya] = await Promise.all([
+  const jadwalHariIni =
     tahunAktif && semesterAktif
-      ? prisma.jadwalPelajaran.findMany({
+      ? await prisma.jadwalPelajaran.findMany({
           where: {
             madrasahId,
             tahunAjaranId: tahunAktif.id,
@@ -271,20 +280,7 @@ export default async function DashboardPage({
           take: 8,
           include: { rombel: true, mataPelajaran: true, guru: true, ruang: true },
         })
-      : Promise.resolve([]),
-    prisma.absensiSiswa.groupBy({
-      by: ["status"],
-      where: { madrasahId, tanggal },
-      _count: { _all: true },
-    }),
-    prisma.agendaMadrasah.findFirst({
-      where: {
-        madrasahId,
-        OR: [{ tanggalMulai: { gte: tanggal } }, { tanggalSelesai: { gte: tanggal } }],
-      },
-      orderBy: { tanggalMulai: "asc" },
-    }),
-  ]);
+      : [];
   const totalAbsensi = absensiHariIni.reduce((n, a) => n + a._count._all, 0);
   const hadirHariIni =
     absensiHariIni.find((a) => a.status === "HADIR")?._count._all ?? 0;

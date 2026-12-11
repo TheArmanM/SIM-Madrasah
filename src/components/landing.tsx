@@ -203,6 +203,8 @@ export function HeroSlideshow({
           aria-hidden={i !== index}
           fill
           priority={i === 0}
+          loading={i === 0 ? undefined : "lazy"}
+          quality={75}
           sizes="100vw"
           className={`object-cover transition-all ease-out ${
             reduced ? "duration-300" : "duration-[1400ms]"

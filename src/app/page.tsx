@@ -1,17 +1,26 @@
 import Image from "next/image";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import {
   Counter,
-  Faq,
   HeroSlideshow,
   MarqueeModul,
   MenuMobile,
   NavKaca,
   PolaIslami,
-  PreviewModul,
   Reveal,
-  TombolKeAtas,
 } from "@/components/landing";
+
+// Komponen interaktif di bawah lipatan dimuat terpisah agar JS awal ringan.
+const PreviewModul = dynamic(() =>
+  import("@/components/landing").then((m) => m.PreviewModul),
+);
+const Faq = dynamic(() =>
+  import("@/components/landing").then((m) => m.Faq),
+);
+const TombolKeAtas = dynamic(() =>
+  import("@/components/landing").then((m) => m.TombolKeAtas),
+);
 
 const IKON_PATH: Record<string, string[]> = {
   ppdb: ["M12 20h9", "M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"],
@@ -72,17 +81,17 @@ function Ikon({ nama, className = "h-5 w-5" }: { nama: string; className?: strin
 const FOTO = {
   hero: "https://images.pexels.com/photos/35865722/pexels-photo-35865722.jpeg?auto=compress&cs=tinysrgb&w=1600",
   sambutan:
-    "https://images.pexels.com/photos/17502790/pexels-photo-17502790.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    "https://images.pexels.com/photos/17502790/pexels-photo-17502790.jpeg?auto=compress&cs=tinysrgb&w=1000",
   akademik:
-    "https://images.pexels.com/photos/32719719/pexels-photo-32719719.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "https://images.pexels.com/photos/32719719/pexels-photo-32719719.jpeg?auto=compress&cs=tinysrgb&w=640",
   kelas:
-    "https://images.pexels.com/photos/35865693/pexels-photo-35865693.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "https://images.pexels.com/photos/35865693/pexels-photo-35865693.jpeg?auto=compress&cs=tinysrgb&w=640",
   perpustakaan:
-    "https://images.pexels.com/photos/12719336/pexels-photo-12719336.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "https://images.pexels.com/photos/12719336/pexels-photo-12719336.jpeg?auto=compress&cs=tinysrgb&w=640",
   tahfidz:
-    "https://images.pexels.com/photos/34400688/pexels-photo-34400688.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "https://images.pexels.com/photos/34400688/pexels-photo-34400688.jpeg?auto=compress&cs=tinysrgb&w=1200",
   digital:
-    "https://images.pexels.com/photos/35865718/pexels-photo-35865718.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "https://images.pexels.com/photos/35865718/pexels-photo-35865718.jpeg?auto=compress&cs=tinysrgb&w=640",
 };
 
 const GALERI = [
@@ -405,6 +414,7 @@ export default function Beranda() {
                 alt="Foto ilustrasi siswa dan guru dalam kegiatan madrasah"
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
+                quality={75}
                 className="object-cover transition duration-700 ease-out group-hover:scale-105"
               />
               <div
@@ -482,6 +492,7 @@ export default function Beranda() {
                     alt="Foto ilustrasi siswa madrasah belajar bersama"
                     fill
                     sizes="(max-width: 1024px) 80vw, 380px"
+                  quality={75}
                     className="object-cover transition duration-700 ease-out group-hover:scale-105"
                   />
                 </div>
@@ -538,6 +549,7 @@ export default function Beranda() {
                     alt={item.alt}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    quality={75}
                     className="object-cover transition duration-700 ease-out group-hover:scale-110"
                   />
                   <div
@@ -585,10 +597,11 @@ export default function Beranda() {
                   }`}
                 >
                   <Image
-                    src={`https://images.pexels.com/photos/${foto.id}/pexels-photo-${foto.id}.jpeg?auto=compress&cs=tinysrgb&w=600`}
+                    src={`https://images.pexels.com/photos/${foto.id}/pexels-photo-${foto.id}.jpeg?auto=compress&cs=tinysrgb&w=480`}
                     alt={foto.alt}
                     fill
                     sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                    quality={75}
                     className="object-cover transition duration-700 ease-out group-hover:scale-110"
                   />
                   <div

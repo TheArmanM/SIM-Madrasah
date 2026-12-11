@@ -13,7 +13,7 @@ export default async function DaftarPage({
     <AuthShell
       judul="Daftarkan Madrasah"
       deskripsi="Buat akun madrasah baru beserta akun adminnya. Jenjang RA–MAK langsung disiapkan dan siap dipakai."
-      foto="https://images.pexels.com/photos/17502790/pexels-photo-17502790.jpeg?auto=compress&cs=tinysrgb&w=1400"
+      foto="https://images.pexels.com/photos/17502790/pexels-photo-17502790.jpeg?auto=compress&cs=tinysrgb&w=1200"
       fotoAlt="Foto ilustrasi siswa Indonesia berpeci membaca Al-Qur'an"
       tagline="Mulai dalam hitungan menit: PPDB online, jadwal, absensi, nilai, rapor, dan SPP dalam satu platform untuk semua jenjang madrasah."
       bawah={

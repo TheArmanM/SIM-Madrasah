@@ -16,6 +16,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="id" className="h-full antialiased">
+      <head>
+        <link rel="preconnect" href="https://images.pexels.com" />
+      </head>
       <body className="min-h-full bg-[linear-gradient(180deg,#f4f7f2_0%,#eef4ee_45%,#f7f5ee_100%)] font-sans text-slate-900">
         {children}
       </body>

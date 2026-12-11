@@ -5,6 +5,7 @@ import { jumlahNotifikasiBelumDibaca } from "@/lib/notifikasi";
 import { logoutAction } from "@/app/actions/auth";
 import { gantiMadrasah } from "@/app/actions/akun";
 import { prisma } from "@/lib/prisma";
+import { getTahunAjaranAktif } from "@/lib/konteks";
 import {
   AppShell,
   type MenuGrupShell,
@@ -145,10 +146,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       ? jumlahNotifikasiBelumDibaca(session.madrasahId, session.userId)
       : Promise.resolve(0),
     session.madrasahId
-      ? prisma.tahunAjaran.findFirst({
-          where: { madrasahId: session.madrasahId, isAktif: true, deletedAt: null },
-          select: { nama: true },
-        })
+      ? getTahunAjaranAktif(session.madrasahId)
       : Promise.resolve(null),
   ]);
 

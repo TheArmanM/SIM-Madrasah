@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { getSemesterAktif, getTahunAjaranAktif } from "@/lib/konteks";
 import { requireRole } from "@/lib/auth";
 import { tambahJadwal, tambahRuang } from "@/app/actions/kegiatan";
 import { HARI_LABEL, HARI_LIST, menitKeJam } from "@/lib/kegiatan";
@@ -33,12 +34,8 @@ export default async function JadwalPage({
   const madrasahId = session.madrasahId;
 
   const [tahunAktif, semesterAktif] = await Promise.all([
-    prisma.tahunAjaran.findFirst({
-      where: { madrasahId, isAktif: true, deletedAt: null },
-    }),
-    prisma.semester.findFirst({
-      where: { madrasahId, isAktif: true, deletedAt: null },
-    }),
+    getTahunAjaranAktif(madrasahId),
+    getSemesterAktif(madrasahId),
   ]);
 
   const [rombelList, mapelList, guruList, ruangList] = await Promise.all([

@@ -13,7 +13,7 @@ export default async function LoginPage({
     <AuthShell
       judul="Selamat Datang Kembali"
       deskripsi="Masuk ke akun madrasah Anda untuk melanjutkan pengelolaan akademik, keuangan, dan layanan madrasah."
-      foto="https://images.pexels.com/photos/35865722/pexels-photo-35865722.jpeg?auto=compress&cs=tinysrgb&w=1400"
+      foto="https://images.pexels.com/photos/35865722/pexels-photo-35865722.jpeg?auto=compress&cs=tinysrgb&w=1200"
       fotoAlt="Foto ilustrasi siswi Indonesia berseragam dan berhijab belajar di kelas"
       tagline="Satu platform untuk PPDB, akademik, keuangan, perpustakaan, hingga portal wali murid — data setiap madrasah terpisah dan aman."
       bawah={

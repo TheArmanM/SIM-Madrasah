@@ -74,6 +74,20 @@ body {
   animation: batang-tumbuh 0.7s ease-out both;
 }
 
+/* Skeleton loading admin/portal */
+@keyframes skeleton-denyut {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+.skeleton-denyut {
+  animation: skeleton-denyut 1.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -81,7 +95,8 @@ body {
   .animate-marquee,
   .animate-tab-masuk,
   .animate-naik,
-  .animate-batang {
+  .animate-batang,
+  .skeleton-denyut {
     animation: none;
   }
 }

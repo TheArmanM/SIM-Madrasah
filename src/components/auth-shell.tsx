@@ -28,6 +28,7 @@ export function AuthShell({
           alt={fotoAlt}
           fill
           priority
+          quality={75}
           sizes="(max-width: 1024px) 100vw, 50vw"
           className="object-cover"
         />
