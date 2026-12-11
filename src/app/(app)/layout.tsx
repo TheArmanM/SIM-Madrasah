@@ -10,6 +10,11 @@ const MENU = [
   { href: "/master/mata-pelajaran", label: "Mata Pelajaran" },
   { href: "/master/guru", label: "Guru" },
   { href: "/master/siswa", label: "Siswa" },
+  { href: "/jadwal", label: "Jadwal Pelajaran" },
+  { href: "/absensi/siswa", label: "Absensi Siswa" },
+  { href: "/absensi/guru", label: "Absensi Guru" },
+  { href: "/jurnal", label: "Jurnal Mengajar" },
+  { href: "/kalender", label: "Kalender Akademik" },
 ];
 
 export default async function AppLayout({ children }: { children: ReactNode }) {

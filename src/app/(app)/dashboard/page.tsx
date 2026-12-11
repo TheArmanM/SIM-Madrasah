@@ -1,4 +1,12 @@
+import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import {
+  formatTanggal,
+  hariDariTanggal,
+  menitKeJam,
+  parseTanggal,
+  tanggalHariIni,
+} from "@/lib/kegiatan";
 import { requireSession, ROLE_LABEL } from "@/lib/auth";
 import {
   Card,
@@ -78,6 +86,8 @@ export default async function DashboardPage({
 
   // Dashboard tenant: semua hitungan terfilter madrasahId dari sesi.
   const madrasahId = session.madrasahId;
+  const tanggalStr = tanggalHariIni();
+  const tanggal = parseTanggal(tanggalStr)!;
   const [siswa, guru, rombel, mapel, tahunAktif, semesterAktif] =
     await Promise.all([
       prisma.siswa.count({
@@ -95,6 +105,37 @@ export default async function DashboardPage({
         where: { madrasahId, isAktif: true, deletedAt: null },
       }),
     ]);
+
+  const [jadwalHariIni, absensiHariIni, agendaBerikutnya] = await Promise.all([
+    tahunAktif && semesterAktif
+      ? prisma.jadwalPelajaran.findMany({
+          where: {
+            madrasahId,
+            tahunAjaranId: tahunAktif.id,
+            semesterId: semesterAktif.id,
+            hari: hariDariTanggal(tanggalStr),
+          },
+          orderBy: { jamMulaiMenit: "asc" },
+          take: 8,
+          include: { rombel: true, mataPelajaran: true, guru: true, ruang: true },
+        })
+      : Promise.resolve([]),
+    prisma.absensiSiswa.groupBy({
+      by: ["status"],
+      where: { madrasahId, tanggal },
+      _count: { _all: true },
+    }),
+    prisma.agendaMadrasah.findFirst({
+      where: {
+        madrasahId,
+        OR: [{ tanggalMulai: { gte: tanggal } }, { tanggalSelesai: { gte: tanggal } }],
+      },
+      orderBy: { tanggalMulai: "asc" },
+    }),
+  ]);
+  const totalAbsensi = absensiHariIni.reduce((n, a) => n + a._count._all, 0);
+  const hadirHariIni =
+    absensiHariIni.find((a) => a.status === "HADIR")?._count._all ?? 0;
 
   const kartu = [
     { label: "Siswa Aktif", nilai: siswa },
@@ -119,6 +160,54 @@ export default async function DashboardPage({
             </p>
           </Card>
         ))}
+      </div>
+      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+        <Card>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="font-semibold">Jadwal Hari Ini</h2>
+            <Link href="/jadwal" className="text-sm font-semibold text-emerald-700 underline">
+              Lihat jadwal
+            </Link>
+          </div>
+          {jadwalHariIni.length === 0 ? (
+            <p className="text-sm text-slate-500">Tidak ada jadwal hari ini.</p>
+          ) : (
+            <ul className="space-y-2 text-sm text-slate-800">
+              {jadwalHariIni.map((j) => (
+                <li key={j.id}>
+                  <strong>
+                    {menitKeJam(j.jamMulaiMenit)}–{menitKeJam(j.jamSelesaiMenit)}
+                  </strong>{" "}
+                  {j.mataPelajaran.nama} · {j.rombel.nama} · {j.guru.nama}
+                  {j.ruang ? ` · ${j.ruang.nama}` : ""}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+        <Card>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="font-semibold">Absensi &amp; Agenda</h2>
+            <Link href="/absensi/siswa" className="text-sm font-semibold text-emerald-700 underline">
+              Isi absensi
+            </Link>
+          </div>
+          <p className="text-sm text-slate-800">
+            Absensi siswa hari ini:{" "}
+            {totalAbsensi === 0
+              ? "belum diisi."
+              : `${hadirHariIni} hadir dari ${totalAbsensi} tercatat.`}
+          </p>
+          <p className="mt-2 text-sm text-slate-800">
+            Agenda berikutnya:{" "}
+            {agendaBerikutnya
+              ? `${agendaBerikutnya.judul} (${formatTanggal(agendaBerikutnya.tanggalMulai)})`
+              : "belum ada."}{" "}
+            <Link href="/kalender" className="font-semibold text-emerald-700 underline">
+              Kalender
+            </Link>
+          </p>
+        </Card>
       </div>
       {!tahunAktif ? (
         <p className="mt-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">

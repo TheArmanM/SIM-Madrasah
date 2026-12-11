@@ -34,6 +34,15 @@ export function ErrorBanner({ message }: { message?: string }) {
   );
 }
 
+export function SuccessBanner({ message }: { message?: string }) {
+  if (!message) return null;
+  return (
+    <p className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+      {message}
+    </p>
+  );
+}
+
 export const inputClass =
   "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100";
 export const labelClass = "mb-1 block text-sm font-medium text-slate-700";

@@ -72,7 +72,7 @@ async function main() {
     create: { madrasahId: madrasah.id, nama: "2026/2027", isAktif: true },
   });
 
-  await prisma.semester.upsert({
+  const semester = await prisma.semester.upsert({
     where: {
       tahunAjaranId_tipe: { tahunAjaranId: tahunAjaran.id, tipe: "GANJIL" },
     },
@@ -190,6 +190,55 @@ async function main() {
         mataPelajaranId: mapel.id,
         rombelId: rombel.id,
         tahunAjaranId: tahunAjaran.id,
+      },
+    });
+    const ruang = await prisma.ruang.upsert({
+      where: { madrasahId_nama: { madrasahId: madrasah.id, nama: "Ruang 1A" } },
+      update: {},
+      create: { madrasahId: madrasah.id, nama: "Ruang 1A", kapasitas: 28 },
+    });
+
+    const jadwalAda = await prisma.jadwalPelajaran.findFirst({
+      where: {
+        madrasahId: madrasah.id,
+        tahunAjaranId: tahunAjaran.id,
+        semesterId: semester.id,
+        rombelId: rombel.id,
+        mataPelajaranId: mapel.id,
+        guruId: guru.id,
+        hari: "SENIN",
+        jamMulaiMenit: 420,
+      },
+    });
+    if (!jadwalAda) {
+      await prisma.jadwalPelajaran.create({
+        data: {
+          madrasahId: madrasah.id,
+          tahunAjaranId: tahunAjaran.id,
+          semesterId: semester.id,
+          rombelId: rombel.id,
+          mataPelajaranId: mapel.id,
+          guruId: guru.id,
+          ruangId: ruang.id,
+          hari: "SENIN",
+          jamMulaiMenit: 420, // 07.00
+          jamSelesaiMenit: 465, // 07.45
+        },
+      });
+    }
+  }
+
+  const agendaAda = await prisma.agendaMadrasah.findFirst({
+    where: { madrasahId: madrasah.id, judul: "Awal Tahun Ajaran 2026/2027" },
+  });
+  if (!agendaAda) {
+    await prisma.agendaMadrasah.create({
+      data: {
+        madrasahId: madrasah.id,
+        judul: "Awal Tahun Ajaran 2026/2027",
+        jenis: "KEGIATAN",
+        tanggalMulai: new Date("2026-07-13T00:00:00Z"),
+        deskripsi: "Hari pertama masuk tahun ajaran 2026/2027.",
       },
     });
   }

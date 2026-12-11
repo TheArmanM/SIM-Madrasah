@@ -33,7 +33,19 @@ Rancangan lengkapnya ada di [docs/blueprint.md](docs/blueprint.md).
 - Skema database multi-tenant: semua entitas operasional terfilter
   `madrasahId` dari sesi, plus audit log
 
-Tahap berikutnya: jadwal pelajaran, absensi, dan jurnal mengajar.
+**Tahap 2 (kegiatan belajar) selesai di-scaffold:**
+
+- Jadwal pelajaran per hari untuk tahun ajaran/semester aktif, lengkap
+  dengan data ruang dan deteksi bentrok rombel/guru/ruang di server
+  (`/jadwal`)
+- Absensi siswa per rombel dan absensi guru per tanggal, disimpan massal
+  (upsert) dengan rekap per status (`/absensi/siswa`, `/absensi/guru`)
+- Jurnal mengajar guru (`/jurnal`) dan kalender akademik/pengumuman
+  (`/kalender`)
+- Dashboard menampilkan jadwal hari ini, ringkasan absensi, dan agenda
+  berikutnya
+
+Tahap berikutnya: penilaian dan rapor.
 
 ## Menjalankan secara lokal
 
