@@ -4,6 +4,8 @@ import type { Role } from "@prisma/client";
 import { requireSession, ROLE_LABEL } from "@/lib/auth";
 import { jumlahNotifikasiBelumDibaca } from "@/lib/notifikasi";
 import { logoutAction } from "@/app/actions/auth";
+import { gantiMadrasah } from "@/app/actions/akun";
+import { prisma } from "@/lib/prisma";
 
 interface MenuItem {
   href: string;
@@ -38,10 +40,17 @@ const MENU_STAF: MenuItem[] = [
     roles: ["ADMIN_MADRASAH", "KEPALA_MADRASAH"],
   },
   { href: "/pengguna", label: "Pengguna", roles: ["ADMIN_MADRASAH"] },
+  {
+    href: "/audit",
+    label: "Audit Log",
+    roles: ["ADMIN_MADRASAH", "KEPALA_MADRASAH"],
+  },
+  { href: "/akun", label: "Akun Saya" },
 ];
 
 const MENU_PORTAL: MenuItem[] = [
   { href: "/portal", label: "Portal Saya" },
+  { href: "/akun", label: "Akun Saya" },
   { href: "/pengumuman", label: "Pengumuman" },
   { href: "/notifikasi", label: "Notifikasi" },
   { href: "/kalender", label: "Kalender Akademik" },
@@ -50,6 +59,7 @@ const MENU_PORTAL: MenuItem[] = [
 const MENU_PLATFORM: MenuItem[] = [
   { href: "/dashboard", label: "Dashboard Platform" },
   { href: "/admin-platform", label: "Semua Madrasah" },
+  { href: "/akun", label: "Akun Saya" },
 ];
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
@@ -64,6 +74,15 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       : MENU_STAF.filter(
           (item) => !item.roles || (session.role && item.roles.includes(session.role)),
         );
+  const memberships = await prisma.membership.findMany({
+    where: {
+      userId: session.userId,
+      isAktif: true,
+      madrasah: { deletedAt: null, isAktif: true },
+    },
+    include: { madrasah: { select: { nama: true } } },
+    orderBy: { createdAt: "asc" },
+  });
   const belumDibaca = session.madrasahId
     ? await jumlahNotifikasiBelumDibaca(session.madrasahId, session.userId)
     : 0;
@@ -79,6 +98,37 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
               : (session.madrasahNama ?? "Madrasah")}
           </p>
         </div>
+        {memberships.length > 1 ? (
+          <form action={gantiMadrasah} className="border-b border-emerald-900 px-3 py-3">
+            <label className="mb-1 block text-xs text-emerald-300" htmlFor="pemilih-madrasah">
+              Pindah Madrasah
+            </label>
+            <div className="flex gap-2">
+              <select
+                id="pemilih-madrasah"
+                name="membershipId"
+                defaultValue={
+                  memberships.find(
+                    (m) => m.madrasahId === session.madrasahId && m.role === session.role,
+                  )?.id ?? memberships[0].id
+                }
+                className="min-w-0 flex-1 rounded-lg border border-emerald-800 bg-emerald-900 px-2 py-1.5 text-sm text-emerald-50"
+              >
+                {memberships.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.madrasah.nama} — {ROLE_LABEL[m.role]}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="submit"
+                className="rounded-lg bg-amber-400 px-3 py-1.5 text-sm font-semibold text-emerald-950"
+              >
+                Pindah
+              </button>
+            </div>
+          </form>
+        ) : null}
         <nav className="flex-1 space-y-1 px-3 py-4">
           {menu.map((item) => (
             <Link

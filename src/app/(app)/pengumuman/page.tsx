@@ -10,6 +10,7 @@ import {
 import {
   buatPengumuman,
   toggleAktifPengumuman,
+  ubahPengumuman,
 } from "@/app/actions/komunikasi";
 import {
   buttonClass,
@@ -85,6 +86,29 @@ export default async function PengumumanPage({
                   <p className="mt-2 whitespace-pre-line text-sm text-slate-700">
                     {p.isi}
                   </p>
+                  {bisaBuat ? (
+                    <details className="mt-2">
+                      <summary className="cursor-pointer rounded-md border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-700 inline-block">
+                        Edit Pengumuman
+                      </summary>
+                      <form action={ubahPengumuman} className="mt-2 max-w-md space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                        <input type="hidden" name="pengumumanId" value={p.id} />
+                        <Field label="Judul"><input name="judul" required defaultValue={p.judul} className={inputClass} /></Field>
+                        <Field label="Isi Pengumuman"><textarea name="isi" required rows={4} defaultValue={p.isi} className={inputClass} /></Field>
+                        <Field label="Target Penerima">
+                          <select name="target" required defaultValue={p.target} className={inputClass}>
+                            {TARGET_LIST.map((t) => (
+                              <option key={t} value={t}>{TARGET_LABEL[t]}</option>
+                            ))}
+                          </select>
+                        </Field>
+                        <label className="flex items-center gap-2 text-sm text-slate-700">
+                          <input name="isAktif" type="checkbox" defaultChecked={p.isAktif} /> Aktif (tampil untuk penerima)
+                        </label>
+                        <button type="submit" className={buttonClass}>Simpan Perubahan</button>
+                      </form>
+                    </details>
+                  ) : null}
                   {bisaBuat ? (
                     <form action={toggleAktifPengumuman} className="mt-2">
                       <input type="hidden" name="pengumumanId" value={p.id} />

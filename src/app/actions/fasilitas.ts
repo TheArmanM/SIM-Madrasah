@@ -308,3 +308,135 @@ export async function catatSurat(formData: FormData): Promise<void> {
   }
   gagal(path, "Gagal membuat nomor surat otomatis, coba lagi atau isi nomor manual.");
 }
+
+// ---------- Tahap akhir: edit & hapus buku/aset ----------
+
+function konfirmasiHapusFasilitas(fd: FormData, path: string): void {
+  if (fd.get("konfirmasi") !== "on") {
+    gagal(path, "Centang konfirmasi terlebih dahulu untuk menghapus data.");
+  }
+}
+
+export async function ubahBuku(formData: FormData): Promise<void> {
+  const session = await requireRole(ROLE_TULIS_PERPUSTAKAAN);
+  const path = "/perpustakaan";
+  const judul = teks(formData, "judul");
+  const jumlah = intOpsional(formData, "jumlahEksemplar") ?? 1;
+  const tahun = intOpsional(formData, "tahunTerbit");
+  if (!judul) gagal(path, "Judul buku wajib diisi.");
+  if (Number.isNaN(jumlah) || jumlah < 1) gagal(path, "Jumlah eksemplar minimal 1.");
+  if (tahun !== null && (Number.isNaN(tahun) || tahun < 1000 || tahun > 2100)) {
+    gagal(path, "Tahun terbit tidak valid.");
+  }
+  const buku = await prisma.buku.findFirst({
+    where: { id: teks(formData, "id"), madrasahId: session.madrasahId, deletedAt: null },
+  });
+  if (!buku) gagal(path, "Buku tidak ditemukan.");
+  const dipinjam = await prisma.peminjamanBuku.count({
+    where: { madrasahId: session.madrasahId, bukuId: buku.id, tanggalKembali: null },
+  });
+  if (jumlah < dipinjam) {
+    gagal(path, `Jumlah eksemplar tidak boleh kurang dari yang sedang dipinjam (${dipinjam}).`);
+  }
+  try {
+    await prisma.buku.update({
+      where: { id: buku.id },
+      data: {
+        judul,
+        penulis: teksOpsional(formData, "penulis"),
+        penerbit: teksOpsional(formData, "penerbit"),
+        tahunTerbit: tahun,
+        isbn: teksOpsional(formData, "isbn"),
+        kategori: teksOpsional(formData, "kategori"),
+        jumlahEksemplar: jumlah,
+        lokasiRak: teksOpsional(formData, "lokasiRak"),
+      },
+    });
+  } catch (e) {
+    if (unik(e)) gagal(path, "ISBN tersebut sudah terdaftar di katalog.");
+    throw e;
+  }
+  await catatAudit({ madrasahId: session.madrasahId, userId: session.userId, aksi: "UBAH", entitas: "Buku", entitasId: buku.id, detail: { judul } });
+  selesai(path, `Buku "${judul}" diperbarui.`);
+}
+
+export async function hapusBuku(formData: FormData): Promise<void> {
+  const session = await requireRole(ROLE_TULIS_PERPUSTAKAAN);
+  const path = "/perpustakaan";
+  konfirmasiHapusFasilitas(formData, path);
+  const buku = await prisma.buku.findFirst({
+    where: { id: teks(formData, "id"), madrasahId: session.madrasahId, deletedAt: null },
+  });
+  if (!buku) gagal(path, "Buku tidak ditemukan.");
+  const dipinjam = await prisma.peminjamanBuku.count({
+    where: { madrasahId: session.madrasahId, bukuId: buku.id, tanggalKembali: null },
+  });
+  if (dipinjam > 0) {
+    gagal(path, `Buku "${buku.judul}" masih dipinjam (${dipinjam} eksemplar). Kembalikan dulu sebelum menghapus.`);
+  }
+  await prisma.buku.update({ where: { id: buku.id }, data: { deletedAt: new Date() } });
+  await catatAudit({ madrasahId: session.madrasahId, userId: session.userId, aksi: "HAPUS", entitas: "Buku", entitasId: buku.id, detail: { judul: buku.judul } });
+  selesai(path, `Buku "${buku.judul}" dihapus dari katalog.`);
+}
+
+export async function ubahAset(formData: FormData): Promise<void> {
+  const session = await requireRole(ROLE_TULIS_INVENTARIS_SURAT);
+  const path = "/inventaris";
+  const kode = teks(formData, "kode");
+  const nama = teks(formData, "nama");
+  const jumlah = intOpsional(formData, "jumlah") ?? 1;
+  const tahun = intOpsional(formData, "tahunPerolehan");
+  const kondisi = teks(formData, "kondisi") as KondisiAset;
+  if (!kode || !nama) gagal(path, "Kode dan nama aset wajib diisi.");
+  if (Number.isNaN(jumlah) || jumlah < 1) gagal(path, "Jumlah aset minimal 1.");
+  if (!KONDISI_LIST.includes(kondisi)) gagal(path, "Kondisi aset tidak valid.");
+  const aset = await prisma.aset.findFirst({
+    where: { id: teks(formData, "id"), madrasahId: session.madrasahId, deletedAt: null },
+  });
+  if (!aset) gagal(path, "Aset tidak ditemukan.");
+  const dipinjam = await prisma.peminjamanAset.aggregate({
+    where: { madrasahId: session.madrasahId, asetId: aset.id, tanggalKembali: null },
+    _sum: { jumlah: true },
+  });
+  const sedangDipinjam = dipinjam._sum.jumlah ?? 0;
+  if (jumlah < sedangDipinjam) {
+    gagal(path, `Jumlah aset tidak boleh kurang dari yang sedang dipinjam (${sedangDipinjam}).`);
+  }
+  try {
+    await prisma.aset.update({
+      where: { id: aset.id },
+      data: {
+        kode, nama,
+        kategori: teksOpsional(formData, "kategori"),
+        jumlah, kondisi,
+        lokasi: teksOpsional(formData, "lokasi"),
+        tahunPerolehan: tahun !== null && !Number.isNaN(tahun) ? tahun : null,
+        sumberDana: teksOpsional(formData, "sumberDana"),
+      },
+    });
+  } catch (e) {
+    if (unik(e)) gagal(path, `Kode aset ${kode} sudah dipakai.`);
+    throw e;
+  }
+  await catatAudit({ madrasahId: session.madrasahId, userId: session.userId, aksi: "UBAH", entitas: "Aset", entitasId: aset.id, detail: { kode, nama } });
+  selesai(path, `Aset ${nama} diperbarui.`);
+}
+
+export async function hapusAset(formData: FormData): Promise<void> {
+  const session = await requireRole(ROLE_TULIS_INVENTARIS_SURAT);
+  const path = "/inventaris";
+  konfirmasiHapusFasilitas(formData, path);
+  const aset = await prisma.aset.findFirst({
+    where: { id: teks(formData, "id"), madrasahId: session.madrasahId, deletedAt: null },
+  });
+  if (!aset) gagal(path, "Aset tidak ditemukan.");
+  const dipinjam = await prisma.peminjamanAset.count({
+    where: { madrasahId: session.madrasahId, asetId: aset.id, tanggalKembali: null },
+  });
+  if (dipinjam > 0) {
+    gagal(path, `Aset ${aset.nama} masih dipinjam. Kembalikan dulu sebelum menghapus.`);
+  }
+  await prisma.aset.update({ where: { id: aset.id }, data: { deletedAt: new Date() } });
+  await catatAudit({ madrasahId: session.madrasahId, userId: session.userId, aksi: "HAPUS", entitas: "Aset", entitasId: aset.id, detail: { kode: aset.kode, nama: aset.nama } });
+  selesai(path, `Aset ${aset.nama} dihapus dari inventaris.`);
+}

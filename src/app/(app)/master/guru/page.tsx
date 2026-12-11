@@ -1,9 +1,10 @@
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
-import { tambahGuru } from "@/app/actions/master";
+import { hapusGuru, tambahGuru, ubahGuru } from "@/app/actions/master";
 import {
   buttonClass,
   Card,
+  EditHapus,
   EmptyRow,
   ErrorBanner,
   Field,
@@ -48,11 +49,12 @@ export default async function GuruPage({
                 <th className={thClass}>Jenis Kelamin</th>
                 <th className={thClass}>Telepon</th>
                 <th className={thClass}>Status</th>
+                {bisaTulis ? <th className={thClass}>Aksi</th> : null}
               </tr>
             </thead>
             <tbody>
               {daftar.length === 0 ? (
-                <EmptyRow colSpan={5} text="Belum ada data guru." />
+                <EmptyRow colSpan={bisaTulis ? 6 : 5} text="Belum ada data guru." />
               ) : (
                 daftar.map((g) => (
                   <tr key={g.id}>
@@ -67,6 +69,28 @@ export default async function GuruPage({
                     </td>
                     <td className={tdClass}>{g.telepon ?? "—"}</td>
                     <td className={tdClass}>{g.isAktif ? "Aktif" : "Nonaktif"}</td>
+                    {bisaTulis ? (
+                      <td className={tdClass}>
+                        <EditHapus nama={g.nama} idValue={g.id} editAction={ubahGuru} hapusAction={hapusGuru}>
+                          <Field label="Nama Lengkap"><input name="nama" required defaultValue={g.nama} className={inputClass} /></Field>
+                          <Field label="NIP"><input name="nip" defaultValue={g.nip ?? ""} className={inputClass} /></Field>
+                          <Field label="Jenis Kelamin">
+                            <select name="jenisKelamin" defaultValue={g.jenisKelamin ?? ""} className={inputClass}>
+                              <option value="">— Pilih —</option>
+                              <option value="LAKI_LAKI">Laki-laki</option>
+                              <option value="PEREMPUAN">Perempuan</option>
+                            </select>
+                          </Field>
+                          <Field label="Tanggal Lahir"><input name="tanggalLahir" type="date" defaultValue={g.tanggalLahir ? g.tanggalLahir.toISOString().slice(0, 10) : ""} className={inputClass} /></Field>
+                          <Field label="Email"><input name="email" type="email" defaultValue={g.email ?? ""} className={inputClass} /></Field>
+                          <Field label="Telepon"><input name="telepon" defaultValue={g.telepon ?? ""} className={inputClass} /></Field>
+                          <Field label="Alamat"><input name="alamat" defaultValue={g.alamat ?? ""} className={inputClass} /></Field>
+                          <label className="flex items-center gap-2 text-sm text-slate-700">
+                            <input name="isAktif" type="checkbox" defaultChecked={g.isAktif} /> Aktif
+                          </label>
+                        </EditHapus>
+                      </td>
+                    ) : null}
                   </tr>
                 ))
               )}

@@ -113,6 +113,11 @@ export default async function TagihanPage({
       <KeuanganNav />
       <ErrorBanner message={params.error} />
       <SuccessBanner message={params.sukses} />
+      <p className="mb-4">
+        <a href="/api/ekspor/tagihan" className="rounded-lg border border-emerald-700 px-3 py-1.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">
+          Unduh CSV Tagihan
+        </a>
+      </p>
 
       {bisaTulis ? (
         <Card>

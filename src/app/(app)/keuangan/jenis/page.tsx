@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
-import { buatJenisTagihan } from "@/app/actions/keuangan";
+import { buatJenisTagihan, hapusJenisTagihan, ubahJenisTagihan } from "@/app/actions/keuangan";
 import {
   formatRupiah,
   PERIODE_LABEL,
@@ -12,6 +12,7 @@ import { KeuanganNav } from "@/components/keuangan-nav";
 import {
   buttonClass,
   Card,
+  EditHapus,
   EmptyRow,
   ErrorBanner,
   Field,
@@ -61,11 +62,12 @@ export default async function JenisTagihanPage({
                 <th className={thClass}>Nominal Default</th>
                 <th className={thClass}>Tagihan</th>
                 <th className={thClass}>Aktif</th>
+                {bisaTulis ? <th className={thClass}>Aksi</th> : null}
               </tr>
             </thead>
             <tbody>
               {jenisList.length === 0 ? (
-                <EmptyRow colSpan={5} text="Belum ada jenis tagihan." />
+                <EmptyRow colSpan={bisaTulis ? 6 : 5} text="Belum ada jenis tagihan." />
               ) : (
                 jenisList.map((j) => (
                   <tr key={j.id}>
@@ -81,6 +83,23 @@ export default async function JenisTagihanPage({
                     <td className={tdClass}>{formatRupiah(j.nominalDefault)}</td>
                     <td className={tdClass}>{j._count.tagihan}</td>
                     <td className={tdClass}>{j.isAktif ? "Ya" : "Tidak"}</td>
+                    {bisaTulis ? (
+                      <td className={tdClass}>
+                        <EditHapus nama={j.nama} idValue={j.id} editAction={ubahJenisTagihan} hapusAction={hapusJenisTagihan}>
+                          <Field label="Nama"><input name="nama" required defaultValue={j.nama} className={inputClass} /></Field>
+                          <Field label="Nominal Default (Rp)"><input name="nominalDefault" type="number" min={0} step={1} required defaultValue={j.nominalDefault} className={inputClass} /></Field>
+                          <Field label="Periode">
+                            <select name="periode" defaultValue={j.periode} className={inputClass}>
+                              {PERIODE_LIST.map((p) => <option key={p} value={p}>{PERIODE_LABEL[p]}</option>)}
+                            </select>
+                          </Field>
+                          <Field label="Deskripsi"><input name="deskripsi" defaultValue={j.deskripsi ?? ""} className={inputClass} /></Field>
+                          <label className="flex items-center gap-2 text-sm text-slate-700">
+                            <input name="isAktif" type="checkbox" defaultChecked={j.isAktif} /> Aktif
+                          </label>
+                        </EditHapus>
+                      </td>
+                    ) : null}
                   </tr>
                 ))
               )}

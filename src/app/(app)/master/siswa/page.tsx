@@ -1,9 +1,10 @@
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
-import { tambahSiswa } from "@/app/actions/master";
+import { hapusSiswa, tambahSiswa, ubahSiswa } from "@/app/actions/master";
 import {
   buttonClass,
   Card,
+  EditHapus,
   EmptyRow,
   ErrorBanner,
   Field,
@@ -53,6 +54,14 @@ export default async function SiswaPage({
     <>
       <PageTitle title="Data Siswa" />
       <ErrorBanner message={error} />
+      <p className="mb-4">
+        <a
+          href="/api/ekspor/siswa"
+          className="rounded-lg border border-emerald-700 px-3 py-1.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50"
+        >
+          Unduh CSV Siswa
+        </a>
+      </p>
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <Card>
           <table className={tableClass}>
@@ -63,11 +72,12 @@ export default async function SiswaPage({
                 <th className={thClass}>NISN</th>
                 <th className={thClass}>Rombel</th>
                 <th className={thClass}>Status</th>
+                {bisaTulis ? <th className={thClass}>Aksi</th> : null}
               </tr>
             </thead>
             <tbody>
               {daftar.length === 0 ? (
-                <EmptyRow colSpan={5} text="Belum ada data siswa." />
+                <EmptyRow colSpan={bisaTulis ? 6 : 5} text="Belum ada data siswa." />
               ) : (
                 daftar.map((s) => {
                   const penempatan = s.penempatanSiswa[0];
@@ -82,6 +92,32 @@ export default async function SiswaPage({
                           : "—"}
                       </td>
                       <td className={tdClass}>{s.status}</td>
+                      {bisaTulis ? (
+                        <td className={tdClass}>
+                          <EditHapus nama={s.nama} idValue={s.id} editAction={ubahSiswa} hapusAction={hapusSiswa}>
+                            <Field label="Nama Lengkap"><input name="nama" required defaultValue={s.nama} className={inputClass} /></Field>
+                            <Field label="NIS"><input name="nis" defaultValue={s.nis ?? ""} className={inputClass} /></Field>
+                            <Field label="NISN"><input name="nisn" defaultValue={s.nisn ?? ""} className={inputClass} /></Field>
+                            <Field label="Jenis Kelamin">
+                              <select name="jenisKelamin" defaultValue={s.jenisKelamin ?? ""} className={inputClass}>
+                                <option value="">— Pilih —</option>
+                                <option value="LAKI_LAKI">Laki-laki</option>
+                                <option value="PEREMPUAN">Perempuan</option>
+                              </select>
+                            </Field>
+                            <Field label="Tanggal Lahir"><input name="tanggalLahir" type="date" defaultValue={s.tanggalLahir ? s.tanggalLahir.toISOString().slice(0, 10) : ""} className={inputClass} /></Field>
+                            <Field label="Telepon"><input name="telepon" defaultValue={s.telepon ?? ""} className={inputClass} /></Field>
+                            <Field label="Alamat"><input name="alamat" defaultValue={s.alamat ?? ""} className={inputClass} /></Field>
+                            <Field label="Status">
+                              <select name="status" defaultValue={s.status} className={inputClass}>
+                                {["AKTIF", "CUTI", "PINDAH", "LULUS", "KELUAR"].map((st) => (
+                                  <option key={st} value={st}>{st}</option>
+                                ))}
+                              </select>
+                            </Field>
+                          </EditHapus>
+                        </td>
+                      ) : null}
                     </tr>
                   );
                 })

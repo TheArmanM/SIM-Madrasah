@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { requireRole, ROLE_LABEL, ROLE_LIST } from "@/lib/auth";
 import {
   buatPengguna,
+  resetKataSandiPengguna,
   tautkanAnakWali,
   toggleAktifPengguna,
   ubahPengguna,
@@ -201,6 +202,33 @@ export default async function PenggunaPage({
                             {m.isAktif ? "Nonaktifkan" : "Aktifkan"}
                           </button>
                         </form>
+                        {m.userId !== session.userId ? (
+                          <form
+                            action={resetKataSandiPengguna}
+                            className="mt-2 flex flex-wrap items-center gap-2"
+                          >
+                            <input type="hidden" name="membershipId" value={m.id} />
+                            <input
+                              name="password"
+                              type="password"
+                              required
+                              minLength={8}
+                              placeholder="Kata sandi baru (min. 8)"
+                              aria-label={`Kata sandi baru ${m.user.nama}`}
+                              className={selectKecil}
+                            />
+                            <button
+                              type="submit"
+                              className="rounded-md border border-amber-600 px-2 py-1 text-xs font-semibold text-amber-700"
+                            >
+                              Reset Kata Sandi
+                            </button>
+                          </form>
+                        ) : (
+                          <p className="mt-2 text-xs text-slate-500">
+                            Ganti kata sandi Anda di menu Akun Saya.
+                          </p>
+                        )}
                       </td>
                     </tr>
                   ))

@@ -137,8 +137,14 @@ export async function buatPengguna(formData: FormData): Promise<void> {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) gagal("Alamat email tidak valid.");
   if (password.length < 8) gagal("Kata sandi awal minimal 8 karakter.");
   if (!ROLE_LIST.includes(role)) gagal("Role tidak valid.");
-  if (await prisma.user.findUnique({ where: { email } })) {
-    gagal(`Email ${email} sudah terdaftar. Gunakan email lain.`);
+  const penggunaAda = await prisma.user.findUnique({ where: { email } });
+  if (penggunaAda) {
+    const sudahAnggota = await prisma.membership.findFirst({
+      where: { userId: penggunaAda.id, madrasahId },
+    });
+    if (sudahAnggota) {
+      gagal(`Email ${email} sudah menjadi anggota madrasah ini.`);
+    }
   }
 
   const tautan = await validasiTautan({
@@ -152,9 +158,11 @@ export async function buatPengguna(formData: FormData): Promise<void> {
   let userId = "";
   try {
     await prisma.$transaction(async (tx) => {
-      const user = await tx.user.create({
-        data: { email, nama, passwordHash },
-      });
+      const user =
+        penggunaAda ??
+        (await tx.user.create({
+          data: { email, nama, passwordHash },
+        }));
       userId = user.id;
       await tx.membership.create({
         data: { userId: user.id, madrasahId, role, ...tautan },
@@ -175,7 +183,11 @@ export async function buatPengguna(formData: FormData): Promise<void> {
     entitas: "Membership",
     detail: { email, nama, role, ...tautan, penggunaBaruId: userId },
   });
-  selesai(`Pengguna ${nama} (${email}) dibuat dengan role ${role}.`);
+  selesai(
+    penggunaAda
+      ? `Pengguna yang sudah terdaftar (${email}) ditambahkan ke madrasah ini dengan role ${role}. Kata sandi lamanya tetap berlaku.`
+      : `Pengguna ${nama} (${email}) dibuat dengan role ${role}.`,
+  );
 }
 
 export async function ubahPengguna(formData: FormData): Promise<void> {
@@ -313,5 +325,38 @@ export async function tautkanAnakWali(formData: FormData): Promise<void> {
   });
   selesai(
     `Anak ${wali.siswa.nama} ditautkan ke akun wali ${membership.user.nama}.`,
+  );
+}
+
+/** Admin mereset kata sandi pengguna lain (bukan diri sendiri). */
+export async function resetKataSandiPengguna(formData: FormData): Promise<void> {
+  const session = await requireRole(["ADMIN_MADRASAH"]);
+  const membershipId = teks(formData, "membershipId");
+  const password = String(formData.get("password") ?? "");
+  if (password.length < 8) gagal("Kata sandi baru minimal 8 karakter.");
+
+  const membership = await prisma.membership.findFirst({
+    where: { id: membershipId, madrasahId: session.madrasahId },
+    include: { user: { select: { nama: true, email: true } } },
+  });
+  if (!membership) gagal("Pengguna tidak ditemukan di madrasah ini.");
+  if (membership.userId === session.userId) {
+    gagal("Untuk akun Anda sendiri, ganti kata sandi lewat menu Akun Saya.");
+  }
+
+  await prisma.user.update({
+    where: { id: membership.userId },
+    data: { passwordHash: await bcrypt.hash(password, 10) },
+  });
+  await catatAudit({
+    madrasahId: session.madrasahId,
+    userId: session.userId,
+    aksi: "UBAH",
+    entitas: "User",
+    entitasId: membership.userId,
+    detail: { resetKataSandi: membership.user.email },
+  });
+  selesai(
+    `Kata sandi ${membership.user.nama} (${membership.user.email}) direset. Sampaikan kata sandi baru secara aman.`,
   );
 }

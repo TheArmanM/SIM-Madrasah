@@ -17,6 +17,8 @@ Sistem Informasi Manajemen Madrasah multi-tenant untuk semua jenjang (RA, MI, MT
 5. Keuangan dan SPP
 6. Perpustakaan, inventaris, dan persuratan
 7. Portal siswa/wali murid dan notifikasi
+8. Penyempurnaan: akun & kata sandi, pengalih madrasah, edit/hapus
+   master data, audit log, ekspor CSV
 
 Rancangan lengkapnya ada di [docs/blueprint.md](docs/blueprint.md).
 
@@ -118,8 +120,64 @@ Rancangan lengkapnya ada di [docs/blueprint.md](docs/blueprint.md).
   peminjaman aktif, siap cetak (`/laporan`); ringkasan semua madrasah
   untuk super admin platform (`/admin-platform`)
 
-Tahap berikutnya: tahap akhir penyempurnaan (edit/hapus master data,
-pengalih madrasah, ganti/reset kata sandi, dan pengujian menyeluruh).
+**Tahap akhir (penyempurnaan) selesai:**
+
+- Akun Saya (`/akun`) untuk semua role: profil dan ganti kata sandi
+  (kata sandi lama diverifikasi, baru minimal 8 karakter); admin dapat
+  mereset kata sandi pengguna lain dari `/pengguna` (akun sendiri lewat
+  Akun Saya)
+- Pengalih madrasah di sidebar untuk pengguna dengan lebih dari satu
+  keanggotaan aktif; konteks tenant sesi berpindah mengikuti role di
+  madrasah tujuan (akun portal tetap diarahkan ke portal)
+- Edit dan hapus (soft delete, riwayat terkait tetap tersimpan) untuk
+  siswa, guru, rombel, mata pelajaran, buku, aset, dan jenis tagihan,
+  dengan konfirmasi hapus dan penjaga: rombel berisi siswa aktif,
+  jenis tagihan yang sudah ada tagihannya, serta buku/aset yang sedang
+  dipinjam tidak dapat dihapus; edit pengumuman oleh
+  pembuat/admin/tata usaha/kepala madrasah
+- Audit log (`/audit`, admin & kepala madrasah): 100 aktivitas terakhir
+  tenant dengan filter entitas/aksi
+- Ekspor CSV ber-BOM UTF-8 (rapi dibuka di Excel, pemisah `;`),
+  terfilter tenant dan role: siswa (`/api/ekspor/siswa`), rekap nilai
+  semester aktif semua rombel (`/api/ekspor/nilai`), dan tagihan
+  (`/api/ekspor/tagihan`), dengan tombol Unduh CSV di halaman terkait
+
+Seluruh tahap (1–7 + penyempurnaan) selesai. Modul yang tersedia:
+master data akademik, jadwal, absensi, jurnal, kalender, penilaian,
+rapor, PPDB publik, keuangan/SPP dan kas, perpustakaan, inventaris,
+persuratan, portal siswa/wali, pengumuman, notifikasi, laporan
+eksekutif, pengelolaan pengguna, akun & kata sandi, audit log, dan
+ekspor CSV.
+
+## Deploy
+
+Produksi berjalan di Vercel + Neon PostgreSQL (region Singapore).
+Environment variables yang wajib diset di hosting (nilai rahasia tidak
+pernah masuk repository):
+
+- `DATABASE_URL` — connection string Neon pooled (host `-pooler`)
+- `DIRECT_URL` — connection string Neon langsung (untuk migrasi)
+- `AUTH_SECRET` — teks acak minimal 32 karakter
+
+Build command di Vercel:
+
+```bash
+npx prisma generate && npx prisma migrate deploy && npm run build
+```
+
+Push ke branch `main` memicu deploy otomatis termasuk migrasi database.
+
+## Keterbatasan yang diketahui
+
+- Belum ada payment gateway: pembayaran SPP dicatat manual
+  (tunai/transfer/QRIS di luar aplikasi).
+- Belum ada gateway WhatsApp/email: notifikasi hanya di dalam aplikasi.
+- Belum ada file storage: berkas PPDB, foto, dan arsip surat belum bisa
+  diunggah (checklist berkas PPDB bersifat penanda manual).
+- Belum ada integrasi EMIS Kemenag (umumnya lewat ekspor/impor berkas;
+  ekspor CSV siswa/nilai/tagihan sudah tersedia sebagai modal awal).
+- Belum ada lupa kata sandi mandiri lewat email; reset dilakukan admin
+  madrasah dari menu Pengguna.
 
 ## Menjalankan secara lokal
 

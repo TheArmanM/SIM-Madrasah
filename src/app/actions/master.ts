@@ -277,3 +277,198 @@ export async function tambahSiswa(formData: FormData): Promise<void> {
     });
   });
 }
+
+// ---------- Tahap akhir: edit & hapus (soft delete) master ----------
+
+function tanggalOpsionalMaster(fd: FormData, k: string, path: string): Date | null {
+  const v = teks(fd, k);
+  if (!v) return null;
+  const d = new Date(`${v}T00:00:00.000Z`);
+  if (Number.isNaN(d.getTime())) gagal(path, "Tanggal tidak valid.");
+  return d;
+}
+
+function konfirmasiHapus(fd: FormData, path: string): void {
+  if (fd.get("konfirmasi") !== "on") {
+    gagal(path, "Centang konfirmasi terlebih dahulu untuk menghapus data.");
+  }
+}
+
+export async function ubahSiswa(formData: FormData): Promise<void> {
+  const session = await requireRole([...ROLE_TULIS]);
+  const path = "/master/siswa";
+  const id = teks(formData, "id");
+  const nama = teks(formData, "nama");
+  if (!nama) gagal(path, "Nama siswa wajib diisi.");
+  const jk = teks(formData, "jenisKelamin");
+  const status = teks(formData, "status");
+  const siswa = await prisma.siswa.findFirst({
+    where: { id, madrasahId: session.madrasahId, deletedAt: null },
+  });
+  if (!siswa) gagal(path, "Data siswa tidak ditemukan.");
+  await jalankan(path, async () => {
+    await prisma.siswa.update({
+      where: { id: siswa.id },
+      data: {
+        nama,
+        nis: teksOpsional(formData, "nis"),
+        nisn: teksOpsional(formData, "nisn"),
+        telepon: teksOpsional(formData, "telepon"),
+        alamat: teksOpsional(formData, "alamat"),
+        tanggalLahir: tanggalOpsionalMaster(formData, "tanggalLahir", path),
+        jenisKelamin: jk === "LAKI_LAKI" || jk === "PEREMPUAN" ? jk : null,
+        status: (["AKTIF", "CUTI", "PINDAH", "LULUS", "KELUAR"].includes(status)
+          ? status
+          : siswa.status) as typeof siswa.status,
+      },
+    });
+    await catatAudit({ madrasahId: session.madrasahId, userId: session.userId, aksi: "UBAH", entitas: "Siswa", entitasId: siswa.id, detail: { nama } });
+  });
+}
+
+export async function hapusSiswa(formData: FormData): Promise<void> {
+  const session = await requireRole([...ROLE_TULIS]);
+  const path = "/master/siswa";
+  konfirmasiHapus(formData, path);
+  const siswa = await prisma.siswa.findFirst({
+    where: { id: teks(formData, "id"), madrasahId: session.madrasahId, deletedAt: null },
+  });
+  if (!siswa) gagal(path, "Data siswa tidak ditemukan.");
+  await jalankan(path, async () => {
+    await prisma.siswa.update({ where: { id: siswa.id }, data: { deletedAt: new Date() } });
+    await catatAudit({ madrasahId: session.madrasahId, userId: session.userId, aksi: "HAPUS", entitas: "Siswa", entitasId: siswa.id, detail: { nama: siswa.nama } });
+  });
+}
+
+export async function ubahGuru(formData: FormData): Promise<void> {
+  const session = await requireRole([...ROLE_TULIS]);
+  const path = "/master/guru";
+  const nama = teks(formData, "nama");
+  if (!nama) gagal(path, "Nama guru wajib diisi.");
+  const jk = teks(formData, "jenisKelamin");
+  const guru = await prisma.guru.findFirst({
+    where: { id: teks(formData, "id"), madrasahId: session.madrasahId, deletedAt: null },
+  });
+  if (!guru) gagal(path, "Data guru tidak ditemukan.");
+  await jalankan(path, async () => {
+    await prisma.guru.update({
+      where: { id: guru.id },
+      data: {
+        nama,
+        nip: teksOpsional(formData, "nip"),
+        email: teksOpsional(formData, "email"),
+        telepon: teksOpsional(formData, "telepon"),
+        alamat: teksOpsional(formData, "alamat"),
+        tanggalLahir: tanggalOpsionalMaster(formData, "tanggalLahir", path),
+        jenisKelamin: jk === "LAKI_LAKI" || jk === "PEREMPUAN" ? jk : null,
+        isAktif: formData.get("isAktif") === "on",
+      },
+    });
+    await catatAudit({ madrasahId: session.madrasahId, userId: session.userId, aksi: "UBAH", entitas: "Guru", entitasId: guru.id, detail: { nama } });
+  });
+}
+
+export async function hapusGuru(formData: FormData): Promise<void> {
+  const session = await requireRole([...ROLE_TULIS]);
+  const path = "/master/guru";
+  konfirmasiHapus(formData, path);
+  const guru = await prisma.guru.findFirst({
+    where: { id: teks(formData, "id"), madrasahId: session.madrasahId, deletedAt: null },
+  });
+  if (!guru) gagal(path, "Data guru tidak ditemukan.");
+  await jalankan(path, async () => {
+    await prisma.guru.update({ where: { id: guru.id }, data: { deletedAt: new Date(), isAktif: false } });
+    await catatAudit({ madrasahId: session.madrasahId, userId: session.userId, aksi: "HAPUS", entitas: "Guru", entitasId: guru.id, detail: { nama: guru.nama } });
+  });
+}
+
+export async function ubahRombel(formData: FormData): Promise<void> {
+  const session = await requireRole([...ROLE_TULIS]);
+  const path = "/master/jenjang";
+  const nama = teks(formData, "nama");
+  if (!nama) gagal(path, "Nama rombel wajib diisi.");
+  const rombel = await prisma.rombel.findFirst({
+    where: { id: teks(formData, "id"), madrasahId: session.madrasahId, deletedAt: null },
+  });
+  if (!rombel) gagal(path, "Rombel tidak ditemukan.");
+  const [tingkat, tahunAjaran, waliKelas] = await Promise.all([
+    prisma.tingkat.findFirst({ where: { id: teks(formData, "tingkatId"), madrasahId: session.madrasahId, deletedAt: null } }),
+    prisma.tahunAjaran.findFirst({ where: { id: teks(formData, "tahunAjaranId"), madrasahId: session.madrasahId, deletedAt: null } }),
+    teksOpsional(formData, "waliKelasId")
+      ? prisma.guru.findFirst({ where: { id: teks(formData, "waliKelasId"), madrasahId: session.madrasahId, deletedAt: null } })
+      : Promise.resolve(null),
+  ]);
+  if (!tingkat || !tahunAjaran) gagal(path, "Tingkat atau tahun ajaran tidak valid.");
+  if (teksOpsional(formData, "waliKelasId") && !waliKelas) gagal(path, "Wali kelas tidak valid.");
+  const kapasitas = Number(teks(formData, "kapasitas"));
+  await jalankan(path, async () => {
+    await prisma.rombel.update({
+      where: { id: rombel.id },
+      data: {
+        nama,
+        tingkatId: tingkat.id,
+        tahunAjaranId: tahunAjaran.id,
+        waliKelasId: waliKelas?.id ?? null,
+        kapasitas: kapasitas > 0 ? kapasitas : null,
+      },
+    });
+    await catatAudit({ madrasahId: session.madrasahId, userId: session.userId, aksi: "UBAH", entitas: "Rombel", entitasId: rombel.id, detail: { nama } });
+  });
+}
+
+export async function hapusRombel(formData: FormData): Promise<void> {
+  const session = await requireRole([...ROLE_TULIS]);
+  const path = "/master/jenjang";
+  konfirmasiHapus(formData, path);
+  const rombel = await prisma.rombel.findFirst({
+    where: { id: teks(formData, "id"), madrasahId: session.madrasahId, deletedAt: null },
+  });
+  if (!rombel) gagal(path, "Rombel tidak ditemukan.");
+  const siswaAktif = await prisma.penempatanSiswa.count({
+    where: {
+      madrasahId: session.madrasahId,
+      rombelId: rombel.id,
+      siswa: { deletedAt: null, status: "AKTIF" },
+    },
+  });
+  if (siswaAktif > 0) {
+    gagal(path, `Rombel ${rombel.nama} masih berisi ${siswaAktif} siswa aktif. Pindahkan siswa terlebih dahulu sebelum menghapus rombel.`);
+  }
+  await jalankan(path, async () => {
+    await prisma.rombel.update({ where: { id: rombel.id }, data: { deletedAt: new Date() } });
+    await catatAudit({ madrasahId: session.madrasahId, userId: session.userId, aksi: "HAPUS", entitas: "Rombel", entitasId: rombel.id, detail: { nama: rombel.nama } });
+  });
+}
+
+export async function ubahMataPelajaran(formData: FormData): Promise<void> {
+  const session = await requireRole([...ROLE_TULIS]);
+  const path = "/master/mata-pelajaran";
+  const kode = teks(formData, "kode");
+  const nama = teks(formData, "nama");
+  if (!kode || !nama) gagal(path, "Kode dan nama mata pelajaran wajib diisi.");
+  const mapel = await prisma.mataPelajaran.findFirst({
+    where: { id: teks(formData, "id"), madrasahId: session.madrasahId, deletedAt: null },
+  });
+  if (!mapel) gagal(path, "Mata pelajaran tidak ditemukan.");
+  await jalankan(path, async () => {
+    await prisma.mataPelajaran.update({
+      where: { id: mapel.id },
+      data: { kode, nama, kelompok: teksOpsional(formData, "kelompok") },
+    });
+    await catatAudit({ madrasahId: session.madrasahId, userId: session.userId, aksi: "UBAH", entitas: "MataPelajaran", entitasId: mapel.id, detail: { kode, nama } });
+  });
+}
+
+export async function hapusMataPelajaran(formData: FormData): Promise<void> {
+  const session = await requireRole([...ROLE_TULIS]);
+  const path = "/master/mata-pelajaran";
+  konfirmasiHapus(formData, path);
+  const mapel = await prisma.mataPelajaran.findFirst({
+    where: { id: teks(formData, "id"), madrasahId: session.madrasahId, deletedAt: null },
+  });
+  if (!mapel) gagal(path, "Mata pelajaran tidak ditemukan.");
+  await jalankan(path, async () => {
+    await prisma.mataPelajaran.update({ where: { id: mapel.id }, data: { deletedAt: new Date() } });
+    await catatAudit({ madrasahId: session.madrasahId, userId: session.userId, aksi: "HAPUS", entitas: "MataPelajaran", entitasId: mapel.id, detail: { kode: mapel.kode, nama: mapel.nama } });
+  });
+}

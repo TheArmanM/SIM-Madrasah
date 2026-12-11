@@ -1,9 +1,10 @@
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
-import { tambahMataPelajaran } from "@/app/actions/master";
+import { hapusMataPelajaran, tambahMataPelajaran, ubahMataPelajaran } from "@/app/actions/master";
 import {
   buttonClass,
   Card,
+  EditHapus,
   EmptyRow,
   ErrorBanner,
   Field,
@@ -46,17 +47,27 @@ export default async function MataPelajaranPage({
                 <th className={thClass}>Kode</th>
                 <th className={thClass}>Nama</th>
                 <th className={thClass}>Kelompok</th>
+                {bisaTulis ? <th className={thClass}>Aksi</th> : null}
               </tr>
             </thead>
             <tbody>
               {daftar.length === 0 ? (
-                <EmptyRow colSpan={3} text="Belum ada mata pelajaran." />
+                <EmptyRow colSpan={bisaTulis ? 4 : 3} text="Belum ada mata pelajaran." />
               ) : (
                 daftar.map((m) => (
                   <tr key={m.id}>
                     <td className={tdClass}>{m.kode}</td>
                     <td className={tdClass}>{m.nama}</td>
                     <td className={tdClass}>{m.kelompok ?? "—"}</td>
+                    {bisaTulis ? (
+                      <td className={tdClass}>
+                        <EditHapus nama={m.nama} idValue={m.id} editAction={ubahMataPelajaran} hapusAction={hapusMataPelajaran}>
+                          <Field label="Kode"><input name="kode" required defaultValue={m.kode} className={inputClass} /></Field>
+                          <Field label="Nama"><input name="nama" required defaultValue={m.nama} className={inputClass} /></Field>
+                          <Field label="Kelompok"><input name="kelompok" defaultValue={m.kelompok ?? ""} className={inputClass} /></Field>
+                        </EditHapus>
+                      </td>
+                    ) : null}
                   </tr>
                 ))
               )}

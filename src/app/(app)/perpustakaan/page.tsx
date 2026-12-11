@@ -3,9 +3,9 @@ import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { formatTanggal, parseTanggal, tanggalHariIni } from "@/lib/kegiatan";
 import { ROLE_LIHAT_FASILITAS, ROLE_TULIS_PERPUSTAKAAN } from "@/lib/fasilitas";
-import { tambahBuku } from "@/app/actions/fasilitas";
+import { hapusBuku, tambahBuku, ubahBuku } from "@/app/actions/fasilitas";
 import {
-  buttonClass, Card, EmptyRow, ErrorBanner, Field, inputClass,
+  buttonClass, Card, EditHapus, EmptyRow, ErrorBanner, Field, inputClass,
   PageTitle, SuccessBanner, tableClass, tdClass, thClass,
 } from "@/components/ui";
 
@@ -74,10 +74,11 @@ export default async function PerpustakaanPage({
               <th className={thClass}>Kategori</th><th className={thClass}>Rak</th>
               <th className={thClass}>Eksemplar</th><th className={thClass}>Dipinjam</th>
               <th className={thClass}>Tersedia</th>
+              {bolehTulis ? <th className={thClass}>Aksi</th> : null}
             </tr></thead>
             <tbody>
               {bukuList.length === 0 ? (
-                <EmptyRow colSpan={7} text="Belum ada buku di katalog." />
+                <EmptyRow colSpan={bolehTulis ? 8 : 7} text="Belum ada buku di katalog." />
               ) : bukuList.map((b) => (
                 <tr key={b.id}>
                   <td className={tdClass}>
@@ -93,6 +94,20 @@ export default async function PerpustakaanPage({
                   <td className={tdClass}>{b.jumlahEksemplar}</td>
                   <td className={tdClass}>{b._count.peminjamanBuku}</td>
                   <td className={tdClass}>{b.jumlahEksemplar - b._count.peminjamanBuku}</td>
+                  {bolehTulis ? (
+                    <td className={tdClass}>
+                      <EditHapus nama={b.judul} idValue={b.id} editAction={ubahBuku} hapusAction={hapusBuku}>
+                        <Field label="Judul"><input name="judul" required defaultValue={b.judul} className={inputClass} /></Field>
+                        <Field label="Penulis"><input name="penulis" defaultValue={b.penulis ?? ""} className={inputClass} /></Field>
+                        <Field label="Penerbit"><input name="penerbit" defaultValue={b.penerbit ?? ""} className={inputClass} /></Field>
+                        <Field label="Tahun Terbit"><input name="tahunTerbit" type="number" defaultValue={b.tahunTerbit ?? ""} className={inputClass} /></Field>
+                        <Field label="ISBN"><input name="isbn" defaultValue={b.isbn ?? ""} className={inputClass} /></Field>
+                        <Field label="Kategori"><input name="kategori" defaultValue={b.kategori ?? ""} className={inputClass} /></Field>
+                        <Field label="Jumlah Eksemplar"><input name="jumlahEksemplar" type="number" min={1} required defaultValue={b.jumlahEksemplar} className={inputClass} /></Field>
+                        <Field label="Lokasi Rak"><input name="lokasiRak" defaultValue={b.lokasiRak ?? ""} className={inputClass} /></Field>
+                      </EditHapus>
+                    </td>
+                  ) : null}
                 </tr>
               ))}
             </tbody>

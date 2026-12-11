@@ -365,3 +365,63 @@ export async function buatKasManual(formData: FormData): Promise<void> {
   });
   selesai(path, "Transaksi kas tercatat.");
 }
+
+// ---------- Tahap akhir: edit & hapus jenis tagihan ----------
+
+export async function ubahJenisTagihan(formData: FormData): Promise<void> {
+  const session = await requireRole(ROLE_TULIS_KEUANGAN);
+  const path = "/keuangan/jenis";
+  const nama = teks(formData, "nama");
+  const nominalDefault = rupiahOpsional(formData, "nominalDefault");
+  const periode = teks(formData, "periode") as PeriodeTagihan;
+  if (!nama) gagal(path, "Nama jenis tagihan wajib diisi.");
+  if (nominalDefault === null || Number.isNaN(nominalDefault) || nominalDefault < 0) {
+    gagal(path, "Nominal default harus bilangan bulat rupiah, minimal 0.");
+  }
+  if (!PERIODE_LIST.includes(periode)) gagal(path, "Periode tidak valid.");
+  const jenis = await prisma.jenisTagihan.findFirst({
+    where: { id: teks(formData, "id"), madrasahId: session.madrasahId, deletedAt: null },
+  });
+  if (!jenis) gagal(path, "Jenis tagihan tidak ditemukan.");
+  try {
+    await prisma.jenisTagihan.update({
+      where: { id: jenis.id },
+      data: {
+        nama,
+        deskripsi: teksOpsional(formData, "deskripsi"),
+        nominalDefault,
+        periode,
+        isAktif: formData.get("isAktif") === "on",
+      },
+    });
+  } catch (e) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+      gagal(path, `Jenis tagihan "${nama}" sudah ada.`);
+    }
+    throw e;
+  }
+  await catatAudit({ madrasahId: session.madrasahId, userId: session.userId, aksi: "UBAH", entitas: "JenisTagihan", entitasId: jenis.id, detail: { nama, nominalDefault, periode } });
+  selesai(path, `Jenis tagihan ${nama} diperbarui. Tagihan yang sudah terbit tidak berubah.`);
+}
+
+export async function hapusJenisTagihan(formData: FormData): Promise<void> {
+  const session = await requireRole(ROLE_TULIS_KEUANGAN);
+  const path = "/keuangan/jenis";
+  if (formData.get("konfirmasi") !== "on") {
+    gagal(path, "Centang konfirmasi terlebih dahulu untuk menghapus data.");
+  }
+  const jenis = await prisma.jenisTagihan.findFirst({
+    where: { id: teks(formData, "id"), madrasahId: session.madrasahId, deletedAt: null },
+    include: { _count: { select: { tagihan: true } } },
+  });
+  if (!jenis) gagal(path, "Jenis tagihan tidak ditemukan.");
+  if (jenis._count.tagihan > 0) {
+    gagal(path, `Jenis tagihan "${jenis.nama}" sudah memiliki ${jenis._count.tagihan} tagihan sehingga tidak dapat dihapus. Nonaktifkan saja lewat Edit.`);
+  }
+  await prisma.jenisTagihan.update({
+    where: { id: jenis.id },
+    data: { deletedAt: new Date(), isAktif: false },
+  });
+  await catatAudit({ madrasahId: session.madrasahId, userId: session.userId, aksi: "HAPUS", entitas: "JenisTagihan", entitasId: jenis.id, detail: { nama: jenis.nama } });
+  selesai(path, `Jenis tagihan ${jenis.nama} dihapus.`);
+}

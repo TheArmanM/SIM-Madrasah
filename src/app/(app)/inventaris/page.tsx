@@ -5,9 +5,9 @@ import {
   KONDISI_LABEL, KONDISI_LIST, ROLE_LIHAT_FASILITAS,
   ROLE_TULIS_INVENTARIS_SURAT,
 } from "@/lib/fasilitas";
-import { tambahAset } from "@/app/actions/fasilitas";
+import { hapusAset, tambahAset, ubahAset } from "@/app/actions/fasilitas";
 import {
-  buttonClass, Card, EmptyRow, ErrorBanner, Field, inputClass,
+  buttonClass, Card, EditHapus, EmptyRow, ErrorBanner, Field, inputClass,
   PageTitle, SuccessBanner, tableClass, tdClass, thClass,
 } from "@/components/ui";
 
@@ -78,10 +78,11 @@ export default async function InventarisPage({
               <th className={thClass}>Kategori</th><th className={thClass}>Lokasi</th>
               <th className={thClass}>Kondisi</th><th className={thClass}>Jumlah</th>
               <th className={thClass}>Dipinjam</th><th className={thClass}>Tersedia</th>
+              {bolehTulis ? <th className={thClass}>Aksi</th> : null}
             </tr></thead>
             <tbody>
               {asetList.length === 0 ? (
-                <EmptyRow colSpan={8} text="Belum ada aset tercatat." />
+                <EmptyRow colSpan={bolehTulis ? 9 : 8} text="Belum ada aset tercatat." />
               ) : asetList.map((a) => {
                 const dipinjam = dipinjamMap.get(a.id) ?? 0;
                 return (
@@ -101,6 +102,24 @@ export default async function InventarisPage({
                     <td className={tdClass}>{a.jumlah}</td>
                     <td className={tdClass}>{dipinjam}</td>
                     <td className={tdClass}>{a.jumlah - dipinjam}</td>
+                    {bolehTulis ? (
+                      <td className={tdClass}>
+                        <EditHapus nama={a.nama} idValue={a.id} editAction={ubahAset} hapusAction={hapusAset}>
+                          <Field label="Kode"><input name="kode" required defaultValue={a.kode} className={inputClass} /></Field>
+                          <Field label="Nama"><input name="nama" required defaultValue={a.nama} className={inputClass} /></Field>
+                          <Field label="Kategori"><input name="kategori" defaultValue={a.kategori ?? ""} className={inputClass} /></Field>
+                          <Field label="Jumlah"><input name="jumlah" type="number" min={1} required defaultValue={a.jumlah} className={inputClass} /></Field>
+                          <Field label="Kondisi">
+                            <select name="kondisi" defaultValue={a.kondisi} className={inputClass}>
+                              {KONDISI_LIST.map((k) => <option key={k} value={k}>{KONDISI_LABEL[k]}</option>)}
+                            </select>
+                          </Field>
+                          <Field label="Lokasi"><input name="lokasi" defaultValue={a.lokasi ?? ""} className={inputClass} /></Field>
+                          <Field label="Tahun Perolehan"><input name="tahunPerolehan" type="number" defaultValue={a.tahunPerolehan ?? ""} className={inputClass} /></Field>
+                          <Field label="Sumber Dana"><input name="sumberDana" defaultValue={a.sumberDana ?? ""} className={inputClass} /></Field>
+                        </EditHapus>
+                      </td>
+                    ) : null}
                   </tr>
                 );
               })}

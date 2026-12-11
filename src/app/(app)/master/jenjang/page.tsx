@@ -1,13 +1,16 @@
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import {
+  hapusRombel,
   tambahJenjang,
   tambahRombel,
   tambahTingkat,
+  ubahRombel,
 } from "@/app/actions/master";
 import {
   buttonClass,
   Card,
+  EditHapus,
   EmptyRow,
   ErrorBanner,
   Field,
@@ -34,7 +37,7 @@ export default async function JenjangPage({
     session.role === "ADMIN_MADRASAH" || session.role === "TATA_USAHA";
   const madrasahId = session.madrasahId;
 
-  const [jenjangList, tingkatList, rombelList, tahunAjaranList] =
+  const [jenjangList, tingkatList, rombelList, tahunAjaranList, guruList] =
     await Promise.all([
       prisma.jenjang.findMany({
         where: { madrasahId, deletedAt: null },
@@ -57,6 +60,11 @@ export default async function JenjangPage({
       prisma.tahunAjaran.findMany({
         where: { madrasahId, deletedAt: null },
         orderBy: { nama: "desc" },
+      }),
+      prisma.guru.findMany({
+        where: { madrasahId, deletedAt: null, isAktif: true },
+        orderBy: { nama: "asc" },
+        select: { id: true, nama: true },
       }),
     ]);
 
@@ -168,11 +176,12 @@ export default async function JenjangPage({
                 <th className={thClass}>Tahun Ajaran</th>
                 <th className={thClass}>Kapasitas</th>
                 <th className={thClass}>Siswa</th>
+                {bisaTulis ? <th className={thClass}>Aksi</th> : null}
               </tr>
             </thead>
             <tbody>
               {rombelList.length === 0 ? (
-                <EmptyRow colSpan={5} text="Belum ada rombel." />
+                <EmptyRow colSpan={bisaTulis ? 6 : 5} text="Belum ada rombel." />
               ) : (
                 rombelList.map((r) => (
                   <tr key={r.id}>
@@ -183,6 +192,36 @@ export default async function JenjangPage({
                     <td className={tdClass}>{r.tahunAjaran.nama}</td>
                     <td className={tdClass}>{r.kapasitas ?? "—"}</td>
                     <td className={tdClass}>{r._count.penempatanSiswa}</td>
+                    {bisaTulis ? (
+                      <td className={tdClass}>
+                        <EditHapus nama={`rombel ${r.nama}`} idValue={r.id} editAction={ubahRombel} hapusAction={hapusRombel}>
+                          <Field label="Nama Rombel"><input name="nama" required defaultValue={r.nama} className={inputClass} /></Field>
+                          <Field label="Tingkat">
+                            <select name="tingkatId" required defaultValue={r.tingkatId} className={inputClass}>
+                              {tingkatList.map((t) => (
+                                <option key={t.id} value={t.id}>{t.jenjang.kode} · {t.nama}</option>
+                              ))}
+                            </select>
+                          </Field>
+                          <Field label="Tahun Ajaran">
+                            <select name="tahunAjaranId" required defaultValue={r.tahunAjaranId} className={inputClass}>
+                              {tahunAjaranList.map((ta) => (
+                                <option key={ta.id} value={ta.id}>{ta.nama}</option>
+                              ))}
+                            </select>
+                          </Field>
+                          <Field label="Wali Kelas">
+                            <select name="waliKelasId" defaultValue={r.waliKelasId ?? ""} className={inputClass}>
+                              <option value="">— Belum ada —</option>
+                              {guruList.map((g) => (
+                                <option key={g.id} value={g.id}>{g.nama}</option>
+                              ))}
+                            </select>
+                          </Field>
+                          <Field label="Kapasitas"><input name="kapasitas" type="number" min={1} defaultValue={r.kapasitas ?? ""} className={inputClass} /></Field>
+                        </EditHapus>
+                      </td>
+                    ) : null}
                   </tr>
                 ))
               )}

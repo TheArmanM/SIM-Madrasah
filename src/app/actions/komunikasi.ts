@@ -134,3 +134,36 @@ export async function tandaiSemuaNotifikasiDibaca(): Promise<void> {
       encodeURIComponent(`${hasil.count} notifikasi ditandai dibaca.`),
   );
 }
+
+/** Edit pengumuman oleh pembuatnya atau admin/TU/kepala madrasah. */
+export async function ubahPengumuman(formData: FormData): Promise<void> {
+  const session = await requireRole(ROLE_BUAT_PENGUMUMAN);
+  const madrasahId = session.madrasahId;
+  const path = "/pengumuman";
+  const judul = teks(formData, "judul");
+  const isi = teks(formData, "isi");
+  const target = teks(formData, "target") as TargetPengumuman;
+  if (!judul) gagal(path, "Judul pengumuman wajib diisi.");
+  if (!isi) gagal(path, "Isi pengumuman wajib diisi.");
+  if (!TARGET_LIST.includes(target)) gagal(path, "Target pengumuman tidak valid.");
+
+  const pengumuman = await prisma.pengumuman.findFirst({
+    where: { id: teks(formData, "pengumumanId"), madrasahId },
+  });
+  if (!pengumuman) gagal(path, "Pengumuman tidak ditemukan.");
+  // ROLE_BUAT_PENGUMUMAN = admin/TU/kepala; pembuat selalu salah satunya.
+  const isAktif = formData.get("isAktif") === "on";
+  await prisma.pengumuman.update({
+    where: { id: pengumuman.id },
+    data: { judul, isi, target, isAktif },
+  });
+  await catatAudit({
+    madrasahId,
+    userId: session.userId,
+    aksi: "UBAH",
+    entitas: "Pengumuman",
+    entitasId: pengumuman.id,
+    detail: { judul, target, isAktif },
+  });
+  selesai(path, `Pengumuman "${judul}" diperbarui.`);
+}

@@ -65,6 +65,11 @@ export default async function RekapNilaiPage({
       />
       <ErrorBanner message={params.error} />
       <SuccessBanner message={params.sukses} />
+      <p className="mb-4">
+        <a href="/api/ekspor/nilai" className="rounded-lg border border-emerald-700 px-3 py-1.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">
+          Unduh CSV Rekap Nilai (Semua Rombel)
+        </a>
+      </p>
 
       {!semester ? (
         <Card>
