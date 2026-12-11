@@ -90,6 +90,51 @@ export async function buatGelombangPPDB(formData: FormData): Promise<void> {
   selesai(path, `Gelombang ${nama} dibuat.`);
 }
 
+export async function ubahGelombangPPDB(formData: FormData): Promise<void> {
+  const session = await requireRole(ROLE_TULIS);
+  const madrasahId = session.madrasahId;
+  const path = "/ppdb";
+  const gelombangId = teks(formData, "gelombangId");
+  const kuota = Number(teks(formData, "kuota"));
+  const isAktif = formData.get("isAktif") === "on";
+
+  if (!Number.isInteger(kuota) || kuota < 1) {
+    gagal(path, "Kuota harus bilangan bulat minimal 1.");
+  }
+  const gelombang = await prisma.gelombangPPDB.findFirst({
+    where: { id: gelombangId, madrasahId },
+  });
+  if (!gelombang) gagal(path, "Gelombang tidak ditemukan.");
+
+  const terisi = await prisma.pendaftarPPDB.count({
+    where: {
+      madrasahId,
+      gelombangId: gelombang.id,
+      status: { in: STATUS_PENGISI_KUOTA },
+    },
+  });
+  if (kuota < terisi) {
+    gagal(
+      path,
+      `Kuota tidak boleh lebih kecil dari yang sudah terisi (${terisi}).`,
+    );
+  }
+
+  await prisma.gelombangPPDB.update({
+    where: { id: gelombang.id },
+    data: { kuota, isAktif },
+  });
+  await catatAudit({
+    madrasahId,
+    userId: session.userId,
+    aksi: "UBAH",
+    entitas: "GelombangPPDB",
+    entitasId: gelombang.id,
+    detail: { nama: gelombang.nama, kuota, isAktif },
+  });
+  selesai(path, `Gelombang ${gelombang.nama} diperbarui: kuota ${kuota}.`);
+}
+
 /** Pendaftaran publik; slug terikat dari URL, bukan dari input form. */
 export async function daftarPPDBPublik(
   slug: string,

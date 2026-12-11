@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { StatusPendaftarPPDB } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
-import { buatGelombangPPDB } from "@/app/actions/ppdb";
+import { buatGelombangPPDB, ubahGelombangPPDB } from "@/app/actions/ppdb";
 import { formatTanggal, tanggalHariIni } from "@/lib/kegiatan";
 import {
   STATUS_PENDAFTAR_LABEL,
@@ -167,6 +167,37 @@ export default async function PpdbPage({
                         </td>
                         <td className={tdClass}>
                           {terisi}/{g.kuota}
+                          {bisaTulis ? (
+                            <form
+                              action={ubahGelombangPPDB}
+                              className="mt-2 flex items-center gap-2"
+                            >
+                              <input type="hidden" name="gelombangId" value={g.id} />
+                              <input
+                                name="kuota"
+                                type="number"
+                                min={1}
+                                required
+                                defaultValue={g.kuota}
+                                aria-label={`Kuota ${g.nama}`}
+                                className="w-20 rounded-md border border-slate-300 px-2 py-1 text-sm"
+                              />
+                              <label className="flex items-center gap-1 text-xs text-slate-600">
+                                <input
+                                  name="isAktif"
+                                  type="checkbox"
+                                  defaultChecked={g.isAktif}
+                                />
+                                Aktif
+                              </label>
+                              <button
+                                type="submit"
+                                className="rounded-md bg-emerald-800 px-2 py-1 text-xs font-semibold text-white"
+                              >
+                                Simpan
+                              </button>
+                            </form>
+                          ) : null}
                         </td>
                         <td className={tdClass}>{g.isAktif ? "Aktif" : "Nonaktif"}</td>
                       </tr>
