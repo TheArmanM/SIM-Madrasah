@@ -85,9 +85,26 @@ export async function requireRole(
   roles: Role[],
 ): Promise<SessionPayload & { madrasahId: string; role: Role }> {
   const session = await requireTenant();
-  if (!roles.includes(session.role)) redirect("/dashboard?error=akses-ditolak");
+  if (!roles.includes(session.role)) {
+    // Akun portal siswa/wali tidak membuka halaman staf; arahkan ke portal.
+    if (session.role === "SISWA" || session.role === "WALI_MURID") {
+      redirect("/portal");
+    }
+    redirect("/dashboard?error=akses-ditolak");
+  }
   return session;
 }
+
+export const ROLE_LIST: Role[] = [
+  "ADMIN_MADRASAH",
+  "KEPALA_MADRASAH",
+  "GURU",
+  "TATA_USAHA",
+  "BENDAHARA",
+  "PUSTAKAWAN",
+  "SISWA",
+  "WALI_MURID",
+];
 
 export const ROLE_LABEL: Record<Role, string> = {
   ADMIN_MADRASAH: "Admin Madrasah",

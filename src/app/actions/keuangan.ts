@@ -9,6 +9,7 @@ import { requireRole } from "@/lib/auth";
 import { catatAudit } from "@/lib/audit";
 import { parseTanggal } from "@/lib/kegiatan";
 import {
+  formatRupiah,
   METODE_LIST,
   nomorKwitansiBerikutnya,
   PERIODE_LIST,
@@ -17,6 +18,7 @@ import {
   tentukanStatus,
   totalTerbayar,
 } from "@/lib/keuangan";
+import { notifikasiUntukSiswa } from "@/lib/notifikasi";
 
 function gagal(path: string, pesan: string): never {
   const pemisah = path.includes("?") ? "&" : "?";
@@ -257,6 +259,17 @@ export async function bayarTagihan(formData: FormData): Promise<void> {
     aksi: "BAYAR",
     entitas: "Pembayaran",
     detail: { tagihanId: tagihan.id, jumlah, metode, nomorKwitansi },
+  });
+  // Beri tahu akun portal siswa & wali muridnya (bila sudah dibuat).
+  await notifikasiUntukSiswa({
+    madrasahId,
+    siswaId: tagihan.siswaId,
+    kecualiUserId: session.userId,
+    notifikasi: {
+      judul: "Pembayaran tercatat",
+      isi: `Pembayaran ${tagihan.jenisTagihan.nama} ${tagihan.periodeLabel} untuk ${tagihan.siswa.nama} sebesar ${formatRupiah(jumlah)} tercatat (kwitansi ${nomorKwitansi}). Sisa tagihan ${formatRupiah(sisa - jumlah)}.`,
+      tautan: "/portal",
+    },
   });
   selesai(path, `Pembayaran tercatat. Nomor kwitansi ${nomorKwitansi}.`);
 }

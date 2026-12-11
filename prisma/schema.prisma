@@ -1,4 +1,5 @@
-// SIM Madrasah — skema Tahap 1–5 (fondasi, akademik, kegiatan, nilai, PPDB, keuangan)
+// SIM Madrasah — skema Tahap 1–7 (fondasi, akademik, kegiatan, nilai, PPDB,
+// keuangan, perpustakaan/inventaris/persuratan, portal & notifikasi)
 // Aturan utama: setiap entitas operasional membawa madrasahId dan semua
 // query wajib terfilter madrasahId dari sesi login.
 
@@ -62,6 +63,8 @@ model User {
   waliMurid    WaliMurid[]
   pembayaran   Pembayaran[]   @relation("PembayaranDicatatOleh")
   suratDicatat Surat[]        @relation("SuratDicatatOleh")
+  notifikasi   Notifikasi[]
+  pengumuman   Pengumuman[]   @relation("PengumumanDibuatOleh")
   auditLogs    AuditLog[]
 }
 
@@ -111,19 +114,28 @@ model Madrasah {
   aset            Aset[]
   peminjamanAset  PeminjamanAset[]
   surat           Surat[]
+  notifikasi      Notifikasi[]
+  pengumuman      Pengumuman[]
   auditLogs       AuditLog[]
 }
 
 model Membership {
-  id         String   @id @default(cuid())
-  userId     String
-  madrasahId String
-  role       Role
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id           String   @id @default(cuid())
+  userId       String
+  madrasahId   String
+  role         Role
+  // Tautan akun portal: role SISWA menaut ke satu Siswa, role WALI_MURID
+  // menaut ke satu WaliMurid (anak lain ditautkan lewat WaliMurid.userId).
+  siswaId      String?  @unique
+  waliMuridId  String?  @unique
+  isAktif      Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  madrasah Madrasah @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  madrasah  Madrasah   @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  siswa     Siswa?     @relation("MembershipSiswa", fields: [siswaId], references: [id], onDelete: SetNull)
+  waliMurid WaliMurid? @relation("MembershipWali", fields: [waliMuridId], references: [id], onDelete: SetNull)
 
   @@unique([userId, madrasahId, role])
   @@index([madrasahId])
@@ -308,6 +320,7 @@ model Siswa {
 
   madrasah        Madrasah          @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
   user            User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  membership      Membership?       @relation("MembershipSiswa")
   waliMurid       WaliMurid[]
   penempatanSiswa PenempatanSiswa[]
   absensiSiswa    AbsensiSiswa[]
@@ -337,9 +350,10 @@ model WaliMurid {
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
 
-  madrasah Madrasah @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
-  siswa    Siswa    @relation(fields: [siswaId], references: [id], onDelete: Cascade)
-  user     User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  madrasah   Madrasah    @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  siswa      Siswa       @relation(fields: [siswaId], references: [id], onDelete: Cascade)
+  user       User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  membership Membership? @relation("MembershipWali")
 
   @@index([madrasahId])
   @@index([siswaId])
@@ -966,4 +980,48 @@ model Surat {
   @@unique([madrasahId, jenis, nomorSurat])
   @@index([madrasahId, jenis, tanggal])
   @@index([madrasahId, tanggal])
+}
+
+// Tahap 7: portal siswa/wali, notifikasi, pengumuman
+
+enum TargetPengumuman {
+  SEMUA
+  GURU
+  SISWA
+  WALI
+}
+
+model Notifikasi {
+  id         String    @id @default(cuid())
+  madrasahId String
+  userId     String
+  judul      String
+  isi        String
+  tautan     String?
+  dibacaAt   DateTime?
+  createdAt  DateTime  @default(now())
+
+  madrasah Madrasah @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([madrasahId, userId, dibacaAt])
+  @@index([userId, createdAt])
+}
+
+model Pengumuman {
+  id           String           @id @default(cuid())
+  madrasahId   String
+  judul        String
+  isi          String
+  target       TargetPengumuman @default(SEMUA)
+  dibuatOlehId String
+  isAktif      Boolean          @default(true)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  madrasah   Madrasah @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  dibuatOleh User     @relation("PengumumanDibuatOleh", fields: [dibuatOlehId], references: [id], onDelete: Restrict)
+
+  @@index([madrasahId, isAktif, target])
+  @@index([madrasahId, createdAt])
 }

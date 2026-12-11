@@ -28,7 +28,11 @@ async function buildSessionPayload(user: {
   isSuperAdmin: boolean;
 }): Promise<SessionPayload> {
   const memberships = await prisma.membership.findMany({
-    where: { userId: user.id, madrasah: { deletedAt: null, isAktif: true } },
+    where: {
+      userId: user.id,
+      isAktif: true,
+      madrasah: { deletedAt: null, isAktif: true },
+    },
     include: { madrasah: { select: { id: true, nama: true } } },
     orderBy: { createdAt: "asc" },
   });
@@ -72,7 +76,12 @@ export async function loginAction(formData: FormData): Promise<void> {
     entitas: "User",
     entitasId: user.id,
   });
-  redirect("/dashboard");
+  // Akun portal siswa/wali langsung ke /portal, staf ke dashboard.
+  redirect(
+    payload.role === "SISWA" || payload.role === "WALI_MURID"
+      ? "/portal"
+      : "/dashboard",
+  );
 }
 
 export async function daftarAction(formData: FormData): Promise<void> {

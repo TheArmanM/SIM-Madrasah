@@ -98,7 +98,28 @@ Rancangan lengkapnya ada di [docs/blueprint.md](docs/blueprint.md).
 - Agenda surat masuk/keluar terfilter dan dapat dicari, nomor surat
   keluar otomatis bila dikosongkan, ringkasan bulan ini (`/persuratan`)
 
-Tahap berikutnya: portal wali murid dan notifikasi.
+**Tahap 7 (portal, notifikasi, laporan) selesai di-scaffold:**
+
+- Pengelolaan pengguna oleh admin madrasah: buat akun staf/guru/siswa/
+  wali murid, ubah role, aktif/nonaktif, tautan akun portal ke data
+  siswa/wali (wali dapat ditautkan ke beberapa anak) (`/pengguna`)
+- Portal siswa & wali murid: profil dan rombel, jadwal hari ini,
+  rekap kehadiran, nilai per mata pelajaran beserta peringkat, tagihan
+  dan tunggakan, pengumuman, dan notifikasi; akun portal diarahkan ke
+  portal setelah login dan tidak dapat membuka halaman staf (`/portal`)
+- Pengumuman bertarget (semua/guru/siswa/wali) oleh admin, tata usaha,
+  dan kepala madrasah, yang otomatis mengirim notifikasi ke penerima
+  (`/pengumuman`); notifikasi dalam aplikasi dengan penanda belum
+  dibaca di sidebar dan tandai dibaca (`/notifikasi`), termasuk
+  notifikasi otomatis saat pembayaran tercatat (ke akun siswa/wali)
+  dan pendaftar PPDB diterima (ke admin/tata usaha)
+- Laporan eksekutif kepala madrasah/admin: siswa, guru, rombel,
+  kehadiran hari ini, tunggakan, kas bulan berjalan, PPDB per status,
+  peminjaman aktif, siap cetak (`/laporan`); ringkasan semua madrasah
+  untuk super admin platform (`/admin-platform`)
+
+Tahap berikutnya: tahap akhir penyempurnaan (edit/hapus master data,
+pengalih madrasah, ganti/reset kata sandi, dan pengujian menyeluruh).
 
 ## Menjalankan secara lokal
 
@@ -122,6 +143,9 @@ Akun hasil seed (password wajib diset sendiri lewat env
 
 - Super admin: `superadmin@sim-madrasah.local`
 - Admin madrasah demo: `admin@demo.sim-madrasah.local`
+- Portal siswa demo: `siswa@demo.sim-madrasah.local` dan portal wali
+  demo: `wali@demo.sim-madrasah.local` (password sama dengan
+  `SEED_ADMIN_PASSWORD`)
 
 ## Catatan keamanan
 

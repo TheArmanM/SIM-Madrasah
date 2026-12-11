@@ -7,6 +7,7 @@ import {
   parseTanggal,
   tanggalHariIni,
 } from "@/lib/kegiatan";
+import { redirect } from "next/navigation";
 import { requireSession, ROLE_LABEL } from "@/lib/auth";
 import {
   Card,
@@ -24,6 +25,9 @@ export default async function DashboardPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const session = await requireSession();
+  if (session.role === "SISWA" || session.role === "WALI_MURID") {
+    redirect("/portal");
+  }
   const { error } = await searchParams;
   const banner =
     error === "akses-ditolak"

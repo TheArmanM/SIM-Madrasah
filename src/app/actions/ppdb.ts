@@ -8,6 +8,7 @@ import { requireRole } from "@/lib/auth";
 import { catatAudit } from "@/lib/audit";
 import { parseTanggal, tanggalHariIni } from "@/lib/kegiatan";
 import { STATUS_PENDAFTAR_LIST, STATUS_PENGISI_KUOTA } from "@/lib/ppdb";
+import { notifikasiUntukRole } from "@/lib/notifikasi";
 
 // Tahap 4 PPDB: admin & tata usaha menulis, kepala madrasah melihat.
 // Pendaftaran publik divalidasi dari slug madrasah, bukan madrasahId input.
@@ -363,6 +364,19 @@ export async function perbaruiPendaftarPPDB(
       rombel: rombel?.nama ?? null,
     },
   });
+  // Pendaftar baru diterima: beri tahu admin & tata usaha lain.
+  if (masukKuota && !sudahTerhitung) {
+    await notifikasiUntukRole({
+      madrasahId,
+      roles: ["ADMIN_MADRASAH", "TATA_USAHA"],
+      kecualiUserId: session.userId,
+      notifikasi: {
+        judul: "Pendaftar PPDB diterima",
+        isi: `${pendaftar.nama} (${pendaftar.nomorPendaftaran}) diterima di ${pendaftar.gelombang.nama} dan tercatat sebagai siswa${rombel ? ` rombel ${rombel.nama}` : ""}.`,
+        tautan: `/ppdb/${pendaftar.id}`,
+      },
+    });
+  }
   revalidatePath("/ppdb");
   selesai(
     path,

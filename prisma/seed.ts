@@ -468,9 +468,114 @@ async function main() {
     },
   });
 
+  // Tahap 7: akun portal siswa & wali demo tertaut + pengumuman contoh.
+  // Password memakai SEED_ADMIN_PASSWORD (env seed yang sudah ada).
+  if (siswaDemo) {
+    const siswaUser = await prisma.user.upsert({
+      where: {
+        email: process.env.SEED_SISWA_EMAIL ?? "siswa@demo.sim-madrasah.local",
+      },
+      update: {},
+      create: {
+        email: process.env.SEED_SISWA_EMAIL ?? "siswa@demo.sim-madrasah.local",
+        nama: "Siswa Demo",
+        passwordHash: await bcrypt.hash(adminPassword, 10),
+      },
+    });
+    await prisma.membership.upsert({
+      where: {
+        userId_madrasahId_role: {
+          userId: siswaUser.id,
+          madrasahId: madrasah.id,
+          role: "SISWA",
+        },
+      },
+      update: { siswaId: siswaDemo.id, isAktif: true },
+      create: {
+        userId: siswaUser.id,
+        madrasahId: madrasah.id,
+        role: "SISWA",
+        siswaId: siswaDemo.id,
+      },
+    });
+    await prisma.siswa.update({
+      where: { id: siswaDemo.id },
+      data: { userId: siswaUser.id },
+    });
+
+    let waliDemo = await prisma.waliMurid.findFirst({
+      where: { madrasahId: madrasah.id, siswaId: siswaDemo.id, nama: "Wali Demo" },
+    });
+    waliDemo ??= await prisma.waliMurid.create({
+      data: {
+        madrasahId: madrasah.id,
+        siswaId: siswaDemo.id,
+        nama: "Wali Demo",
+        hubungan: "Orang tua",
+        telepon: "081200000000",
+      },
+    });
+    const waliUser = await prisma.user.upsert({
+      where: {
+        email: process.env.SEED_WALI_EMAIL ?? "wali@demo.sim-madrasah.local",
+      },
+      update: {},
+      create: {
+        email: process.env.SEED_WALI_EMAIL ?? "wali@demo.sim-madrasah.local",
+        nama: "Wali Demo",
+        passwordHash: await bcrypt.hash(adminPassword, 10),
+      },
+    });
+    await prisma.membership.upsert({
+      where: {
+        userId_madrasahId_role: {
+          userId: waliUser.id,
+          madrasahId: madrasah.id,
+          role: "WALI_MURID",
+        },
+      },
+      update: { waliMuridId: waliDemo.id, isAktif: true },
+      create: {
+        userId: waliUser.id,
+        madrasahId: madrasah.id,
+        role: "WALI_MURID",
+        waliMuridId: waliDemo.id,
+      },
+    });
+    await prisma.waliMurid.update({
+      where: { id: waliDemo.id },
+      data: { userId: waliUser.id },
+    });
+
+    const pengumumanAda = await prisma.pengumuman.findFirst({
+      where: { madrasahId: madrasah.id, judul: "Selamat datang di portal SIM Madrasah" },
+    });
+    if (!pengumumanAda) {
+      const pengumuman = await prisma.pengumuman.create({
+        data: {
+          madrasahId: madrasah.id,
+          judul: "Selamat datang di portal SIM Madrasah",
+          isi: "Siswa dan wali murid kini dapat melihat jadwal, kehadiran, nilai, dan tagihan melalui portal ini.",
+          target: "SEMUA",
+          dibuatOlehId: admin.id,
+        },
+      });
+      await prisma.notifikasi.createMany({
+        data: [siswaUser.id, waliUser.id].map((userId) => ({
+          madrasahId: madrasah.id,
+          userId,
+          judul: `Pengumuman: ${pengumuman.judul}`,
+          isi: pengumuman.isi,
+          tautan: "/pengumuman",
+        })),
+      });
+    }
+  }
+
   console.log("Seed selesai.");
   console.log(`Super admin : ${superAdmin.email}`);
   console.log(`Admin demo  : ${admin.email} (Madrasah Demo)`);
+  console.log("Portal demo : siswa@demo.sim-madrasah.local & wali@demo.sim-madrasah.local (password SEED_ADMIN_PASSWORD)");
   console.log("Password dari env SEED_*_PASSWORD (default dev wajib diganti).");
 }
 
