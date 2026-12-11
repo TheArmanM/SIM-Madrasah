@@ -1,0 +1,350 @@
+// SIM Madrasah — skema Tahap 1 (fondasi multi-tenant + master data akademik)
+// Aturan utama: setiap entitas operasional membawa madrasahId dan semua
+// query wajib terfilter madrasahId dari sesi login.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN_MADRASAH
+  KEPALA_MADRASAH
+  GURU
+  TATA_USAHA
+  BENDAHARA
+  PUSTAKAWAN
+  SISWA
+  WALI_MURID
+}
+
+enum JenisKelamin {
+  LAKI_LAKI
+  PEREMPUAN
+}
+
+enum TipeSemester {
+  GANJIL
+  GENAP
+}
+
+enum StatusSiswa {
+  AKTIF
+  CUTI
+  PINDAH
+  LULUS
+  KELUAR
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  nama         String
+  isSuperAdmin Boolean   @default(false)
+  isAktif      Boolean   @default(true)
+  deletedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  memberships Membership[]
+  guru        Guru[]
+  siswa       Siswa[]
+  waliMurid   WaliMurid[]
+  auditLogs   AuditLog[]
+}
+
+model Madrasah {
+  id        String    @id @default(cuid())
+  nama      String
+  slug      String    @unique
+  npsn      String?   @unique
+  alamat    String?
+  telepon   String?
+  email     String?
+  isAktif   Boolean   @default(true)
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  memberships       Membership[]
+  tahunAjaran       TahunAjaran[]
+  semester          Semester[]
+  jenjang           Jenjang[]
+  tingkat           Tingkat[]
+  rombel            Rombel[]
+  mataPelajaran     MataPelajaran[]
+  guru              Guru[]
+  siswa             Siswa[]
+  waliMurid         WaliMurid[]
+  penempatanSiswa   PenempatanSiswa[]
+  pengampuMapel     PengampuMapel[]
+  auditLogs         AuditLog[]
+}
+
+model Membership {
+  id         String   @id @default(cuid())
+  userId     String
+  madrasahId String
+  role       Role
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  madrasah Madrasah @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, madrasahId, role])
+  @@index([madrasahId])
+  @@index([userId])
+}
+
+model TahunAjaran {
+  id             String    @id @default(cuid())
+  madrasahId     String
+  nama           String // contoh: 2026/2027
+  tanggalMulai   DateTime? @db.Date
+  tanggalSelesai DateTime? @db.Date
+  isAktif        Boolean   @default(false)
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  madrasah        Madrasah          @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  semester        Semester[]
+  rombel          Rombel[]
+  penempatanSiswa PenempatanSiswa[]
+  pengampuMapel   PengampuMapel[]
+
+  @@unique([madrasahId, nama])
+  @@index([madrasahId, isAktif])
+}
+
+model Semester {
+  id            String       @id @default(cuid())
+  madrasahId    String
+  tahunAjaranId String
+  tipe          TipeSemester
+  isAktif       Boolean      @default(false)
+  deletedAt     DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  madrasah      Madrasah        @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  tahunAjaran   TahunAjaran     @relation(fields: [tahunAjaranId], references: [id], onDelete: Cascade)
+  pengampuMapel PengampuMapel[]
+
+  @@unique([tahunAjaranId, tipe])
+  @@index([madrasahId, isAktif])
+}
+
+model Jenjang {
+  id         String    @id @default(cuid())
+  madrasahId String
+  kode       String // RA, MI, MTs, MA, MAK
+  nama       String
+  urutan     Int       @default(0)
+  deletedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  madrasah Madrasah  @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  tingkat  Tingkat[]
+
+  @@unique([madrasahId, kode])
+  @@index([madrasahId])
+}
+
+model Tingkat {
+  id         String    @id @default(cuid())
+  madrasahId String
+  jenjangId  String
+  nama       String // contoh: Kelas 1, Kelas 7, Kelas 10
+  urutan     Int       @default(0)
+  deletedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  madrasah Madrasah @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  jenjang  Jenjang  @relation(fields: [jenjangId], references: [id], onDelete: Cascade)
+  rombel   Rombel[]
+
+  @@unique([jenjangId, nama])
+  @@index([madrasahId])
+}
+
+model Rombel {
+  id            String    @id @default(cuid())
+  madrasahId    String
+  tingkatId     String
+  tahunAjaranId String
+  nama          String // contoh: 1A, 7B
+  kapasitas     Int?
+  waliKelasId   String?
+  deletedAt     DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  madrasah        Madrasah          @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  tingkat         Tingkat           @relation(fields: [tingkatId], references: [id], onDelete: Restrict)
+  tahunAjaran     TahunAjaran       @relation(fields: [tahunAjaranId], references: [id], onDelete: Restrict)
+  waliKelas       Guru?             @relation("WaliKelas", fields: [waliKelasId], references: [id], onDelete: SetNull)
+  penempatanSiswa PenempatanSiswa[]
+  pengampuMapel   PengampuMapel[]
+
+  @@unique([madrasahId, tahunAjaranId, tingkatId, nama])
+  @@index([madrasahId, tahunAjaranId])
+}
+
+model MataPelajaran {
+  id         String    @id @default(cuid())
+  madrasahId String
+  kode       String
+  nama       String
+  kelompok   String? // contoh: Umum, Keagamaan, Muatan Lokal
+  deletedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  madrasah      Madrasah        @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  pengampuMapel PengampuMapel[]
+
+  @@unique([madrasahId, kode])
+  @@index([madrasahId])
+}
+
+model Guru {
+  id           String        @id @default(cuid())
+  madrasahId   String
+  userId       String?
+  nip          String?
+  nama         String
+  jenisKelamin JenisKelamin?
+  tanggalLahir DateTime?     @db.Date
+  email        String?
+  telepon      String?
+  alamat       String?
+  isAktif      Boolean       @default(true)
+  deletedAt    DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  madrasah      Madrasah        @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  user          User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  rombelWali    Rombel[]        @relation("WaliKelas")
+  pengampuMapel PengampuMapel[]
+
+  @@unique([madrasahId, nip])
+  @@index([madrasahId])
+  @@index([userId])
+}
+
+model Siswa {
+  id           String        @id @default(cuid())
+  madrasahId   String
+  userId       String?
+  nis          String?
+  nisn         String?
+  nama         String
+  jenisKelamin JenisKelamin?
+  tanggalLahir DateTime?     @db.Date
+  alamat       String?
+  telepon      String?
+  status       StatusSiswa   @default(AKTIF)
+  deletedAt    DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  madrasah        Madrasah          @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  user            User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  waliMurid       WaliMurid[]
+  penempatanSiswa PenempatanSiswa[]
+
+  @@unique([madrasahId, nis])
+  @@unique([madrasahId, nisn])
+  @@index([madrasahId, status])
+  @@index([userId])
+}
+
+model WaliMurid {
+  id         String    @id @default(cuid())
+  madrasahId String
+  siswaId    String
+  userId     String?
+  nama       String
+  hubungan   String? // Ayah, Ibu, Wali
+  telepon    String?
+  email      String?
+  alamat     String?
+  deletedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  madrasah Madrasah @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  siswa    Siswa    @relation(fields: [siswaId], references: [id], onDelete: Cascade)
+  user     User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([madrasahId])
+  @@index([siswaId])
+  @@index([userId])
+}
+
+model PenempatanSiswa {
+  id            String   @id @default(cuid())
+  madrasahId    String
+  siswaId       String
+  rombelId      String
+  tahunAjaranId String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  madrasah    Madrasah    @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  siswa       Siswa       @relation(fields: [siswaId], references: [id], onDelete: Cascade)
+  rombel      Rombel      @relation(fields: [rombelId], references: [id], onDelete: Restrict)
+  tahunAjaran TahunAjaran @relation(fields: [tahunAjaranId], references: [id], onDelete: Restrict)
+
+  @@unique([siswaId, tahunAjaranId])
+  @@index([madrasahId, rombelId])
+}
+
+model PengampuMapel {
+  id              String   @id @default(cuid())
+  madrasahId      String
+  guruId          String
+  mataPelajaranId String
+  rombelId        String
+  tahunAjaranId   String
+  semesterId      String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  madrasah      Madrasah      @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  guru          Guru          @relation(fields: [guruId], references: [id], onDelete: Restrict)
+  mataPelajaran MataPelajaran @relation(fields: [mataPelajaranId], references: [id], onDelete: Restrict)
+  rombel        Rombel        @relation(fields: [rombelId], references: [id], onDelete: Restrict)
+  tahunAjaran   TahunAjaran   @relation(fields: [tahunAjaranId], references: [id], onDelete: Restrict)
+  semester      Semester?     @relation(fields: [semesterId], references: [id], onDelete: SetNull)
+
+  @@unique([guruId, mataPelajaranId, rombelId, tahunAjaranId])
+  @@index([madrasahId, tahunAjaranId])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  madrasahId String?
+  userId     String?
+  aksi       String // contoh: BUAT, UBAH, HAPUS, LOGIN
+  entitas    String
+  entitasId  String?
+  detail     Json?
+  createdAt  DateTime @default(now())
+
+  madrasah Madrasah? @relation(fields: [madrasahId], references: [id], onDelete: SetNull)
+  user     User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([madrasahId, createdAt])
+  @@index([userId, createdAt])
+}

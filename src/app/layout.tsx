@@ -1,0 +1,19 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "SIM Madrasah",
+  description:
+    "Sistem Informasi Manajemen Madrasah multi-tenant untuk semua jenjang RA, MI, MTs, MA/MAK.",
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="id" className="h-full antialiased">
+      <body className="min-h-full bg-slate-50 font-sans text-slate-900">
+        {children}
+      </body>
+    </html>
+  );
+}

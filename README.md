@@ -22,7 +22,39 @@ Rancangan lengkapnya ada di [docs/blueprint.md](docs/blueprint.md).
 
 ## Status
 
-Tahap perencanaan. Scaffold aplikasi Tahap 1 menyusul setelah fondasi data dan autentikasi ditetapkan.
+**Tahap 1 (fondasi) selesai di-scaffold:**
+
+- Registrasi madrasah baru + akun admin (`/daftar`), login email/kata sandi
+  dengan sesi cookie httpOnly (`/login`)
+- RBAC per madrasah (admin, kepala madrasah, guru, tata usaha, bendahara,
+  pustakawan, siswa, wali murid) dan dashboard platform untuk super admin
+- Master data: tahun ajaran & semester, jenjang/tingkat/rombel, mata
+  pelajaran, guru, siswa (termasuk penempatan ke rombel)
+- Skema database multi-tenant: semua entitas operasional terfilter
+  `madrasahId` dari sesi, plus audit log
+
+Tahap berikutnya: jadwal pelajaran, absensi, dan jurnal mengajar.
+
+## Menjalankan secara lokal
+
+Prasyarat: Node.js 20+ dan PostgreSQL yang berjalan (lokal atau layanan
+seperti Neon/Supabase).
+
+```bash
+npm install
+cp .env.example .env   # sesuaikan DATABASE_URL dan AUTH_SECRET
+npm run db:migrate     # buat tabel dari prisma/schema.prisma
+npm run db:seed        # super admin + madrasah demo (password dari env SEED_*)
+npm run dev            # http://localhost:3000
+```
+
+Perintah lain: `npm run lint`, `npm run build`, `npm run db:studio`.
+
+Akun hasil seed (password wajib diset sendiri lewat env
+`SEED_SUPERADMIN_PASSWORD` / `SEED_ADMIN_PASSWORD`, tidak ada password bawaan):
+
+- Super admin: `superadmin@sim-madrasah.local`
+- Admin madrasah demo: `admin@demo.sim-madrasah.local`
 
 ## Catatan keamanan
 

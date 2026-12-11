@@ -1,0 +1,208 @@
+import { PrismaClient } from "@prisma/client";
+import bcrypt from "bcryptjs";
+
+const prisma = new PrismaClient();
+
+// Password seed wajib diset lewat env agar tidak ada kredensial
+// bawaan yang diketahui publik di repository ini.
+function requiredPassword(name: string): string {
+  const value = process.env[name];
+  if (!value || value.length < 8) {
+    throw new Error(`${name} wajib diset (minimal 8 karakter) sebelum seed.`);
+  }
+  return value;
+}
+
+const superAdminEmail =
+  process.env.SEED_SUPERADMIN_EMAIL ?? "superadmin@sim-madrasah.local";
+const superAdminPassword = requiredPassword("SEED_SUPERADMIN_PASSWORD");
+const adminEmail =
+  process.env.SEED_ADMIN_EMAIL ?? "admin@demo.sim-madrasah.local";
+const adminPassword = requiredPassword("SEED_ADMIN_PASSWORD");
+
+async function main() {
+  const superAdmin = await prisma.user.upsert({
+    where: { email: superAdminEmail },
+    update: { isSuperAdmin: true },
+    create: {
+      email: superAdminEmail,
+      nama: "Super Admin",
+      passwordHash: await bcrypt.hash(superAdminPassword, 10),
+      isSuperAdmin: true,
+    },
+  });
+
+  const madrasah = await prisma.madrasah.upsert({
+    where: { slug: "madrasah-demo" },
+    update: {},
+    create: { nama: "Madrasah Demo", slug: "madrasah-demo" },
+  });
+
+  const admin = await prisma.user.upsert({
+    where: { email: adminEmail },
+    update: {},
+    create: {
+      email: adminEmail,
+      nama: "Admin Madrasah Demo",
+      passwordHash: await bcrypt.hash(adminPassword, 10),
+    },
+  });
+
+  await prisma.membership.upsert({
+    where: {
+      userId_madrasahId_role: {
+        userId: admin.id,
+        madrasahId: madrasah.id,
+        role: "ADMIN_MADRASAH",
+      },
+    },
+    update: {},
+    create: {
+      userId: admin.id,
+      madrasahId: madrasah.id,
+      role: "ADMIN_MADRASAH",
+    },
+  });
+
+  const tahunAjaran = await prisma.tahunAjaran.upsert({
+    where: {
+      madrasahId_nama: { madrasahId: madrasah.id, nama: "2026/2027" },
+    },
+    update: { isAktif: true },
+    create: { madrasahId: madrasah.id, nama: "2026/2027", isAktif: true },
+  });
+
+  await prisma.semester.upsert({
+    where: {
+      tahunAjaranId_tipe: { tahunAjaranId: tahunAjaran.id, tipe: "GANJIL" },
+    },
+    update: { isAktif: true },
+    create: {
+      madrasahId: madrasah.id,
+      tahunAjaranId: tahunAjaran.id,
+      tipe: "GANJIL",
+      isAktif: true,
+    },
+  });
+
+  const jenjangContoh = [
+    { kode: "RA", nama: "Raudhatul Athfal", urutan: 1 },
+    { kode: "MI", nama: "Madrasah Ibtidaiyah", urutan: 2 },
+    { kode: "MTs", nama: "Madrasah Tsanawiyah", urutan: 3 },
+    { kode: "MA", nama: "Madrasah Aliyah", urutan: 4 },
+    { kode: "MAK", nama: "Madrasah Aliyah Kejuruan", urutan: 5 },
+  ];
+  let jenjangMI = null;
+  for (const j of jenjangContoh) {
+    const hasil = await prisma.jenjang.upsert({
+      where: { madrasahId_kode: { madrasahId: madrasah.id, kode: j.kode } },
+      update: {},
+      create: { madrasahId: madrasah.id, ...j },
+    });
+    if (j.kode === "MI") jenjangMI = hasil;
+  }
+
+  if (jenjangMI) {
+    const tingkat = await prisma.tingkat.upsert({
+      where: { jenjangId_nama: { jenjangId: jenjangMI.id, nama: "Kelas 1" } },
+      update: {},
+      create: {
+        madrasahId: madrasah.id,
+        jenjangId: jenjangMI.id,
+        nama: "Kelas 1",
+        urutan: 1,
+      },
+    });
+
+    const rombel = await prisma.rombel.upsert({
+      where: {
+        madrasahId_tahunAjaranId_tingkatId_nama: {
+          madrasahId: madrasah.id,
+          tahunAjaranId: tahunAjaran.id,
+          tingkatId: tingkat.id,
+          nama: "1A",
+        },
+      },
+      update: {},
+      create: {
+        madrasahId: madrasah.id,
+        tingkatId: tingkat.id,
+        tahunAjaranId: tahunAjaran.id,
+        nama: "1A",
+        kapasitas: 28,
+      },
+    });
+
+    const mapel = await prisma.mataPelajaran.upsert({
+      where: { madrasahId_kode: { madrasahId: madrasah.id, kode: "MTK" } },
+      update: {},
+      create: {
+        madrasahId: madrasah.id,
+        kode: "MTK",
+        nama: "Matematika",
+        kelompok: "Umum",
+      },
+    });
+
+    let guru = await prisma.guru.findFirst({
+      where: { madrasahId: madrasah.id, nip: "DEMO-001" },
+    });
+    guru ??= await prisma.guru.create({
+      data: { madrasahId: madrasah.id, nip: "DEMO-001", nama: "Guru Demo" },
+    });
+
+    let siswa = await prisma.siswa.findFirst({
+      where: { madrasahId: madrasah.id, nis: "DEMO-001" },
+    });
+    siswa ??= await prisma.siswa.create({
+      data: { madrasahId: madrasah.id, nis: "DEMO-001", nama: "Siswa Demo" },
+    });
+
+    await prisma.penempatanSiswa.upsert({
+      where: {
+        siswaId_tahunAjaranId: {
+          siswaId: siswa.id,
+          tahunAjaranId: tahunAjaran.id,
+        },
+      },
+      update: { rombelId: rombel.id },
+      create: {
+        madrasahId: madrasah.id,
+        siswaId: siswa.id,
+        rombelId: rombel.id,
+        tahunAjaranId: tahunAjaran.id,
+      },
+    });
+
+    await prisma.pengampuMapel.upsert({
+      where: {
+        guruId_mataPelajaranId_rombelId_tahunAjaranId: {
+          guruId: guru.id,
+          mataPelajaranId: mapel.id,
+          rombelId: rombel.id,
+          tahunAjaranId: tahunAjaran.id,
+        },
+      },
+      update: {},
+      create: {
+        madrasahId: madrasah.id,
+        guruId: guru.id,
+        mataPelajaranId: mapel.id,
+        rombelId: rombel.id,
+        tahunAjaranId: tahunAjaran.id,
+      },
+    });
+  }
+
+  console.log("Seed selesai.");
+  console.log(`Super admin : ${superAdmin.email}`);
+  console.log(`Admin demo  : ${admin.email} (Madrasah Demo)`);
+  console.log("Password dari env SEED_*_PASSWORD (default dev wajib diganti).");
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(() => prisma.$disconnect());
