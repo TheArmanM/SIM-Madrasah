@@ -87,7 +87,18 @@ Rancangan lengkapnya ada di [docs/blueprint.md](docs/blueprint.md).
   per bulan (`/keuangan`, `/keuangan/kas`); tulis hanya admin &
   bendahara, kepala madrasah dan tata usaha melihat
 
-Tahap berikutnya: perpustakaan, inventaris, dan persuratan.
+**Tahap 6 (perpustakaan, inventaris, persuratan) selesai di-scaffold:**
+
+- Katalog buku dengan pencarian dan stok tersedia, peminjaman ke siswa
+  atau guru, pengembalian dengan denda keterlambatan otomatis
+  Rp1.000/hari (`/perpustakaan`, `/perpustakaan/peminjaman`)
+- Inventaris aset berkode unik dengan ringkasan kondisi, peminjaman
+  aset tervalidasi jumlah tersedia dan pengembalian berkondisi
+  (`/inventaris`, `/inventaris/peminjaman`)
+- Agenda surat masuk/keluar terfilter dan dapat dicari, nomor surat
+  keluar otomatis bila dikosongkan, ringkasan bulan ini (`/persuratan`)
+
+Tahap berikutnya: portal wali murid dan notifikasi.
 
 ## Menjalankan secara lokal
 

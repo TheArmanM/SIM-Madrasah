@@ -60,7 +60,8 @@ model User {
   absensiSiswa AbsensiSiswa[] @relation("AbsensiSiswaDicatatOleh")
   siswa        Siswa[]
   waliMurid    WaliMurid[]
-  pembayaran   Pembayaran[] @relation("PembayaranDicatatOleh")
+  pembayaran   Pembayaran[]   @relation("PembayaranDicatatOleh")
+  suratDicatat Surat[]        @relation("SuratDicatatOleh")
   auditLogs    AuditLog[]
 }
 
@@ -105,6 +106,11 @@ model Madrasah {
   tagihan         Tagihan[]
   pembayaran      Pembayaran[]
   kasTransaksi    KasTransaksi[]
+  buku            Buku[]
+  peminjamanBuku  PeminjamanBuku[]
+  aset            Aset[]
+  peminjamanAset  PeminjamanAset[]
+  surat           Surat[]
   auditLogs       AuditLog[]
 }
 
@@ -276,6 +282,8 @@ model Guru {
   absensiGuru     AbsensiGuru[]
   jurnalMengajar  JurnalMengajar[]
   komponenNilai   KomponenNilai[]
+  peminjamanBuku  PeminjamanBuku[]
+  peminjamanAset  PeminjamanAset[]
 
   @@unique([madrasahId, nip])
   @@index([madrasahId])
@@ -307,6 +315,7 @@ model Siswa {
   sikapRapor      SikapRapor[]
   pendaftarPPDB   PendaftarPPDB?
   tagihan         Tagihan[]
+  peminjamanBuku  PeminjamanBuku[]
 
   @@unique([madrasahId, nis])
   @@unique([madrasahId, nisn])
@@ -725,16 +734,16 @@ enum JenisKas {
 }
 
 model JenisTagihan {
-  id             String          @id @default(cuid())
+  id             String         @id @default(cuid())
   madrasahId     String
   nama           String // contoh: SPP, Uang Gedung
   deskripsi      String?
   nominalDefault Int
-  periode        PeriodeTagihan  @default(BULANAN)
-  isAktif        Boolean         @default(true)
+  periode        PeriodeTagihan @default(BULANAN)
+  isAktif        Boolean        @default(true)
   deletedAt      DateTime?
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
 
   madrasah Madrasah  @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
   tagihan  Tagihan[]
@@ -785,9 +794,9 @@ model Pembayaran {
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
 
-  madrasah    Madrasah     @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
-  tagihan     Tagihan      @relation(fields: [tagihanId], references: [id], onDelete: Restrict)
-  dicatatOleh User         @relation("PembayaranDicatatOleh", fields: [dicatatOlehId], references: [id], onDelete: Restrict)
+  madrasah     Madrasah      @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  tagihan      Tagihan       @relation(fields: [tagihanId], references: [id], onDelete: Restrict)
+  dicatatOleh  User          @relation("PembayaranDicatatOleh", fields: [dicatatOlehId], references: [id], onDelete: Restrict)
   kasTransaksi KasTransaksi?
 
   @@unique([madrasahId, nomorKwitansi])
@@ -812,4 +821,149 @@ model KasTransaksi {
 
   @@index([madrasahId, tanggal])
   @@index([madrasahId, jenis])
+}
+
+// Tahap 6: perpustakaan, inventaris, persuratan
+
+enum StatusPeminjamanBuku {
+  DIPINJAM
+  DIKEMBALIKAN
+  TERLAMBAT
+}
+
+enum KondisiAset {
+  BAIK
+  RUSAK_RINGAN
+  RUSAK_BERAT
+}
+
+enum JenisSurat {
+  MASUK
+  KELUAR
+}
+
+enum SifatSurat {
+  BIASA
+  PENTING
+  RAHASIA
+}
+
+model Buku {
+  id              String    @id @default(cuid())
+  madrasahId      String
+  judul           String
+  penulis         String?
+  penerbit        String?
+  tahunTerbit     Int?
+  isbn            String?
+  kategori        String?
+  jumlahEksemplar Int       @default(1)
+  lokasiRak       String?
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  madrasah       Madrasah         @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  peminjamanBuku PeminjamanBuku[]
+
+  @@unique([madrasahId, isbn])
+  @@index([madrasahId, judul])
+  @@index([madrasahId, kategori])
+}
+
+model PeminjamanBuku {
+  id                String               @id @default(cuid())
+  madrasahId        String
+  bukuId            String
+  siswaId           String?
+  guruId            String?
+  tanggalPinjam     DateTime             @db.Date
+  tanggalJatuhTempo DateTime             @db.Date
+  tanggalKembali    DateTime?            @db.Date
+  status            StatusPeminjamanBuku @default(DIPINJAM)
+  denda             Int                  @default(0)
+  catatan           String?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  madrasah Madrasah @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  buku     Buku     @relation(fields: [bukuId], references: [id], onDelete: Restrict)
+  siswa    Siswa?   @relation(fields: [siswaId], references: [id], onDelete: Restrict)
+  guru     Guru?    @relation(fields: [guruId], references: [id], onDelete: Restrict)
+
+  @@index([madrasahId, status])
+  @@index([madrasahId, tanggalJatuhTempo])
+  @@index([bukuId, status])
+  @@index([siswaId])
+  @@index([guruId])
+}
+
+model Aset {
+  id             String      @id @default(cuid())
+  madrasahId     String
+  kode           String
+  nama           String
+  kategori       String?
+  jumlah         Int         @default(1)
+  kondisi        KondisiAset @default(BAIK)
+  lokasi         String?
+  tahunPerolehan Int?
+  sumberDana     String?
+  deletedAt      DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  madrasah       Madrasah         @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  peminjamanAset PeminjamanAset[]
+
+  @@unique([madrasahId, kode])
+  @@index([madrasahId, kondisi])
+  @@index([madrasahId, nama])
+}
+
+model PeminjamanAset {
+  id                    String       @id @default(cuid())
+  madrasahId            String
+  asetId                String
+  peminjamNama          String
+  guruId                String?
+  tanggalPinjam         DateTime     @db.Date
+  tanggalRencanaKembali DateTime?    @db.Date
+  tanggalKembali        DateTime?    @db.Date
+  jumlah                Int          @default(1)
+  keperluan             String?
+  kondisiKembali        KondisiAset?
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+
+  madrasah Madrasah @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  aset     Aset     @relation(fields: [asetId], references: [id], onDelete: Restrict)
+  guru     Guru?    @relation(fields: [guruId], references: [id], onDelete: Restrict)
+
+  @@index([madrasahId, tanggalKembali])
+  @@index([asetId, tanggalKembali])
+  @@index([guruId])
+}
+
+model Surat {
+  id            String     @id @default(cuid())
+  madrasahId    String
+  jenis         JenisSurat
+  nomorSurat    String
+  tanggal       DateTime   @db.Date
+  perihal       String
+  pengirim      String?
+  tujuan        String?
+  sifat         SifatSurat @default(BIASA)
+  ringkasan     String?
+  dicatatOlehId String
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  madrasah    Madrasah @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  dicatatOleh User     @relation("SuratDicatatOleh", fields: [dicatatOlehId], references: [id], onDelete: Restrict)
+
+  @@unique([madrasahId, jenis, nomorSurat])
+  @@index([madrasahId, jenis, tanggal])
+  @@index([madrasahId, tanggal])
 }

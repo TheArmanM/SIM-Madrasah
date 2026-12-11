@@ -423,6 +423,51 @@ async function main() {
     });
   }
 
+
+  // Tahap 6: contoh perpustakaan, inventaris, persuratan.
+  const bukuDemo = [
+    { isbn: "9786020000001", judul: "Matematika untuk Madrasah Aliyah", penulis: "Tim Penulis", penerbit: "Penerbit Demo", tahunTerbit: 2025, kategori: "Pelajaran", jumlahEksemplar: 10, lokasiRak: "A1" },
+    { isbn: "9786020000002", judul: "Fikih Ibadah", penulis: "Ustadz Demo", penerbit: "Penerbit Demo", tahunTerbit: 2024, kategori: "Keagamaan", jumlahEksemplar: 5, lokasiRak: "B1" },
+  ];
+  for (const b of bukuDemo) {
+    await prisma.buku.upsert({
+      where: { madrasahId_isbn: { madrasahId: madrasah.id, isbn: b.isbn } },
+      update: {},
+      create: { madrasahId: madrasah.id, ...b },
+    });
+  }
+  const asetDemo = [
+    { kode: "INV-001", nama: "Proyektor Kelas", kategori: "Elektronik", jumlah: 2, lokasi: "Ruang TU", tahunPerolehan: 2025, sumberDana: "BOS" },
+    { kode: "INV-002", nama: "Meja Guru", kategori: "Mebel", jumlah: 10, lokasi: "Ruang Guru", tahunPerolehan: 2024, sumberDana: "Yayasan" },
+  ];
+  for (const a of asetDemo) {
+    await prisma.aset.upsert({
+      where: { madrasahId_kode: { madrasahId: madrasah.id, kode: a.kode } },
+      update: {},
+      create: { madrasahId: madrasah.id, ...a },
+    });
+  }
+  await prisma.surat.upsert({
+    where: { madrasahId_jenis_nomorSurat: { madrasahId: madrasah.id, jenis: "MASUK", nomorSurat: "DEMO/SM/001" } },
+    update: {},
+    create: {
+      madrasahId: madrasah.id, jenis: "MASUK", nomorSurat: "DEMO/SM/001",
+      tanggal: new Date("2026-12-01T00:00:00Z"),
+      perihal: "Undangan rapat koordinasi (contoh)",
+      pengirim: "Kantor Kemenag (contoh)", dicatatOlehId: admin.id,
+    },
+  });
+  await prisma.surat.upsert({
+    where: { madrasahId_jenis_nomorSurat: { madrasahId: madrasah.id, jenis: "KELUAR", nomorSurat: "001/SK-MADRASAH-DEMO/XII/2026" } },
+    update: {},
+    create: {
+      madrasahId: madrasah.id, jenis: "KELUAR", nomorSurat: "001/SK-MADRASAH-DEMO/XII/2026",
+      tanggal: new Date("2026-12-02T00:00:00Z"),
+      perihal: "Surat keterangan aktif belajar (contoh)",
+      tujuan: "Orang tua/wali siswa (contoh)", dicatatOlehId: admin.id,
+    },
+  });
+
   console.log("Seed selesai.");
   console.log(`Super admin : ${superAdmin.email}`);
   console.log(`Admin demo  : ${admin.email} (Madrasah Demo)`);
