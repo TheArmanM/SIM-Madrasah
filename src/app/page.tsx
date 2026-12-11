@@ -12,7 +12,7 @@ const FOTO = {
   perpustakaan:
     "https://images.pexels.com/photos/12719336/pexels-photo-12719336.jpeg?auto=compress&cs=tinysrgb&w=800",
   tahfidz:
-    "https://images.pexels.com/photos/12719304/pexels-photo-12719304.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "https://images.pexels.com/photos/34400688/pexels-photo-34400688.jpeg?auto=compress&cs=tinysrgb&w=800",
   digital:
     "https://images.pexels.com/photos/35865718/pexels-photo-35865718.jpeg?auto=compress&cs=tinysrgb&w=800",
 };
