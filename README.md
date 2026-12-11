@@ -59,7 +59,18 @@ Rancangan lengkapnya ada di [docs/blueprint.md](docs/blueprint.md).
 - Kenaikan kelas massal antar-rombel dan penandaan lulus
   (`/rapor/kenaikan`)
 
-Tahap berikutnya: PPDB.
+**Tahap 4 (PPDB) selesai di-scaffold:**
+
+- Gelombang PPDB per tahun ajaran/jenjang dengan periode dan kuota,
+  ringkasan pendaftar per status (`/ppdb`)
+- Halaman pendaftaran publik tanpa login per madrasah
+  (`/ppdb/<slug-madrasah>`, contoh demo `/ppdb/madrasah-demo`) dengan
+  nomor pendaftaran otomatis `PPDB-<tahun>-<urut>`
+- Verifikasi berkas (KK, akta, ijazah, foto), catatan, dan ubah status
+  pendaftar; penerimaan diblokir bila kuota gelombang penuh dan otomatis
+  membuat data siswa + wali murid serta penempatan rombel bila dipilih
+
+Tahap berikutnya: keuangan dan SPP.
 
 ## Menjalankan secara lokal
 

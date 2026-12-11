@@ -98,6 +98,8 @@ model Madrasah {
   komponenNilai   KomponenNilai[]
   nilaiSiswa      NilaiSiswa[]
   sikapRapor      SikapRapor[]
+  gelombangPPDB   GelombangPPDB[]
+  pendaftarPPDB   PendaftarPPDB[]
   auditLogs       AuditLog[]
 }
 
@@ -134,6 +136,7 @@ model TahunAjaran {
   penempatanSiswa PenempatanSiswa[]
   pengampuMapel   PengampuMapel[]
   jadwalPelajaran JadwalPelajaran[]
+  gelombangPPDB   GelombangPPDB[]
 
   @@unique([madrasahId, nama])
   @@index([madrasahId, isAktif])
@@ -170,8 +173,9 @@ model Jenjang {
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
 
-  madrasah Madrasah  @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
-  tingkat  Tingkat[]
+  madrasah      Madrasah        @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  tingkat       Tingkat[]
+  gelombangPPDB GelombangPPDB[]
 
   @@unique([madrasahId, kode])
   @@index([madrasahId])
@@ -295,6 +299,7 @@ model Siswa {
   absensiSiswa    AbsensiSiswa[]
   nilaiSiswa      NilaiSiswa[]
   sikapRapor      SikapRapor[]
+  pendaftarPPDB   PendaftarPPDB?
 
   @@unique([madrasahId, nis])
   @@unique([madrasahId, nisn])
@@ -599,16 +604,16 @@ model NilaiSiswa {
 }
 
 model SikapRapor {
-  id               String   @id @default(cuid())
-  madrasahId       String
-  siswaId          String
-  semesterId       String
-  predikatSikap    String? // contoh A, B, C
-  deskripsiSikap   String?
-  ekstrakurikuler  String?
-  catatanWali      String?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  id              String   @id @default(cuid())
+  madrasahId      String
+  siswaId         String
+  semesterId      String
+  predikatSikap   String? // contoh A, B, C
+  deskripsiSikap  String?
+  ekstrakurikuler String?
+  catatanWali     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   madrasah Madrasah @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
   siswa    Siswa    @relation(fields: [siswaId], references: [id], onDelete: Cascade)
@@ -616,4 +621,70 @@ model SikapRapor {
 
   @@unique([madrasahId, siswaId, semesterId])
   @@index([madrasahId, semesterId])
+}
+
+// --- Tahap 4: PPDB ---
+
+enum StatusPendaftarPPDB {
+  TERDAFTAR
+  VERIFIKASI
+  DITERIMA
+  DITOLAK
+  CADANGAN
+  DAFTAR_ULANG
+}
+
+model GelombangPPDB {
+  id             String   @id @default(cuid())
+  madrasahId     String
+  tahunAjaranId  String
+  jenjangId      String?
+  nama           String // contoh: Gelombang 1
+  tanggalMulai   DateTime @db.Date
+  tanggalSelesai DateTime @db.Date
+  kuota          Int
+  isAktif        Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  madrasah    Madrasah        @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  tahunAjaran TahunAjaran     @relation(fields: [tahunAjaranId], references: [id], onDelete: Restrict)
+  jenjang     Jenjang?        @relation(fields: [jenjangId], references: [id], onDelete: SetNull)
+  pendaftar   PendaftarPPDB[]
+
+  @@index([madrasahId, isAktif])
+  @@index([madrasahId, tahunAjaranId])
+}
+
+model PendaftarPPDB {
+  id               String              @id @default(cuid())
+  madrasahId       String
+  gelombangId      String
+  nomorPendaftaran String // contoh: PPDB-2026-0001
+  nama             String
+  nisn             String?
+  tanggalLahir     DateTime?           @db.Date
+  jenisKelamin     JenisKelamin?
+  asalSekolah      String?
+  namaWali         String
+  teleponWali      String
+  email            String?
+  alamat           String?
+  status           StatusPendaftarPPDB @default(TERDAFTAR)
+  berkasKk         Boolean             @default(false)
+  berkasAkta       Boolean             @default(false)
+  berkasIjazah     Boolean             @default(false)
+  berkasFoto       Boolean             @default(false)
+  catatan          String?
+  siswaId          String?             @unique
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  madrasah  Madrasah      @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  gelombang GelombangPPDB @relation(fields: [gelombangId], references: [id], onDelete: Restrict)
+  siswa     Siswa?        @relation(fields: [siswaId], references: [id], onDelete: SetNull)
+
+  @@unique([madrasahId, nomorPendaftaran])
+  @@index([madrasahId, status])
+  @@index([madrasahId, gelombangId])
 }

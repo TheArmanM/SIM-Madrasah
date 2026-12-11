@@ -17,6 +17,7 @@ const MENU = [
   { href: "/kalender", label: "Kalender Akademik" },
   { href: "/nilai", label: "Penilaian" },
   { href: "/rapor", label: "Rapor" },
+  { href: "/ppdb", label: "PPDB" },
 ];
 
 export default async function AppLayout({ children }: { children: ReactNode }) {

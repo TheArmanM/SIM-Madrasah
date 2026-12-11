@@ -10,7 +10,9 @@ export default function Beranda() {
       <p className="mt-4 max-w-xl text-slate-600">
         Sistem Informasi Manajemen Madrasah multi-tenant. Setiap madrasah
         memiliki akun dan datanya sendiri yang terisolasi: akademik, absensi,
-        nilai, PPDB, keuangan, dan lainnya, dibangun bertahap.
+        nilai, PPDB, keuangan, dan lainnya, dibangun bertahap. Calon wali murid
+        mendaftar PPDB lewat tautan publik madrasah masing-masing
+        (/ppdb/nama-madrasah).
       </p>
       <div className="mt-8 flex gap-3">
         <Link

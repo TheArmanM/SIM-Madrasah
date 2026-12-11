@@ -302,6 +302,41 @@ async function main() {
     });
   }
 
+  // Tahap 4: gelombang PPDB + pendaftar contoh.
+  let gelombang = await prisma.gelombangPPDB.findFirst({
+    where: { madrasahId: madrasah.id, nama: "Gelombang 1" },
+  });
+  gelombang ??= await prisma.gelombangPPDB.create({
+    data: {
+      madrasahId: madrasah.id,
+      tahunAjaranId: tahunAjaran.id,
+      jenjangId: jenjangMI?.id ?? null,
+      nama: "Gelombang 1",
+      tanggalMulai: new Date("2026-12-01T00:00:00Z"),
+      tanggalSelesai: new Date("2027-06-30T00:00:00Z"),
+      kuota: 32,
+      isAktif: true,
+    },
+  });
+  await prisma.pendaftarPPDB.upsert({
+    where: {
+      madrasahId_nomorPendaftaran: {
+        madrasahId: madrasah.id,
+        nomorPendaftaran: "PPDB-2026-0001",
+      },
+    },
+    update: {},
+    create: {
+      madrasahId: madrasah.id,
+      gelombangId: gelombang.id,
+      nomorPendaftaran: "PPDB-2026-0001",
+      nama: "Calon Siswa Contoh",
+      namaWali: "Wali Contoh",
+      teleponWali: "081200000000",
+      asalSekolah: "RA Contoh",
+    },
+  });
+
   const agendaAda = await prisma.agendaMadrasah.findFirst({
     where: { madrasahId: madrasah.id, judul: "Awal Tahun Ajaran 2026/2027" },
   });
