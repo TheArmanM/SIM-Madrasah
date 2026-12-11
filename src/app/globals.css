@@ -1,9 +1,56 @@
 @import "tailwindcss";
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   font-family:
     ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, Arial,
     sans-serif;
+}
+
+::selection {
+  background: #f59e0b;
+  color: #022c22;
+}
+
+/* Marquee daftar modul di landing page */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: marquee 36s linear infinite;
+}
+
+/* Transisi isi tab pratinjau modul */
+@keyframes tab-masuk {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-tab-masuk {
+  animation: tab-masuk 0.45s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee,
+  .animate-tab-masuk {
+    animation: none;
+  }
 }
 
 @media print {
