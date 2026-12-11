@@ -337,6 +337,77 @@ async function main() {
     },
   });
 
+  // Tahap 5: jenis tagihan SPP + tagihan & pembayaran contoh.
+  const jenisSPP = await prisma.jenisTagihan.upsert({
+    where: { madrasahId_nama: { madrasahId: madrasah.id, nama: "SPP" } },
+    update: {},
+    create: {
+      madrasahId: madrasah.id,
+      nama: "SPP",
+      deskripsi: "Sumbangan Pembinaan Pendidikan bulanan",
+      nominalDefault: 150000,
+      periode: "BULANAN",
+      isAktif: true,
+    },
+  });
+  const siswaDemo = await prisma.siswa.findFirst({
+    where: { madrasahId: madrasah.id, nis: "DEMO-001" },
+  });
+  if (siswaDemo) {
+    const tagihanDemo = await prisma.tagihan.upsert({
+      where: {
+        madrasahId_siswaId_jenisTagihanId_periodeLabel: {
+          madrasahId: madrasah.id,
+          siswaId: siswaDemo.id,
+          jenisTagihanId: jenisSPP.id,
+          periodeLabel: "Desember 2026",
+        },
+      },
+      update: {},
+      create: {
+        madrasahId: madrasah.id,
+        siswaId: siswaDemo.id,
+        jenisTagihanId: jenisSPP.id,
+        tahunAjaranId: tahunAjaran.id,
+        periodeLabel: "Desember 2026",
+        nominal: 150000,
+        jatuhTempo: new Date("2026-12-10T00:00:00Z"),
+        status: "SEBAGIAN",
+      },
+    });
+    const pembayaranDemo = await prisma.pembayaran.upsert({
+      where: {
+        madrasahId_nomorKwitansi: {
+          madrasahId: madrasah.id,
+          nomorKwitansi: "KWT-2026-0001",
+        },
+      },
+      update: {},
+      create: {
+        madrasahId: madrasah.id,
+        tagihanId: tagihanDemo.id,
+        tanggal: new Date("2026-12-05T00:00:00Z"),
+        jumlah: 100000,
+        metode: "TUNAI",
+        nomorKwitansi: "KWT-2026-0001",
+        dicatatOlehId: admin.id,
+      },
+    });
+    await prisma.kasTransaksi.upsert({
+      where: { pembayaranId: pembayaranDemo.id },
+      update: {},
+      create: {
+        madrasahId: madrasah.id,
+        jenis: "MASUK",
+        kategori: "SPP",
+        tanggal: new Date("2026-12-05T00:00:00Z"),
+        jumlah: 100000,
+        keterangan: "Pembayaran SPP Desember 2026 - Siswa Demo (KWT-2026-0001)",
+        pembayaranId: pembayaranDemo.id,
+      },
+    });
+  }
+
   const agendaAda = await prisma.agendaMadrasah.findFirst({
     where: { madrasahId: madrasah.id, judul: "Awal Tahun Ajaran 2026/2027" },
   });

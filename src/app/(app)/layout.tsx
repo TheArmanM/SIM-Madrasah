@@ -18,6 +18,7 @@ const MENU = [
   { href: "/nilai", label: "Penilaian" },
   { href: "/rapor", label: "Rapor" },
   { href: "/ppdb", label: "PPDB" },
+  { href: "/keuangan", label: "Keuangan" },
 ];
 
 export default async function AppLayout({ children }: { children: ReactNode }) {

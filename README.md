@@ -70,7 +70,24 @@ Rancangan lengkapnya ada di [docs/blueprint.md](docs/blueprint.md).
   pendaftar; penerimaan diblokir bila kuota gelombang penuh dan otomatis
   membuat data siswa + wali murid serta penempatan rombel bila dipilih
 
-Tahap berikutnya: keuangan dan SPP.
+**Tahap 5 (keuangan & SPP) selesai di-scaffold:**
+
+- Jenis tagihan (SPP, uang gedung, dll) dengan nominal default dan
+  periode (`/keuangan/jenis`)
+- Tagihan massal per rombel dengan diskon dan jatuh tempo, yang sudah
+  ada dilewati; daftar tagihan terfilter status/rombel/periode dengan
+  nominal, terbayar, dan sisa (`/keuangan/tagihan`)
+- Pembayaran sebagian/lunas dengan nomor kwitansi otomatis
+  `KWT-<tahun>-<urut>`, status tagihan diperbarui, kas masuk tercatat
+  otomatis, pembatalan pembayaran (void beralasan) menyesuaikan status
+  dan kas (`/keuangan/tagihan/<id>`, `/keuangan/pembayaran`)
+- Kwitansi siap cetak lengkap dengan terbilang
+  (`/keuangan/kwitansi/<id>`)
+- Ringkasan keuangan, tunggakan terbesar, dan buku kas masuk/keluar
+  per bulan (`/keuangan`, `/keuangan/kas`); tulis hanya admin &
+  bendahara, kepala madrasah dan tata usaha melihat
+
+Tahap berikutnya: perpustakaan, inventaris, dan persuratan.
 
 ## Menjalankan secara lokal
 

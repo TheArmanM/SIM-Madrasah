@@ -2,14 +2,14 @@
 
 import { buttonClass } from "@/components/ui";
 
-export function PrintButton() {
+export function PrintButton({ label = "Cetak Rapor" }: { label?: string }) {
   return (
     <button
       type="button"
       onClick={() => window.print()}
       className={`${buttonClass} print:hidden`}
     >
-      Cetak Rapor
+      {label}
     </button>
   );
 }
