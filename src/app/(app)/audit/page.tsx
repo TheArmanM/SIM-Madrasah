@@ -78,7 +78,7 @@ export default async function AuditPage({
             <button type="submit" className={buttonClass}>Filter</button>
           </div>
         </form>
-        <div className="overflow-x-auto">
+        <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           <table className={tableClass}>
             <thead><tr>
               <th className={thClass}>Waktu</th><th className={thClass}>Pengguna</th>

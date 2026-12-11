@@ -64,7 +64,7 @@ export default async function KasPage({
       <ErrorBanner message={params.error} />
       <SuccessBanner message={params.sukses} />
 
-      <div className="mb-6 grid grid-cols-3 gap-4">
+      <div className="mb-6 grid grid-cols-1 gap-3 min-[420px]:grid-cols-3 sm:gap-4">
         {[
           { label: "Total Masuk", nilai: totalMasuk },
           { label: "Total Keluar", nilai: totalKeluar },
@@ -72,17 +72,17 @@ export default async function KasPage({
         ].map((r) => (
           <Card key={r.label}>
             <p className="text-sm text-slate-500">{r.label}</p>
-            <p className="mt-1 text-xl font-bold text-emerald-950">
+            <p className="mt-1 text-lg font-bold break-words text-emerald-950 sm:text-xl">
               {formatRupiah(r.nilai)}
             </p>
           </Card>
         ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <Card>
-            <form className="mb-4 flex items-end gap-4">
+            <form className="mb-4 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:items-end sm:gap-4">
               <Field label="Bulan">
                 <input
                   name="bulan"
@@ -95,7 +95,8 @@ export default async function KasPage({
                 Terapkan
               </button>
             </form>
-            <table className={tableClass}>
+            <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+              <table className={tableClass}>
               <thead>
                 <tr>
                   <th className={thClass}>Tanggal</th>
@@ -129,6 +130,7 @@ export default async function KasPage({
                 )}
               </tbody>
             </table>
+            </div>
           </Card>
         </div>
 

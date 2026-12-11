@@ -8,8 +8,8 @@ export function PageTitle({
   description?: string;
 }) {
   return (
-    <div className="animate-naik mb-6">
-      <h1 className="font-serif text-[28px] font-bold leading-tight text-emerald-950">
+    <div className="animate-naik mb-5 sm:mb-6">
+      <h1 className="font-serif text-2xl break-words sm:text-[28px] font-bold leading-tight text-emerald-950">
         {title}
       </h1>
       <span
@@ -34,7 +34,7 @@ export function Card({
 }) {
   return (
     <section
-      className={`rounded-2xl border border-emerald-900/[0.07] bg-white p-5 shadow-[0_2px_16px_-6px_rgba(2,44,34,0.14)] transition-shadow duration-300 hover:shadow-[0_10px_32px_-12px_rgba(2,44,34,0.22)] print:rounded-none print:border-0 print:shadow-none ${className}`}
+      className={`min-w-0 rounded-2xl border border-emerald-900/[0.07] bg-white p-4 sm:p-5 shadow-[0_2px_16px_-6px_rgba(2,44,34,0.14)] transition-shadow duration-300 hover:shadow-[0_10px_32px_-12px_rgba(2,44,34,0.22)] print:rounded-none print:border-0 print:shadow-none ${className}`}
     >
       {children}
     </section>
@@ -72,10 +72,10 @@ export function SuccessBanner({ message }: { message?: string }) {
 }
 
 export const inputClass =
-  "w-full rounded-xl border border-slate-300/90 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-[inset_0_1px_2px_rgba(2,44,34,0.04)] outline-none transition duration-300 placeholder:text-slate-400 hover:border-emerald-300 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10 disabled:bg-slate-50 disabled:text-slate-500";
+  "w-full rounded-xl border border-slate-300/90 bg-white min-h-11 px-3.5 py-2.5 text-base text-slate-900 sm:text-sm shadow-[inset_0_1px_2px_rgba(2,44,34,0.04)] outline-none transition duration-300 placeholder:text-slate-400 hover:border-emerald-300 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10 disabled:bg-slate-50 disabled:text-slate-500";
 export const labelClass = "mb-1.5 block text-sm font-medium text-slate-700";
 export const buttonClass =
-  "inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-emerald-700 to-emerald-900 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-emerald-900/20 transition duration-300 hover:-translate-y-px hover:shadow-lg hover:shadow-emerald-900/25 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 active:translate-y-0 disabled:pointer-events-none disabled:opacity-60 print:hidden";
+  "inline-flex min-h-11 touch-manipulation items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-emerald-700 to-emerald-900 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-emerald-900/20 transition duration-300 hover:-translate-y-px hover:shadow-lg hover:shadow-emerald-900/25 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 active:translate-y-0 disabled:pointer-events-none disabled:opacity-60 print:hidden";
 
 export function Field({
   label,
@@ -108,10 +108,10 @@ export function EmptyRow({ colSpan, text }: { colSpan: number; text: string }) {
   );
 }
 
-export const tableClass = "w-full text-left text-sm [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-emerald-50/60";
+export const tableClass = "w-full min-w-[34rem] text-left text-sm sm:min-w-0 print:min-w-0 [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-emerald-50/60";
 export const thClass =
-  "sticky top-0 z-[1] border-b border-emerald-100 bg-emerald-50/95 px-3 py-2.5 text-xs font-bold uppercase tracking-wide text-emerald-900 backdrop-blur first:rounded-tl-xl last:rounded-tr-xl print:static print:bg-white";
-export const tdClass = "border-b border-slate-100 px-3 py-2.5 text-slate-800";
+  "sticky top-0 z-[1] border-b border-emerald-100 bg-emerald-50/95 whitespace-nowrap px-3 py-2.5 text-xs font-bold uppercase tracking-wide text-emerald-900 backdrop-blur first:rounded-tl-xl last:rounded-tr-xl print:static print:bg-white";
+export const tdClass = "border-b border-slate-100 px-3 py-2.5 align-top text-slate-800";
 
 /** Badge status berwarna lembut; warna dipilih dari kata kunci status. */
 export function StatusBadge({ children }: { children: ReactNode }) {
@@ -127,7 +127,7 @@ export function StatusBadge({ children }: { children: ReactNode }) {
           : "bg-slate-100 text-slate-700 ring-slate-200";
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${warna}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${warna}`}
     >
       <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />
       {children}
@@ -154,40 +154,40 @@ export function EditHapus({
   return (
     <div className="flex flex-col gap-1.5 print:hidden">
       <details className="group">
-        <summary className="cursor-pointer list-none rounded-lg border border-emerald-200 bg-emerald-50/60 px-2.5 py-1.5 text-center text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-emerald-600 [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50/60 px-3 py-2 text-center text-sm sm:min-h-0 sm:text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-emerald-600 [&::-webkit-details-marker]:hidden">
           Edit
         </summary>
         <form
           action={editAction}
-          className="animate-naik mt-2 w-64 space-y-3 rounded-2xl border border-emerald-100 bg-gradient-to-b from-emerald-50/70 to-white p-3.5 shadow-lg shadow-emerald-950/[0.06]"
+          className="animate-naik mt-2 w-[min(16rem,calc(100vw-6rem))] space-y-3 rounded-2xl border border-emerald-100 bg-gradient-to-b from-emerald-50/70 to-white p-3.5 shadow-lg shadow-emerald-950/[0.06]"
         >
           <input type="hidden" name={idName} value={idValue} />
           {children}
           <button
             type="submit"
-            className="w-full rounded-lg bg-gradient-to-br from-emerald-700 to-emerald-900 px-3 py-2 text-xs font-semibold text-white shadow transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-emerald-700"
+            className="w-full rounded-lg bg-gradient-to-br from-emerald-700 to-emerald-900 min-h-11 px-3 py-2 text-sm font-semibold text-white shadow transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-emerald-700 sm:min-h-0 sm:text-xs"
           >
             Simpan Perubahan
           </button>
         </form>
       </details>
       <details>
-        <summary className="cursor-pointer list-none rounded-lg border border-red-200 bg-red-50/60 px-2.5 py-1.5 text-center text-xs font-semibold text-red-700 transition hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-red-500 [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center rounded-lg border border-red-200 bg-red-50/60 px-3 py-2 text-center text-sm sm:min-h-0 sm:text-xs font-semibold text-red-700 transition hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-red-500 [&::-webkit-details-marker]:hidden">
           Hapus
         </summary>
         <form
           action={hapusAction}
-          className="animate-naik mt-2 w-64 space-y-2.5 rounded-2xl border border-red-100 bg-gradient-to-b from-red-50/80 to-white p-3.5 shadow-lg shadow-red-950/[0.05]"
+          className="animate-naik mt-2 w-[min(16rem,calc(100vw-6rem))] space-y-2.5 rounded-2xl border border-red-100 bg-gradient-to-b from-red-50/80 to-white p-3.5 shadow-lg shadow-red-950/[0.05]"
         >
           <input type="hidden" name={idName} value={idValue} />
-          <label className="flex items-start gap-2 text-xs leading-relaxed text-red-800">
+          <label className="flex items-start gap-2.5 text-sm leading-relaxed text-red-800 sm:text-xs">
             <input name="konfirmasi" type="checkbox" required className="mt-0.5 accent-red-700" />
             Saya yakin menghapus {nama}. Data hilang dari daftar, riwayat
             terkait tetap tersimpan.
           </label>
           <button
             type="submit"
-            className="w-full rounded-lg bg-gradient-to-br from-red-600 to-red-800 px-3 py-2 text-xs font-semibold text-white shadow transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-red-600"
+            className="w-full rounded-lg bg-gradient-to-br from-red-600 to-red-800 min-h-11 px-3 py-2 text-sm font-semibold text-white shadow transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-red-600 sm:min-h-0 sm:text-xs"
           >
             Ya, Hapus
           </button>

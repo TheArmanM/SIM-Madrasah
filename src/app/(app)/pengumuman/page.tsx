@@ -60,7 +60,7 @@ export default async function PengumumanPage({
       <ErrorBanner message={error} />
       <SuccessBanner message={sukses} />
 
-      <div className={bisaBuat ? "grid gap-6 xl:grid-cols-[1fr_360px]" : ""}>
+      <div className={bisaBuat ? "grid gap-4 sm:gap-6 xl:grid-cols-[1fr_360px]" : ""}>
         <Card>
           <h2 className="mb-4 font-semibold text-emerald-950">
             Daftar Pengumuman ({daftar.length})
@@ -88,7 +88,7 @@ export default async function PengumumanPage({
                   </p>
                   {bisaBuat ? (
                     <details className="mt-2">
-                      <summary className="cursor-pointer rounded-md border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-700 inline-block">
+                      <summary className="inline-flex min-h-11 items-center justify-center cursor-pointer rounded-md border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 inline-block sm:min-h-0 sm:px-2 sm:py-1">
                         Edit Pengumuman
                       </summary>
                       <form action={ubahPengumuman} className="mt-2 max-w-md space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
@@ -114,7 +114,7 @@ export default async function PengumumanPage({
                       <input type="hidden" name="pengumumanId" value={p.id} />
                       <button
                         type="submit"
-                        className="rounded-md border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-700"
+                        className="inline-flex min-h-11 items-center justify-center rounded-md border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 sm:min-h-0 sm:px-2 sm:py-1"
                       >
                         {p.isAktif ? "Nonaktifkan" : "Aktifkan"}
                       </button>

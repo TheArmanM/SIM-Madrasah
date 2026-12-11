@@ -193,7 +193,7 @@ export function AppShell({
               id={`pemilih-madrasah-${idSuffix}`}
               name="membershipId"
               defaultValue={membershipAktifId ?? memberships[0].id}
-              className="min-w-0 flex-1 rounded-xl border border-white/15 bg-white/10 px-2.5 py-2 text-sm text-emerald-50 outline-none backdrop-blur transition focus:border-amber-300/70 focus:ring-2 focus:ring-amber-300/30 [&>option]:text-slate-900"
+              className="min-h-11 min-w-0 flex-1 rounded-xl border border-white/15 bg-white/10 px-2.5 py-2 text-base sm:min-h-0 sm:text-sm text-emerald-50 outline-none backdrop-blur transition focus:border-amber-300/70 focus:ring-2 focus:ring-amber-300/30 [&>option]:text-slate-900"
             >
               {memberships.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -203,7 +203,7 @@ export function AppShell({
             </select>
             <button
               type="submit"
-              className="rounded-xl bg-gradient-to-br from-amber-300 to-amber-500 px-3 py-2 text-sm font-bold text-emerald-950 shadow transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-amber-200"
+              className="min-h-11 shrink-0 rounded-xl bg-gradient-to-br from-amber-300 to-amber-500 px-3 py-2 text-sm font-bold sm:min-h-0 text-emerald-950 shadow transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-amber-200"
             >
               Pindah
             </button>
@@ -226,7 +226,7 @@ export function AppShell({
                       href={item.href}
                       onClick={() => setDrawer(false)}
                       aria-current={isAktif ? "page" : undefined}
-                      className={`group relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-all duration-300 focus-visible:outline-2 focus-visible:outline-amber-300 ${
+                      className={`group relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] lg:min-h-0 lg:py-2 lg:text-sm transition-all duration-300 focus-visible:outline-2 focus-visible:outline-amber-300 ${
                         isAktif
                           ? "bg-white/12 font-semibold text-white shadow-inner ring-1 ring-white/15 backdrop-blur"
                           : "text-emerald-100/85 hover:translate-x-0.5 hover:bg-white/[0.07] hover:text-white"
@@ -275,7 +275,7 @@ export function AppShell({
         <form action={logoutAction} className="mt-3">
           <button
             type="submit"
-            className="w-full rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-sm font-medium transition hover:border-red-300/40 hover:bg-red-500/15 hover:text-red-100 focus-visible:outline-2 focus-visible:outline-amber-300"
+            className="min-h-11 w-full rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2.5 text-sm lg:min-h-0 lg:py-2 font-medium transition hover:border-red-300/40 hover:bg-red-500/15 hover:text-red-100 focus-visible:outline-2 focus-visible:outline-amber-300"
           >
             Keluar
           </button>
@@ -301,7 +301,7 @@ export function AppShell({
       />
       <aside
         aria-label="Menu"
-        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] overflow-hidden bg-gradient-to-b from-emerald-900 via-emerald-950 to-[#022c22] text-emerald-50 shadow-2xl transition-transform duration-300 ease-out lg:hidden print:hidden ${
+        className={`fixed inset-y-0 left-0 z-50 w-[min(18rem,86vw)] overflow-hidden bg-gradient-to-b from-emerald-900 via-emerald-950 to-[#022c22] text-emerald-50 shadow-2xl transition-transform duration-300 ease-out lg:hidden print:hidden ${
           drawer ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -309,7 +309,7 @@ export function AppShell({
           type="button"
           aria-label="Tutup menu"
           onClick={() => setDrawer(false)}
-          className="absolute right-3 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-lg transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-amber-300"
+          className="absolute right-3 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-lg transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-amber-300"
         >
           ×
         </button>
@@ -318,13 +318,13 @@ export function AppShell({
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 border-b border-emerald-900/[0.08] bg-white/75 backdrop-blur-xl print:hidden">
-          <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-2 px-3 sm:h-16 sm:gap-3 sm:px-6 lg:px-8">
             <button
               type="button"
               aria-label="Buka menu"
               aria-expanded={drawer}
               onClick={() => setDrawer(true)}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-emerald-900 shadow-sm transition hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-600 lg:hidden"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-emerald-900 shadow-sm transition hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-600 lg:hidden"
             >
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-5 w-5">
                 <path d="M4 7h16M4 12h16M4 17h10" />
@@ -333,9 +333,13 @@ export function AppShell({
             <div className="min-w-0 flex-1">
               <p className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-700/70">
                 {madrasahNama}
-                {tahunAjaran ? ` · Tahun Ajaran ${tahunAjaran}` : ""}
+                {tahunAjaran ? (
+                  <span className="hidden sm:inline">
+                    {` · Tahun Ajaran ${tahunAjaran}`}
+                  </span>
+                ) : null}
               </p>
-              <p className="truncate font-serif text-lg font-bold leading-tight text-emerald-950">
+              <p className="truncate font-serif text-base font-bold leading-tight text-emerald-950 sm:text-lg">
                 {aktif?.label ?? "SIM Madrasah"}
               </p>
             </div>
@@ -346,7 +350,7 @@ export function AppShell({
                   ? `Notifikasi, ${belumDibaca} belum dibaca`
                   : "Notifikasi"
               }
-              className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-emerald-900 shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-600"
+              className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-emerald-900 shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-600"
             >
               <Ikon href="/notifikasi" className="h-5 w-5" />
               {belumDibaca > 0 ? (
@@ -358,7 +362,7 @@ export function AppShell({
             <Link
               href="/akun"
               aria-label={`Akun saya, ${nama}`}
-              className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white py-1.5 pl-1.5 pr-3 shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-600"
+              className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-xl border border-slate-200 bg-white py-1.5 pl-1.5 pr-1.5 sm:pr-3 shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-600"
             >
               <span
                 aria-hidden="true"
@@ -372,7 +376,7 @@ export function AppShell({
             </Link>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 print:max-w-none print:px-0 print:py-0">
+        <main className="mx-auto w-full max-w-7xl min-w-0 flex-1 px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8 print:max-w-none print:px-0 print:py-0">
           {children}
         </main>
       </div>

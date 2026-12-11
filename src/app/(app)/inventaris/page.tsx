@@ -54,7 +54,7 @@ export default async function InventarisPage({
         <span className="rounded-lg bg-emerald-700 px-3 py-1.5 font-semibold text-white">Daftar Aset</span>
         <Link href="/inventaris/peminjaman" className="rounded-lg border border-slate-300 px-3 py-1.5 hover:bg-slate-50">Peminjaman</Link>
       </div>
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Card>
           <p className="text-sm text-slate-500">Jenis Aset</p>
           <p className="mt-1 text-2xl font-bold text-emerald-950">{asetList.length}</p>
@@ -71,7 +71,7 @@ export default async function InventarisPage({
           <input name="q" defaultValue={q ?? ""} placeholder="Cari kode, nama, atau kategori..." className={inputClass} />
           <button type="submit" className={buttonClass}>Cari</button>
         </form>
-        <div className="overflow-x-auto">
+        <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           <table className={tableClass}>
             <thead><tr>
               <th className={thClass}>Kode</th><th className={thClass}>Nama</th>

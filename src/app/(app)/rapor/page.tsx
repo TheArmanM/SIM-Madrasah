@@ -146,8 +146,8 @@ export default async function RaporPage({
         </Card>
       ) : (
         <>
-          <form method="get" className="mb-6 flex max-w-2xl items-end gap-3 print:hidden">
-            <div className="flex-1">
+          <form method="get" className="mb-6 flex flex-col gap-3 print:hidden sm:max-w-2xl sm:flex-row sm:items-end">
+            <div className="w-full min-w-0 flex-1">
               <Field label="Rombel">
                 <select name="rombelId" defaultValue={rombel?.id ?? ""} className={inputClass}>
                   {rombelList.map((r) => (
@@ -158,7 +158,7 @@ export default async function RaporPage({
                 </select>
               </Field>
             </div>
-            <div className="flex-1">
+            <div className="w-full min-w-0 flex-1">
               <Field label="Siswa">
                 <select
                   name="siswaId"
@@ -223,7 +223,8 @@ export default async function RaporPage({
                   </div>
                 </dl>
 
-                <table className={tableClass}>
+                <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+                  <table className={tableClass}>
                   <thead>
                     <tr>
                       <th className={thClass}>Mata Pelajaran</th>
@@ -264,6 +265,7 @@ export default async function RaporPage({
                     )}
                   </tbody>
                 </table>
+                </div>
 
                 <div className="mt-5 grid gap-5 text-sm sm:grid-cols-2">
                   <div>

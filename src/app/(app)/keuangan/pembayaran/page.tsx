@@ -54,7 +54,8 @@ export default async function PembayaranPage({
       <ErrorBanner message={params.error} />
       <SuccessBanner message={params.sukses} />
       <Card>
-        <table className={tableClass}>
+        <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+          <table className={tableClass}>
           <thead>
             <tr>
               <th className={thClass}>Tanggal</th>
@@ -106,6 +107,7 @@ export default async function PembayaranPage({
             )}
           </tbody>
         </table>
+        </div>
       </Card>
     </div>
   );

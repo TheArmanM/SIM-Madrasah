@@ -5,6 +5,7 @@ import {
   Faq,
   HeroSlideshow,
   MarqueeModul,
+  MenuMobile,
   NavKaca,
   PolaIslami,
   PreviewModul,
@@ -205,7 +206,7 @@ function Logo() {
         SM
       </span>
       <span className="leading-tight">
-        <span className="block font-serif text-lg font-bold tracking-wide text-emerald-950 sm:text-xl">
+        <span className="block font-serif text-base font-bold tracking-wide whitespace-nowrap text-emerald-950 sm:text-xl">
           SIM MADRASAH
         </span>
         <span className="block text-[11px] font-medium tracking-[0.18em] text-amber-600 uppercase">
@@ -231,15 +232,18 @@ export default function Beranda() {
     <div className="min-h-screen overflow-x-clip bg-[#fffdf7] font-sans text-slate-700">
       {/* 1. Topbar */}
       <div className="bg-emerald-950 text-emerald-50">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2 text-xs sm:px-6 sm:text-sm">
-          <p className="font-medium">
-            Sistem Informasi Manajemen Madrasah — RA · MI · MTs · MA/MAK
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-x-4 px-4 py-1 text-xs sm:px-6 sm:py-2 sm:text-sm">
+          <p className="min-w-0 truncate font-medium">
+            <span className="sm:hidden">SIM Madrasah — RA s.d. MA/MAK</span>
+            <span className="hidden sm:inline">
+              Sistem Informasi Manajemen Madrasah — RA · MI · MTs · MA/MAK
+            </span>
           </p>
-          <nav aria-label="Akun" className="flex items-center gap-4">
-            <Link href="/login" className="font-semibold hover:text-amber-300">
+          <nav aria-label="Akun" className="flex shrink-0 items-center gap-1 sm:gap-4">
+            <Link href="/login" className="flex min-h-11 items-center px-2 font-semibold hover:text-amber-300 sm:min-h-0 sm:px-0">
               Masuk
             </Link>
-            <Link href="/daftar" className="font-semibold hover:text-amber-300">
+            <Link href="/daftar" className="flex min-h-11 items-center px-2 font-semibold hover:text-amber-300 sm:min-h-0 sm:px-0">
               Daftar
             </Link>
           </nav>
@@ -248,7 +252,7 @@ export default function Beranda() {
 
       {/* 2. Navigasi */}
       <NavKaca>
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2.5 sm:gap-4 sm:px-6 sm:py-3">
           <Link href="#beranda" aria-label="SIM Madrasah — Beranda">
             <Logo />
           </Link>
@@ -266,19 +270,23 @@ export default function Beranda() {
               </Link>
             ))}
           </nav>
-          <Link
-            href="/daftar"
-            className="shrink-0 rounded-md bg-amber-500 px-3 py-2.5 text-xs font-bold tracking-wide text-emerald-950 uppercase shadow-sm transition duration-300 hover:scale-[1.03] hover:bg-amber-400 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:outline-none sm:px-5 sm:text-sm"
-          >
-            Daftarkan Madrasah
-          </Link>
+          <div className="flex shrink-0 items-center gap-2">
+            <Link
+              href="/daftar"
+              className="flex min-h-11 items-center rounded-md bg-amber-500 px-3 text-xs font-bold tracking-wide text-emerald-950 uppercase shadow-sm transition duration-300 hover:scale-[1.03] hover:bg-amber-400 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:outline-none sm:px-5 sm:text-sm"
+            >
+              <span className="min-[420px]:hidden">Daftar</span>
+              <span className="hidden min-[420px]:inline">Daftarkan Madrasah</span>
+            </Link>
+            <MenuMobile items={MENU} />
+          </div>
         </div>
       </NavKaca>
 
       <main>
         {/* 3. Hero */}
         <section id="beranda" className="relative isolate">
-          <div className="relative h-[560px] w-full sm:h-[620px] lg:h-[680px]">
+          <div className="relative h-[600px] w-full min-[420px]:h-[560px] sm:h-[620px] lg:h-[680px]">
             <HeroSlideshow
               fotos={[
                 {
@@ -296,36 +304,36 @@ export default function Beranda() {
               ]}
             />
             <div className="absolute inset-0 flex items-center">
-              <div className="mx-auto w-full max-w-7xl px-4 pb-24 sm:px-6">
+              <div className="mx-auto w-full max-w-7xl px-4 pb-28 sm:px-6 sm:pb-24">
                 <div className="max-w-2xl">
                   <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-[11px] font-bold tracking-[0.22em] text-amber-300 uppercase ring-1 ring-white/25 backdrop-blur-md">
                     <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-400" />
                     Platform Manajemen Madrasah
                   </p>
-                  <h1 className="mt-4 font-serif text-4xl leading-tight font-bold text-white sm:text-5xl lg:text-6xl">
+                  <h1 className="mt-4 font-serif text-[34px] leading-[1.15] font-bold text-balance text-white min-[420px]:text-4xl sm:text-5xl lg:text-6xl">
                     Mengelola Madrasah, Membangun Generasi{" "}
                     <span className="text-amber-400">Qurani</span>
                   </h1>
-                  <p className="mt-5 max-w-xl text-base leading-relaxed text-emerald-50/95 sm:text-lg">
+                  <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-emerald-50/95 sm:mt-5 sm:text-lg">
                     Satu platform untuk semua jenjang RA, MI, MTs, dan MA/MAK.
                     Setiap madrasah memiliki akun dan datanya sendiri yang
                     terisolasi — dari PPDB, akademik, nilai, hingga keuangan.
                   </p>
-                  <div className="mt-8 flex flex-wrap gap-3">
+                  <div className="mt-7 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap sm:mt-8">
                     <Link
                       href="/daftar"
-                      className="rounded-md bg-amber-500 px-6 py-3.5 text-sm font-bold tracking-wide text-emerald-950 uppercase shadow-lg shadow-amber-500/25 transition duration-300 hover:scale-[1.03] hover:bg-amber-400 hover:shadow-xl hover:shadow-amber-500/30 focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:outline-none"
+                      className="flex min-h-12 items-center justify-center rounded-md bg-amber-500 px-5 py-3.5 text-center text-sm font-bold tracking-wide text-emerald-950 uppercase shadow-lg sm:px-6 shadow-amber-500/25 transition duration-300 hover:scale-[1.03] hover:bg-amber-400 hover:shadow-xl hover:shadow-amber-500/30 focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:outline-none"
                     >
                       Mulai Gratis — Daftarkan Madrasah
                     </Link>
                     <Link
                       href="#fitur"
-                      className="rounded-md border-2 border-white/70 bg-white/5 px-6 py-3.5 text-sm font-bold tracking-wide text-white uppercase backdrop-blur-sm transition duration-300 hover:scale-[1.03] hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+                      className="flex min-h-12 items-center justify-center rounded-md border-2 border-white/70 bg-white/5 px-5 py-3.5 text-center text-sm font-bold sm:px-6 tracking-wide text-white uppercase backdrop-blur-sm transition duration-300 hover:scale-[1.03] hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
                     >
                       Lihat Fitur
                     </Link>
                   </div>
-                  <p className="mt-8 inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full bg-emerald-950/35 px-4 py-2 text-xs font-semibold text-emerald-50 ring-1 ring-white/20 backdrop-blur-md sm:text-sm">
+                  <p className="mt-6 inline-flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-1 rounded-2xl px-4 py-2 text-xs sm:mt-8 sm:gap-x-3 sm:rounded-full bg-emerald-950/35 px-4 py-2 text-xs font-semibold text-emerald-50 ring-1 ring-white/20 backdrop-blur-md sm:text-sm">
                     PPDB <span aria-hidden="true" className="text-amber-400">✦</span>
                     Akademik <span aria-hidden="true" className="text-amber-400">✦</span>
                     Keuangan <span aria-hidden="true" className="text-amber-400">✦</span>
@@ -340,7 +348,7 @@ export default function Beranda() {
         {/* 4. Strip fitur melayang */}
         <section id="fitur" className="relative z-10 scroll-mt-28">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="-mt-20 grid grid-cols-1 gap-4 rounded-2xl bg-white p-5 shadow-xl ring-1 ring-emerald-900/10 sm:grid-cols-2 sm:p-6 lg:grid-cols-5">
+            <div className="-mt-20 grid grid-cols-1 gap-2 rounded-2xl bg-white p-3 shadow-xl ring-1 ring-emerald-900/10 min-[420px]:grid-cols-2 sm:gap-4 sm:p-6 lg:grid-cols-5">
               {FITUR_STRIP.map((fitur, i) => (
                 <Reveal key={fitur.judul} delay={i * 80}>
                 <div className="group relative flex h-full gap-3 overflow-hidden rounded-xl p-3 transition duration-300 hover:-translate-y-1.5 hover:bg-[#fffdf7] hover:shadow-lg hover:shadow-emerald-900/10 lg:flex-col lg:gap-2">
@@ -384,14 +392,14 @@ export default function Beranda() {
         </div>
 
         {/* 5. Sambutan */}
-        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
+        <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:py-24">
           <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
             <Reveal className="relative">
               <div
                 aria-hidden="true"
                 className="absolute -top-4 -left-4 h-full w-full rounded-2xl border-2 border-amber-500/50"
               />
-              <div className="group relative h-80 overflow-hidden rounded-2xl shadow-lg sm:h-[420px]">
+              <div className="group relative h-64 overflow-hidden rounded-2xl shadow-lg min-[420px]:h-80 sm:h-[420px]">
               <Image
                 src={FOTO.sambutan}
                 alt="Foto ilustrasi siswa dan guru dalam kegiatan madrasah"
@@ -424,7 +432,7 @@ export default function Beranda() {
                 inventaris, sampai persuratan — semuanya dalam satu platform
                 berbahasa Indonesia yang dapat diakses kapan saja.
               </p>
-              <dl className="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-4">
+              <dl className="mt-8 grid grid-cols-4 gap-3 sm:gap-6">
                 <Counter target={5} label="Jenjang" />
                 <Counter target={8} suffix="+" label="Modul" />
                 <Counter target={1} label="Platform" />
@@ -432,7 +440,7 @@ export default function Beranda() {
               </dl>
               <Link
                 href="#modul"
-                className="mt-9 inline-block rounded-md bg-emerald-900 px-6 py-3 text-sm font-bold tracking-wide text-white uppercase shadow transition duration-300 hover:scale-[1.03] hover:bg-emerald-800 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+                className="mt-9 inline-flex min-h-12 items-center rounded-md bg-emerald-900 px-6 py-3 text-sm font-bold tracking-wide text-white uppercase shadow transition duration-300 hover:scale-[1.03] hover:bg-emerald-800 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
               >
                 Pelajari Selengkapnya
               </Link>
@@ -443,7 +451,7 @@ export default function Beranda() {
         {/* 6. Modul / akademik */}
         <section id="modul" className="relative scroll-mt-24 overflow-hidden bg-[#faf6ec]">
           <PolaIslami className="text-emerald-900/[0.05]" />
-          <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
+          <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:py-24">
             <Reveal><Eyebrow>Modul</Eyebrow>
             <h2 className="mt-3 font-serif text-3xl font-bold text-emerald-950 sm:text-4xl">
               Jelajahi. Kelola. Tumbuh.
@@ -494,7 +502,7 @@ export default function Beranda() {
         {/* 6b. Pratinjau modul interaktif */}
         <section className="relative overflow-hidden bg-white">
           <PolaIslami className="text-emerald-900/[0.04]" />
-          <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
+          <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:py-24">
             <Reveal>
               <Eyebrow>Pratinjau</Eyebrow>
               <h2 className="mt-3 font-serif text-3xl font-bold text-emerald-950 sm:text-4xl">
@@ -514,13 +522,13 @@ export default function Beranda() {
         {/* 7. Fasilitas */}
         <section
           id="fasilitas"
-          className="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 lg:py-24"
+          className="mx-auto max-w-7xl scroll-mt-24 px-4 py-12 sm:px-6 sm:py-16 lg:py-24"
         >
           <Eyebrow>Fasilitas & Layanan</Eyebrow>
           <h2 className="mt-3 font-serif text-3xl font-bold text-emerald-950 sm:text-4xl">
             Mendukung Setiap Ruang Madrasah
           </h2>
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {FASILITAS.map((item, i) => (
               <Reveal key={item.judul} delay={i * 90} className="h-full">
               <article className="group h-full overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-emerald-900/10 transition duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-emerald-900/10">
@@ -552,7 +560,7 @@ export default function Beranda() {
           <div className="mt-10 text-center">
             <Link
               href="#fitur"
-              className="inline-block rounded-md border-2 border-emerald-900 px-6 py-3 text-sm font-bold tracking-wide text-emerald-900 uppercase transition hover:bg-emerald-900 hover:text-white"
+              className="inline-flex min-h-12 items-center rounded-md border-2 border-emerald-900 px-6 py-3 text-sm font-bold tracking-wide text-emerald-900 uppercase transition hover:bg-emerald-900 hover:text-white"
             >
               Lihat Semua Fitur
             </Link>
@@ -561,7 +569,7 @@ export default function Beranda() {
 
         {/* 8. Galeri */}
         <section id="galeri" className="scroll-mt-24 bg-white">
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-20">
+          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
             <Eyebrow>Galeri</Eyebrow>
             <h2 className="mt-3 font-serif text-3xl font-bold text-emerald-950 sm:text-4xl">
               Kehidupan Madrasah
@@ -572,8 +580,8 @@ export default function Beranda() {
                 <div
                   className={`group relative overflow-hidden rounded-xl shadow-sm ${
                     i === GALERI.length - 1
-                      ? "col-span-2 h-52 md:col-span-1 lg:col-span-1 lg:h-64"
-                      : "h-52 lg:h-64"
+                      ? "col-span-2 h-44 md:col-span-1 md:h-52 lg:col-span-1 lg:h-64"
+                      : "h-44 sm:h-52 lg:h-64"
                   }`}
                 >
                   <Image
@@ -597,7 +605,7 @@ export default function Beranda() {
             <div className="mt-10 text-center">
               <Link
                 href="#ppdb"
-                className="inline-block rounded-md border-2 border-emerald-900 px-6 py-3 text-sm font-bold tracking-wide text-emerald-900 uppercase transition hover:bg-emerald-900 hover:text-white"
+                className="inline-flex min-h-12 items-center rounded-md border-2 border-emerald-900 px-6 py-3 text-sm font-bold tracking-wide text-emerald-900 uppercase transition hover:bg-emerald-900 hover:text-white"
               >
                 Info PPDB Online
               </Link>
@@ -607,7 +615,7 @@ export default function Beranda() {
 
         {/* 8b. FAQ */}
         <section id="faq" className="scroll-mt-24 bg-[#faf6ec]">
-          <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:py-24">
+          <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 lg:py-24">
             <Reveal className="text-center">
               <Eyebrow>Tanya Jawab</Eyebrow>
               <h2 className="mt-3 font-serif text-3xl font-bold text-emerald-950 sm:text-4xl">
@@ -644,7 +652,7 @@ export default function Beranda() {
         </section>
 
         {/* 9. Banner PPDB */}
-        <section id="ppdb" className="scroll-mt-24 px-4 pb-16 sm:px-6 lg:pb-24">
+        <section id="ppdb" className="scroll-mt-24 px-4 pb-12 sm:px-6 sm:pb-16 lg:pb-24">
           <Reveal><div className="relative mx-auto max-w-7xl overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 px-6 py-10 shadow-xl sm:px-10 lg:px-14">
             <PolaIslami className="text-white/[0.06]" />
             <div className="relative flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between">
@@ -658,7 +666,7 @@ export default function Beranda() {
                 <p className="mt-4 leading-relaxed text-emerald-50/95">
                   Setiap madrasah yang terdaftar memperoleh tautan PPDB publik
                   sendiri, misalnya{" "}
-                  <code className="rounded bg-emerald-950/70 px-2 py-0.5 font-mono text-sm text-amber-300">
+                  <code className="rounded bg-emerald-950/70 px-2 py-0.5 font-mono text-[13px] break-all text-amber-300 sm:text-sm">
                     /ppdb/nama-madrasah
                   </code>
                   . Calon wali murid mendaftar lewat tautan madrasah
@@ -668,7 +676,7 @@ export default function Beranda() {
               </div>
               <Link
                 href="/daftar"
-                className="shrink-0 rounded-md bg-amber-500 px-7 py-4 text-sm font-bold tracking-wide text-emerald-950 uppercase shadow-lg shadow-amber-500/25 transition duration-300 hover:scale-[1.04] hover:bg-amber-400 hover:shadow-xl focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:outline-none"
+                className="flex min-h-12 w-full shrink-0 items-center justify-center rounded-md bg-amber-500 px-6 py-4 text-center text-sm font-bold sm:w-auto sm:px-7 tracking-wide text-emerald-950 uppercase shadow-lg shadow-amber-500/25 transition duration-300 hover:scale-[1.04] hover:bg-amber-400 hover:shadow-xl focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:outline-none"
               >
                 Daftarkan Madrasah Anda
               </Link>
@@ -703,10 +711,10 @@ export default function Beranda() {
             <h3 className="text-sm font-bold tracking-[0.18em] text-amber-400 uppercase">
               Tautan Cepat
             </h3>
-            <ul className="mt-4 space-y-2.5 text-sm">
+            <ul className="mt-2 text-sm sm:mt-4 sm:space-y-2.5">
               {MENU.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="hover:text-amber-300">
+                  <Link href={item.href} className="flex min-h-11 items-center hover:text-amber-300 sm:min-h-0">
                     {item.label}
                   </Link>
                 </li>
@@ -717,16 +725,16 @@ export default function Beranda() {
             <h3 className="text-sm font-bold tracking-[0.18em] text-amber-400 uppercase">
               Modul
             </h3>
-            <ul className="mt-4 space-y-2.5 text-sm">
+            <ul className="mt-2 text-sm sm:mt-4 sm:space-y-2.5">
               {FITUR_STRIP.map((fitur) => (
                 <li key={fitur.judul}>
-                  <Link href="#fitur" className="hover:text-amber-300">
+                  <Link href="#fitur" className="flex min-h-11 items-center hover:text-amber-300 sm:min-h-0">
                     {fitur.judul}
                   </Link>
                 </li>
               ))}
               <li>
-                <Link href="#modul" className="hover:text-amber-300">
+                <Link href="#modul" className="flex min-h-11 items-center hover:text-amber-300 sm:min-h-0">
                   Inventaris & Persuratan
                 </Link>
               </li>
@@ -736,19 +744,19 @@ export default function Beranda() {
             <h3 className="text-sm font-bold tracking-[0.18em] text-amber-400 uppercase">
               Mulai
             </h3>
-            <ul className="mt-4 space-y-2.5 text-sm">
+            <ul className="mt-2 text-sm sm:mt-4 sm:space-y-2.5">
               <li>
-                <Link href="/login" className="hover:text-amber-300">
+                <Link href="/login" className="flex min-h-11 items-center hover:text-amber-300 sm:min-h-0">
                   Masuk ke Dashboard
                 </Link>
               </li>
               <li>
-                <Link href="/daftar" className="hover:text-amber-300">
+                <Link href="/daftar" className="flex min-h-11 items-center hover:text-amber-300 sm:min-h-0">
                   Daftarkan Madrasah
                 </Link>
               </li>
               <li>
-                <Link href="#ppdb" className="hover:text-amber-300">
+                <Link href="#ppdb" className="flex min-h-11 items-center hover:text-amber-300 sm:min-h-0">
                   PPDB Online per Madrasah
                 </Link>
               </li>

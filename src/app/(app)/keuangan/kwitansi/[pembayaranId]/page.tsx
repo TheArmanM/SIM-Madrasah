@@ -93,9 +93,9 @@ export default async function KwitansiPage({
         </div>
         <dl className="space-y-2 py-4 text-sm">
           {baris.map(([label, nilai]) => (
-            <div key={label} className="grid grid-cols-3 gap-4">
+            <div key={label} className="grid grid-cols-[6.5rem_1fr] gap-3 sm:grid-cols-3 sm:gap-4">
               <dt className="text-slate-500">{label}</dt>
-              <dd className="col-span-2 font-medium text-slate-900">{nilai}</dd>
+              <dd className="font-medium break-words text-slate-900 sm:col-span-2">{nilai}</dd>
             </div>
           ))}
         </dl>

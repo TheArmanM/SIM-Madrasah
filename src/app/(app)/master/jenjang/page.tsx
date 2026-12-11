@@ -79,7 +79,8 @@ export default async function JenjangPage({
       <div className="space-y-6">
         <Card>
           <h2 className="mb-3 font-semibold">Jenjang</h2>
-          <table className={tableClass}>
+          <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+            <table className={tableClass}>
             <thead>
               <tr>
                 <th className={thClass}>Kode</th>
@@ -101,6 +102,7 @@ export default async function JenjangPage({
               )}
             </tbody>
           </table>
+          </div>
           {bisaTulis ? (
             <form
               action={tambahJenjang}
@@ -118,7 +120,8 @@ export default async function JenjangPage({
 
         <Card>
           <h2 className="mb-3 font-semibold">Tingkat</h2>
-          <table className={tableClass}>
+          <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+            <table className={tableClass}>
             <thead>
               <tr>
                 <th className={thClass}>Jenjang</th>
@@ -140,6 +143,7 @@ export default async function JenjangPage({
               )}
             </tbody>
           </table>
+          </div>
           {bisaTulis ? (
             <form
               action={tambahTingkat}
@@ -168,7 +172,8 @@ export default async function JenjangPage({
 
         <Card>
           <h2 className="mb-3 font-semibold">Rombongan Belajar (Rombel)</h2>
-          <table className={tableClass}>
+          <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+            <table className={tableClass}>
             <thead>
               <tr>
                 <th className={thClass}>Rombel</th>
@@ -227,6 +232,7 @@ export default async function JenjangPage({
               )}
             </tbody>
           </table>
+          </div>
           {bisaTulis ? (
             <form action={tambahRombel} className="mt-4 space-y-3">
               <div className="grid gap-3 sm:grid-cols-2">

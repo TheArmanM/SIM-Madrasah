@@ -5,6 +5,8 @@ html {
 }
 
 body {
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
   font-family:
     ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, Arial,
     sans-serif;
@@ -87,5 +89,29 @@ body {
 @media print {
   body {
     background: white;
+  }
+}
+
+/* ---------- responsif HP (320-430px) ---------- */
+/* Wadah gulir tabel: bayangan tepi sebagai petunjuk bisa digeser */
+.tabel-gulir {
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+@media (max-width: 639px) {
+  /* Cegah iOS zoom otomatis saat fokus kolom isian */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  /* Target sentuh nyaman untuk kontrol kecil di dalam tabel/form */
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
   }
 }

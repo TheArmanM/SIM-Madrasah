@@ -125,6 +125,48 @@ export function NavKaca({ children }: { children: React.ReactNode }) {
   );
 }
 
+/* ---------- menu mobile landing ---------- */
+
+export function MenuMobile({
+  items,
+}: {
+  items: { label: string; href: string }[];
+}) {
+  const [terbuka, setTerbuka] = useState(false);
+  return (
+    <div className="relative lg:hidden">
+      <button
+        type="button"
+        aria-label={terbuka ? "Tutup menu" : "Buka menu"}
+        aria-expanded={terbuka}
+        onClick={() => setTerbuka((v) => !v)}
+        className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-900/15 bg-white text-emerald-950 shadow-sm transition hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:outline-none"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-5 w-5">
+          {terbuka ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h10" />}
+        </svg>
+      </button>
+      {terbuka ? (
+        <nav
+          aria-label="Menu utama"
+          className="animate-tab-masuk absolute top-[calc(100%+0.75rem)] right-0 z-50 w-56 overflow-hidden rounded-2xl bg-white p-2 shadow-2xl ring-1 ring-emerald-900/10"
+        >
+          {items.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              onClick={() => setTerbuka(false)}
+              className="flex min-h-11 items-center rounded-xl px-4 text-[15px] font-semibold text-emerald-950 transition hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:outline-none"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      ) : null}
+    </div>
+  );
+}
+
 /* ---------- hero slideshow ---------- */
 
 export function HeroSlideshow({
@@ -175,7 +217,7 @@ export function HeroSlideshow({
         aria-hidden="true"
         className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-emerald-950/50 to-transparent"
       />
-      <div className="absolute right-4 bottom-24 z-20 flex gap-2 sm:right-8">
+      <div className="absolute right-2 bottom-20 z-20 flex sm:right-8 sm:bottom-24">
         {fotos.map((foto, i) => (
           <button
             key={foto.src}
@@ -183,12 +225,15 @@ export function HeroSlideshow({
             onClick={() => setIndex(i)}
             aria-label={`Tampilkan foto hero ${i + 1}`}
             aria-current={i === index}
-            className={`h-2 rounded-full transition-all duration-500 focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:outline-none ${
-              i === index
-                ? "w-8 bg-amber-400"
-                : "w-2 bg-white/50 hover:bg-white/80"
-            }`}
-          />
+            className="flex h-11 items-center justify-center px-1.5 focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:outline-none"
+          >
+            <span
+              aria-hidden="true"
+              className={`h-2 rounded-full transition-all duration-500 ${
+                i === index ? "w-8 bg-amber-400" : "w-2 bg-white/50"
+              }`}
+            />
+          </button>
         ))}
       </div>
     </div>
@@ -227,11 +272,11 @@ export function Counter({
 
   return (
     <div ref={ref} className="flex flex-col">
-      <dd className="order-1 font-serif text-3xl font-bold text-emerald-900 tabular-nums">
+      <dd className="order-1 font-serif text-2xl font-bold text-emerald-900 tabular-nums sm:text-3xl">
         {reduced && inView ? target : value}
         <span className="text-amber-600">{suffix}</span>
       </dd>
-      <dt className="order-2 mt-1 text-sm text-slate-500">{label}</dt>
+      <dt className="order-2 mt-1 text-xs text-slate-500 sm:text-sm">{label}</dt>
     </div>
   );
 }
@@ -247,9 +292,9 @@ export function MarqueeModul({ items }: { items: string[] }) {
       {items.map((item) => (
         <span
           key={item}
-          className="flex items-center font-serif text-lg font-semibold tracking-wide text-emerald-900/70 italic"
+          className="flex items-center font-serif text-base font-semibold tracking-wide whitespace-nowrap text-emerald-900/70 italic sm:text-lg"
         >
-          <span className="px-6">{item}</span>
+          <span className="px-4 sm:px-6">{item}</span>
           <span aria-hidden="true" className="text-amber-500">
             ✦
           </span>
@@ -446,7 +491,7 @@ export function PreviewModul() {
       <div
         role="tablist"
         aria-label="Pratinjau modul SIM Madrasah"
-        className="flex flex-wrap gap-2"
+        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {TABS.map((t) => (
           <button
@@ -456,7 +501,7 @@ export function PreviewModul() {
             aria-selected={t.id === aktif}
             aria-controls={`panel-${t.id}`}
             onClick={() => setAktif(t.id)}
-            className={`rounded-full px-5 py-2.5 text-sm font-bold tracking-wide transition-all duration-300 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:outline-none ${
+            className={`min-h-11 shrink-0 rounded-full px-5 py-2.5 text-sm font-bold whitespace-nowrap tracking-wide transition-all duration-300 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:outline-none ${
               t.id === aktif
                 ? "bg-emerald-900 text-white shadow-lg shadow-emerald-900/25"
                 : "bg-white text-emerald-900 ring-1 ring-emerald-900/15 hover:-translate-y-0.5 hover:ring-emerald-900/30"
@@ -508,13 +553,13 @@ export function PreviewModul() {
               </ul>
             </aside>
             {/* isi */}
-            <div className="p-5 sm:p-7">
-              <h3 className="font-serif text-2xl font-bold text-emerald-950">
+            <div className="min-w-0 p-4 sm:p-7">
+              <h3 className="font-serif text-xl font-bold text-emerald-950 sm:text-2xl">
                 {tab.judul}
               </h3>
               <p className="mt-1 text-sm text-slate-500">{tab.deskripsi}</p>
 
-              <div className="mt-5 grid grid-cols-3 gap-3">
+              <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
                 {tab.statistik.map((s) => (
                   <div
                     key={s.label}
@@ -564,7 +609,7 @@ export function PreviewModul() {
                 {tab.daftar.map((d) => (
                   <li
                     key={d.utama}
-                    className="flex items-center justify-between gap-4 py-3"
+                    className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 py-3"
                   >
                     <span>
                       <span className="block text-sm font-semibold text-emerald-950">
@@ -611,7 +656,7 @@ export function Faq({ items }: { items: { tanya: string; jawab: string }[] }) {
               aria-controls={`faq-panel-${i}`}
               id={`faq-tombol-${i}`}
               onClick={() => setTerbuka(open ? null : i)}
-              className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:outline-none sm:px-6"
+              className="flex min-h-11 w-full items-center justify-between gap-4 px-5 py-4 text-left focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:outline-none sm:px-6"
             >
               <span className="font-serif text-base font-bold text-emerald-950 sm:text-lg">
                 {item.tanya}
@@ -644,7 +689,7 @@ export function Faq({ items }: { items: { tanya: string; jawab: string }[] }) {
               style={{ gridTemplateRows: open ? "1fr" : "0fr" }}
             >
               <div className="overflow-hidden">
-                <p className="px-5 pb-5 leading-relaxed text-slate-600 sm:px-6">
+                <p className="px-5 pb-5 text-[15px] leading-relaxed text-slate-600 sm:px-6 sm:text-base">
                   {item.jawab}
                 </p>
               </div>
@@ -674,7 +719,7 @@ export function TombolKeAtas() {
       onClick={() =>
         window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" })
       }
-      className={`fixed right-5 bottom-5 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-emerald-900 text-white shadow-xl ring-1 ring-white/20 transition-all duration-500 hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none ${
+      className={`fixed right-4 bottom-4 z-50 flex h-12 w-12 sm:right-5 sm:bottom-5 items-center justify-center rounded-full bg-emerald-900 text-white shadow-xl ring-1 ring-white/20 transition-all duration-500 hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none ${
         tampil
           ? "translate-y-0 opacity-100"
           : "pointer-events-none translate-y-4 opacity-0"

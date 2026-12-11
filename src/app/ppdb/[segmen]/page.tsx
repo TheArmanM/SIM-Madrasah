@@ -74,8 +74,8 @@ export default async function PpdbSegmenPage({
         ["berkasFoto", "Pas Foto", pendaftar.berkasFoto],
       ];
       return (
-        <main className="mx-auto min-h-screen max-w-3xl px-6 py-10">
-          <Link href="/ppdb" className="text-sm font-semibold text-emerald-800 underline">
+        <main className="mx-auto min-h-screen w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+          <Link href="/ppdb" className="inline-flex min-h-11 items-center text-sm font-semibold text-emerald-800 underline sm:min-h-0">
             ← Kembali ke PPDB
           </Link>
           <div className="mt-4">
@@ -210,7 +210,7 @@ export default async function PpdbSegmenPage({
   );
 
   return (
-    <main className="mx-auto min-h-screen max-w-2xl px-6 py-10">
+    <main className="mx-auto min-h-screen w-full max-w-2xl px-4 py-6 sm:px-6 sm:py-10">
       <p className="mb-3 inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
         PPDB
       </p>

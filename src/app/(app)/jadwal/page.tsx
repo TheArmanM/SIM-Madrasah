@@ -101,8 +101,8 @@ export default async function JadwalPage({
         </p>
       ) : null}
 
-      <form method="get" className="mb-6 flex max-w-md items-end gap-3">
-        <div className="flex-1">
+      <form method="get" className="mb-6 flex flex-col gap-3 sm:max-w-md sm:flex-row sm:items-end">
+        <div className="w-full min-w-0 flex-1">
           <Field label="Filter Rombel">
             <select name="rombelId" defaultValue={rombelId ?? ""} className={inputClass}>
               <option value="">— Semua rombel —</option>
@@ -119,7 +119,7 @@ export default async function JadwalPage({
         </button>
       </form>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-6">
           {HARI_LIST.map((hari) => {
             const perHari = jadwalList.filter((j) => j.hari === hari);
@@ -127,7 +127,8 @@ export default async function JadwalPage({
             return (
               <Card key={hari}>
                 <h2 className="mb-3 font-semibold">{HARI_LABEL[hari]}</h2>
-                <table className={tableClass}>
+                <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+                  <table className={tableClass}>
                   <thead>
                     <tr>
                       <th className={thClass}>Jam</th>
@@ -151,6 +152,7 @@ export default async function JadwalPage({
                     ))}
                   </tbody>
                 </table>
+                </div>
               </Card>
             );
           })}

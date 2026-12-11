@@ -83,8 +83,8 @@ export default async function RekapNilaiPage({
         </Card>
       ) : (
         <>
-          <form method="get" className="mb-6 flex max-w-md items-end gap-3">
-            <div className="flex-1">
+          <form method="get" className="mb-6 flex flex-col gap-3 sm:max-w-md sm:flex-row sm:items-end">
+            <div className="w-full min-w-0 flex-1">
               <Field label="Rombel">
                 <select name="rombelId" defaultValue={rombel?.id ?? ""} className={inputClass}>
                   {rombelList.map((r) => (
@@ -106,7 +106,7 @@ export default async function RekapNilaiPage({
                 Belum ada rombel pada tahun ajaran aktif.
               </p>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
                 <table className={tableClass}>
                   <thead>
                     <tr>

@@ -109,7 +109,7 @@ export default async function PortalPage({
   ]);
 
   const bagianKomunikasi = (
-    <div className="mt-6 grid gap-6 lg:grid-cols-2">
+    <div className="mt-6 grid gap-4 sm:gap-6 lg:grid-cols-2">
       <Card>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-semibold text-emerald-950">Pengumuman</h2>
@@ -327,7 +327,7 @@ export default async function PortalPage({
         </div>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
         <Card>
           <h2 className="mb-3 font-semibold text-emerald-950">Profil Siswa</h2>
           <dl className="space-y-1 text-sm text-slate-800">
@@ -406,7 +406,7 @@ export default async function PortalPage({
         </Card>
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="mt-6 grid gap-4 sm:gap-6 lg:grid-cols-2">
         <Card>
           <h2 className="mb-1 font-semibold text-emerald-950">Nilai Semester Ini</h2>
           <p className="mb-3 text-sm text-slate-600">
@@ -414,7 +414,8 @@ export default async function PortalPage({
               ? `Rata-rata ${formatNilai(rataRata)}${peringkat ? ` · peringkat ${peringkat} dari ${totalSiswaRombel} siswa rombel` : ""}.`
               : "Nilai akhir belum tersedia."}
           </p>
-          <table className={tableClass}>
+          <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+            <table className={tableClass}>
             <thead>
               <tr>
                 <th className={thClass}>Mata Pelajaran</th>
@@ -444,6 +445,7 @@ export default async function PortalPage({
               )}
             </tbody>
           </table>
+          </div>
         </Card>
 
         <Card>
@@ -454,7 +456,8 @@ export default async function PortalPage({
               {formatRupiah(tunggakan)}
             </strong>
           </p>
-          <table className={tableClass}>
+          <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+            <table className={tableClass}>
             <thead>
               <tr>
                 <th className={thClass}>Tagihan</th>
@@ -485,6 +488,7 @@ export default async function PortalPage({
               )}
             </tbody>
           </table>
+          </div>
         </Card>
       </div>
 

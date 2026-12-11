@@ -82,7 +82,7 @@ export default async function KeuanganPage() {
         description="Tagihan SPP dan pembayaran siswa, serta kas madrasah."
       />
       <KeuanganNav />
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         {ringkasan.map((r) => (
           <Card key={r.label}>
             <p className="text-sm text-slate-500">{r.label}</p>
@@ -96,7 +96,8 @@ export default async function KeuanganPage() {
         <h2 className="mb-3 font-semibold text-emerald-950">
           Tunggakan Terbesar
         </h2>
-        <table className={tableClass}>
+        <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+          <table className={tableClass}>
           <thead>
             <tr>
               <th className={thClass}>Siswa</th>
@@ -129,6 +130,7 @@ export default async function KeuanganPage() {
             )}
           </tbody>
         </table>
+        </div>
       </Card>
     </div>
   );

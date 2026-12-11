@@ -50,7 +50,7 @@ export default async function AdminPlatformPage() {
         title="Admin Platform"
         description="Seluruh madrasah yang memakai platform SIM Madrasah."
       />
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {kartu.map((k) => (
           <Card key={k.label}>
             <p className="text-sm text-slate-600">{k.label}</p>
@@ -64,7 +64,7 @@ export default async function AdminPlatformPage() {
           <h2 className="mb-4 font-semibold text-emerald-950">
             Daftar Madrasah
           </h2>
-          <div className="overflow-x-auto">
+          <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
             <table className={tableClass}>
               <thead>
                 <tr>

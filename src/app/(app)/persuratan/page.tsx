@@ -56,7 +56,7 @@ export default async function PersuratanPage({
       <PageTitle title="Persuratan" description="Agenda surat masuk dan surat keluar madrasah." />
       <ErrorBanner message={error} />
       <SuccessBanner message={sukses} />
-      <div className="mb-6 grid grid-cols-2 gap-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4">
         <Card>
           <p className="text-sm text-slate-500">Surat Masuk Bulan Ini</p>
           <p className="mt-1 text-2xl font-bold text-emerald-950">{masukBulanIni}</p>
@@ -75,7 +75,7 @@ export default async function PersuratanPage({
           <input name="q" defaultValue={q ?? ""} placeholder="Cari perihal, nomor, pengirim/tujuan..." className={`${inputClass} flex-1`} />
           <button type="submit" className={buttonClass}>Cari</button>
         </form>
-        <div className="overflow-x-auto">
+        <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           <table className={tableClass}>
             <thead><tr>
               <th className={thClass}>Tanggal</th><th className={thClass}>Jenis</th>

@@ -23,7 +23,7 @@ export default async function AkunPage({
       <PageTitle title="Akun Saya" description="Profil dan keamanan akun Anda." />
       <ErrorBanner message={error} />
       <SuccessBanner message={sukses} />
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
         <Card>
           <h2 className="mb-4 font-semibold text-emerald-950">Profil</h2>
           <dl className="space-y-2 text-sm">

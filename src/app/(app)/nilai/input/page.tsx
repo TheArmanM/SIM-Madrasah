@@ -99,7 +99,8 @@ export default async function InputNilaiPage({
       <Card>
         <form action={simpanNilaiSiswa}>
           <input type="hidden" name="komponenId" value={komponen.id} />
-          <table className={tableClass}>
+          <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+            <table className={tableClass}>
             <thead>
               <tr>
                 <th className={thClass}>Nama Siswa</th>
@@ -146,6 +147,7 @@ export default async function InputNilaiPage({
               )}
             </tbody>
           </table>
+          </div>
           {bisaTulis && penempatan.length > 0 ? (
             <button type="submit" className={`${buttonClass} mt-4`}>
               Simpan Nilai

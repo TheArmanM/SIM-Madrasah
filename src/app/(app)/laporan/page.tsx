@@ -142,7 +142,7 @@ export default async function LaporanPage() {
         <PrintButton label="Cetak Laporan" />
       </div>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {kartu.map((k) => (
           <Card key={k.label}>
             <p className="text-sm text-slate-600">{k.label}</p>
@@ -151,7 +151,7 @@ export default async function LaporanPage() {
         ))}
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="mt-6 grid gap-4 sm:gap-6 lg:grid-cols-2">
         <Card>
           <h2 className="mb-3 font-semibold text-emerald-950">
             Kehadiran Hari Ini

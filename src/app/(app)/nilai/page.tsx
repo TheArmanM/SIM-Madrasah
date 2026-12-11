@@ -111,7 +111,7 @@ export default async function NilaiPage({
         </Card>
       ) : (
         <>
-          <div className="mb-6 flex gap-3">
+          <div className="mb-6 flex flex-wrap gap-3">
             <Link href="/nilai/rekap" className={buttonClass}>
               Rekap Nilai &amp; Peringkat
             </Link>
@@ -123,8 +123,8 @@ export default async function NilaiPage({
             </Link>
           </div>
 
-          <form method="get" className="mb-6 flex max-w-2xl items-end gap-3">
-            <div className="flex-1">
+          <form method="get" className="mb-6 flex flex-col gap-3 sm:max-w-2xl sm:flex-row sm:items-end">
+            <div className="w-full min-w-0 flex-1">
               <Field label="Filter Rombel">
                 <select name="rombelId" defaultValue={params.rombelId ?? ""} className={inputClass}>
                   <option value="">— Semua rombel —</option>
@@ -136,7 +136,7 @@ export default async function NilaiPage({
                 </select>
               </Field>
             </div>
-            <div className="flex-1">
+            <div className="w-full min-w-0 flex-1">
               <Field label="Filter Mata Pelajaran">
                 <select
                   name="mataPelajaranId"
@@ -158,7 +158,8 @@ export default async function NilaiPage({
           </form>
 
           <Card>
-            <table className={tableClass}>
+            <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+              <table className={tableClass}>
               <thead>
                 <tr>
                   <th className={thClass}>Komponen</th>
@@ -201,10 +202,11 @@ export default async function NilaiPage({
                 )}
               </tbody>
             </table>
+            </div>
           </Card>
 
           {bisaTulis ? (
-            <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            <div className="mt-6 grid gap-4 sm:gap-6 lg:grid-cols-2">
               <Card>
                 <h2 className="mb-4 font-bold text-emerald-950">Buat Komponen Nilai</h2>
                 <form action={buatKomponenNilai} className="space-y-3">
@@ -241,7 +243,7 @@ export default async function NilaiPage({
                   <Field label="Nama Komponen (contoh: Tugas 1, UTS)">
                     <input name="nama" required className={inputClass} />
                   </Field>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 [&>*:last-child]:col-span-2 sm:[&>*:last-child]:col-span-1">
                     <Field label="Jenis">
                       <select name="jenis" defaultValue="TUGAS" className={inputClass}>
                         {JENIS_KOMPONEN_LIST.map((j) => (
@@ -273,8 +275,8 @@ export default async function NilaiPage({
 
               <Card>
                 <h2 className="mb-4 font-bold text-emerald-950">KKM per Mata Pelajaran</h2>
-                <form action={aturKkm} className="mb-4 flex items-end gap-3">
-                  <div className="flex-1">
+                <form action={aturKkm} className="mb-4 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:items-end">
+                  <div className="w-full min-w-0 flex-1">
                     <Field label="Mata Pelajaran">
                       <select name="mataPelajaranId" required className={inputClass}>
                         <option value="">— Pilih mata pelajaran —</option>
@@ -286,7 +288,7 @@ export default async function NilaiPage({
                       </select>
                     </Field>
                   </div>
-                  <div className="w-28">
+                  <div className="w-full min-[420px]:w-28">
                     <Field label="KKM">
                       <input
                         name="kkm"
@@ -303,7 +305,8 @@ export default async function NilaiPage({
                     Simpan
                   </button>
                 </form>
-                <table className={tableClass}>
+                <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+                  <table className={tableClass}>
                   <thead>
                     <tr>
                       <th className={thClass}>Mata Pelajaran</th>
@@ -327,6 +330,7 @@ export default async function NilaiPage({
                     )}
                   </tbody>
                 </table>
+                </div>
               </Card>
             </div>
           ) : null}

@@ -89,13 +89,13 @@ export default async function AbsensiSiswaPage({
       <ErrorBanner message={params.error} />
       <SuccessBanner message={params.sukses} />
 
-      <form method="get" className="mb-6 flex max-w-2xl items-end gap-3">
-        <div className="flex-1">
+      <form method="get" className="mb-6 flex flex-col gap-3 sm:max-w-2xl sm:flex-row sm:items-end">
+        <div className="w-full min-w-0 flex-1">
           <Field label="Tanggal">
             <input name="tanggal" type="date" defaultValue={tanggalStr} className={inputClass} />
           </Field>
         </div>
-        <div className="flex-1">
+        <div className="w-full min-w-0 flex-1">
           <Field label="Rombel">
             <select name="rombelId" defaultValue={rombel?.id ?? ""} className={inputClass}>
               {rombelList.map((r) => (
@@ -138,7 +138,8 @@ export default async function AbsensiSiswaPage({
             <form action={simpanAbsensiSiswa}>
               <input type="hidden" name="tanggal" value={tanggalStr} />
               <input type="hidden" name="rombelId" value={rombel.id} />
-              <table className={tableClass}>
+              <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+                <table className={tableClass}>
                 <thead>
                   <tr>
                     <th className={thClass}>Nama Siswa</th>
@@ -186,6 +187,7 @@ export default async function AbsensiSiswaPage({
                   )}
                 </tbody>
               </table>
+              </div>
               {bisaTulis && penempatan.length > 0 ? (
                 <button type="submit" className={`${buttonClass} mt-4`}>
                   Simpan Absensi

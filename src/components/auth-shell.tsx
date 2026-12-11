@@ -22,7 +22,7 @@ export function AuthShell({
   return (
     <main className="flex min-h-screen flex-col lg:grid lg:grid-cols-2">
       {/* Sisi foto: banner di mobile, panel penuh di desktop */}
-      <section className="relative h-52 shrink-0 overflow-hidden sm:h-64 lg:h-auto lg:min-h-screen">
+      <section className="relative h-40 shrink-0 overflow-hidden sm:h-64 lg:h-auto lg:min-h-screen">
         <Image
           src={foto}
           alt={fotoAlt}
@@ -47,7 +47,7 @@ export function AuthShell({
           </defs>
           <rect width="100%" height="100%" fill="url(#pola-auth)" />
         </svg>
-        <div className="relative flex h-full flex-col justify-between p-6 text-white sm:p-8 lg:p-12">
+        <div className="relative flex h-full flex-col justify-between p-4 text-white sm:p-8 lg:p-12">
           <Link href="/" className="flex w-fit items-center gap-3">
             <span
               aria-hidden="true"
@@ -81,7 +81,7 @@ export function AuthShell({
       </section>
 
       {/* Sisi formulir */}
-      <section className="relative flex flex-1 items-center justify-center px-4 py-10 sm:px-8 lg:py-12">
+      <section className="relative flex flex-1 items-start justify-center overflow-hidden px-4 py-6 sm:items-center sm:px-8 sm:py-10 lg:py-12">
         <span
           aria-hidden="true"
           className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-amber-300/20 blur-3xl"
@@ -91,7 +91,7 @@ export function AuthShell({
           className="pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl"
         />
         <div className="animate-naik relative w-full max-w-md">
-          <h1 className="font-serif text-3xl font-bold leading-tight text-emerald-950">
+          <h1 className="font-serif text-2xl font-bold leading-tight text-emerald-950 sm:text-3xl">
             {judul}
           </h1>
           <span
@@ -101,7 +101,7 @@ export function AuthShell({
           <p className="mt-3 text-sm leading-relaxed text-slate-600">
             {deskripsi}
           </p>
-          <div className="mt-6 rounded-3xl border border-emerald-900/[0.07] bg-white/85 p-6 shadow-[0_18px_48px_-20px_rgba(2,44,34,0.35)] backdrop-blur sm:p-7">
+          <div className="mt-6 rounded-3xl border border-emerald-900/[0.07] bg-white/85 p-5 shadow-[0_18px_48px_-20px_rgba(2,44,34,0.35)] backdrop-blur sm:p-7">
             {children}
           </div>
           <p className="mt-5 text-center text-sm text-slate-600">{bawah}</p>

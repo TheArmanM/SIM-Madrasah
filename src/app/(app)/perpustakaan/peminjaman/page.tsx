@@ -87,7 +87,7 @@ export default async function PeminjamanBukuPage({
     <div className="mt-6">
       <Card>
         <h2 className="mb-4 font-semibold text-emerald-950">{judul}</h2>
-        <div className="overflow-x-auto">
+        <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           <table className={tableClass}>
             <thead><tr>
               <th className={thClass}>Buku</th><th className={thClass}>Peminjam</th>

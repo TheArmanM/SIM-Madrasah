@@ -62,9 +62,10 @@ export default async function SiswaPage({
           Unduh CSV Siswa
         </a>
       </p>
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-[1fr_360px]">
         <Card>
-          <table className={tableClass}>
+          <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+            <table className={tableClass}>
             <thead>
               <tr>
                 <th className={thClass}>Nama</th>
@@ -124,6 +125,7 @@ export default async function SiswaPage({
               )}
             </tbody>
           </table>
+          </div>
         </Card>
         {bisaTulis ? (
           <Card>

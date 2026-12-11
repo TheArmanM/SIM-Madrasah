@@ -54,7 +54,7 @@ export default async function PerpustakaanPage({
         <span className="rounded-lg bg-emerald-700 px-3 py-1.5 font-semibold text-white">Katalog</span>
         <Link href="/perpustakaan/peminjaman" className="rounded-lg border border-slate-300 px-3 py-1.5 hover:bg-slate-50">Peminjaman</Link>
       </div>
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {ringkasan.map((r) => (
           <Card key={r.label}>
             <p className="text-sm text-slate-500">{r.label}</p>
@@ -67,7 +67,7 @@ export default async function PerpustakaanPage({
           <input name="q" defaultValue={q ?? ""} placeholder="Cari judul atau penulis..." className={inputClass} />
           <button type="submit" className={buttonClass}>Cari</button>
         </form>
-        <div className="overflow-x-auto">
+        <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           <table className={tableClass}>
             <thead><tr>
               <th className={thClass}>Judul</th><th className={thClass}>Penulis</th>

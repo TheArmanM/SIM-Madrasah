@@ -48,13 +48,14 @@ export default async function JenisTagihanPage({
       <KeuanganNav />
       <ErrorBanner message={params.error} />
       <SuccessBanner message={params.sukses} />
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
         <Card>
           <h2 className="mb-3 font-semibold text-emerald-950">
             Daftar Jenis Tagihan
           </h2>
-          <table className={tableClass}>
+          <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+            <table className={tableClass}>
             <thead>
               <tr>
                 <th className={thClass}>Nama</th>
@@ -105,6 +106,7 @@ export default async function JenisTagihanPage({
               )}
             </tbody>
           </table>
+          </div>
         </Card>
         </div>
         {bisaTulis ? (

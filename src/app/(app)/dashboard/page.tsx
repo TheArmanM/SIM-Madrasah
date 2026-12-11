@@ -46,7 +46,7 @@ const IKON_KARTU: Record<string, string[]> = {
 
 function IkonKartu({ jenis }: { jenis: string }) {
   return (
-    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-600 to-emerald-900 text-amber-200 shadow-lg shadow-emerald-900/25 ring-1 ring-emerald-700/40 transition duration-300 group-hover:scale-105">
+    <span className="flex h-10 w-10 shrink-0 sm:h-12 sm:w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-600 to-emerald-900 text-amber-200 shadow-lg shadow-emerald-900/25 ring-1 ring-emerald-700/40 transition duration-300 group-hover:scale-105">
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
@@ -55,7 +55,7 @@ function IkonKartu({ jenis }: { jenis: string }) {
         strokeWidth="1.8"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="h-6 w-6"
+        className="h-5 w-5 sm:h-6 sm:w-6"
       >
         {(IKON_KARTU[jenis] ?? IKON_KARTU.siswa).map((d) => (
           <path key={d} d={d} />
@@ -80,7 +80,7 @@ function KartuStatistik({
 }) {
   const isi = (
     <div
-      className="animate-naik group relative overflow-hidden rounded-2xl border border-emerald-900/[0.07] bg-white p-5 shadow-[0_2px_16px_-6px_rgba(2,44,34,0.14)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_36px_-14px_rgba(2,44,34,0.3)]"
+      className="animate-naik group relative overflow-hidden rounded-2xl border border-emerald-900/[0.07] bg-white p-4 shadow-[0_2px_16px sm:p-5_-6px_rgba(2,44,34,0.14)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_36px_-14px_rgba(2,44,34,0.3)]"
       style={{ animationDelay: `${jeda}ms` }}
     >
       <span
@@ -89,8 +89,8 @@ function KartuStatistik({
       />
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-medium text-slate-500">{label}</p>
-          <p className="mt-1 font-serif text-4xl font-bold leading-none text-emerald-950">
+          <p className="text-[13px] font-medium text-slate-500 sm:text-sm">{label}</p>
+          <p className="mt-1 font-serif text-3xl font-bold sm:text-4xl leading-none text-emerald-950">
             {nilai}
           </p>
         </div>
@@ -117,7 +117,7 @@ function Sapaan({
   lencana: string;
 }) {
   return (
-    <section className="animate-naik relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-800 via-emerald-950 to-[#022c22] px-6 py-7 text-white shadow-xl shadow-emerald-950/25 sm:px-8">
+    <section className="animate-naik relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-800 via-emerald-950 to-[#022c22] px-5 py-6 text-white sm:px-8 sm:py-7 shadow-xl shadow-emerald-950/25 sm:px-8">
       <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full text-white/[0.05]">
         <defs>
           <pattern id="pola-sapaan" width="72" height="72" patternUnits="userSpaceOnUse">
@@ -187,7 +187,7 @@ export default async function DashboardPage({
           teks="Pantau seluruh madrasah yang terdaftar di platform dari satu tempat."
         />
         <ErrorBanner message={banner} />
-        <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <KartuStatistik label="Madrasah Terdaftar" nilai={madrasahList.length} jenis="madrasah" jeda={0} />
           <KartuStatistik label="Total Pengguna" nilai={totalPengguna} jenis="pengguna" jeda={80} />
           <KartuStatistik label="Total Guru" nilai={totalGuru} jenis="guru" jeda={160} />
@@ -198,7 +198,7 @@ export default async function DashboardPage({
             <h2 className="mb-3 font-serif text-lg font-bold text-emerald-950">
               Madrasah Terdaftar
             </h2>
-            <div className="overflow-x-auto">
+            <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
               <table className={tableClass}>
                 <thead>
                   <tr>
@@ -312,7 +312,7 @@ export default async function DashboardPage({
         teks={`Anda masuk sebagai ${session.role ? ROLE_LABEL[session.role] : "pengguna"}. Tahun ajaran aktif: ${tahunAktif?.nama ?? "belum diatur"}${semesterAktif ? `, semester ${semesterAktif.tipe === "GANJIL" ? "Ganjil" : "Genap"}` : ""}. Berikut ringkasan madrasah hari ini.`}
       />
       <ErrorBanner message={banner} />
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {kartu.map((k, i) => (
           <KartuStatistik key={k.label} {...k} jeda={i * 80} />
         ))}

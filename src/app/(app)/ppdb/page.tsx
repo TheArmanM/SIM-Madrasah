@@ -99,7 +99,7 @@ export default async function PpdbPage({
       <ErrorBanner message={params.error} />
       <SuccessBanner message={params.sukses} />
 
-      <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">
         {STATUS_PENDAFTAR_LIST.map((s) => (
           <Card key={s}>
             <p className="text-xs font-medium text-slate-500">
@@ -130,10 +130,10 @@ export default async function PpdbPage({
         </Card>
       ) : null}
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-2">
+      <div className="mt-6 grid gap-4 sm:gap-6 xl:grid-cols-2">
         <Card>
           <h2 className="mb-4 font-semibold text-emerald-950">Gelombang PPDB</h2>
-          <div className="overflow-x-auto">
+          <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
             <table className={tableClass}>
               <thead>
                 <tr>
@@ -192,7 +192,7 @@ export default async function PpdbPage({
                               </label>
                               <button
                                 type="submit"
-                                className="rounded-md bg-emerald-800 px-2 py-1 text-xs font-semibold text-white"
+                                className="inline-flex min-h-11 items-center justify-center rounded-md bg-emerald-800 px-3 py-2 text-xs font-semibold text-white sm:min-h-0 sm:px-2 sm:py-1"
                               >
                                 Simpan
                               </button>
@@ -299,7 +299,7 @@ export default async function PpdbPage({
               Saring
             </button>
           </form>
-          <div className="overflow-x-auto">
+          <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
             <table className={tableClass}>
               <thead>
                 <tr>

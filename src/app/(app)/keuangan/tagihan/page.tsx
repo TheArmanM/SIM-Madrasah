@@ -244,7 +244,8 @@ export default async function TagihanPage({
             </div>
           </form>
 
-          <table className={tableClass}>
+          <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+            <table className={tableClass}>
             <thead>
               <tr>
                 <th className={thClass}>Siswa</th>
@@ -299,6 +300,7 @@ export default async function TagihanPage({
               )}
             </tbody>
           </table>
+          </div>
         </Card>
       </div>
     </div>
