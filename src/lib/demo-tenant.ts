@@ -237,13 +237,16 @@ export async function siapkanTenantDemo(
   });
 
   // Tenant demo: modul tambahan aktif agar dapat didemokan, termasuk
-  // add-on Upload Berkas & Foto dan Landing Page Madrasah.
+  // add-on Upload Berkas & Foto, Landing Page Madrasah, Notifikasi
+  // WhatsApp tanpa API, dan Payment SPP demo/manual.
   for (const kode of [
     "PERPUSTAKAAN",
     "INVENTARIS",
     "PERSURATAN",
     "UPLOAD_BERKAS",
     "LANDING_PAGE_MADRASAH",
+    "NOTIFIKASI_WHATSAPP",
+    "PAYMENT_GATEWAY_SPP",
   ]) {
     await db.madrasahFitur.upsert({
       where: { madrasahId_kode: { madrasahId: madrasah.id, kode } },
@@ -691,6 +694,7 @@ export async function siapkanTenantDemo(
         nama: p.nama,
         namaWali: p.namaWali,
         teleponWali: "081200000000",
+        noWhatsAppWali: "6281200000000",
         asalSekolah: konfigurasi.asalSekolahPPDB,
         status: p.status,
       },
@@ -882,6 +886,7 @@ export async function siapkanTenantDemo(
       nama: "Wali Demo",
       hubungan: "Orang tua",
       telepon: "081200000000",
+      noWhatsApp: "6281200000000",
     },
   });
   const waliUser = await db.user.upsert({
@@ -911,8 +916,91 @@ export async function siapkanTenantDemo(
   });
   await db.waliMurid.update({
     where: { id: waliDemo.id },
-    data: { userId: waliUser.id },
+    data: {
+      userId: waliUser.id,
+      // Nomor fiktif demo; hanya isi bila belum ada agar editan admin
+      // demo tidak tertimpa saat generator dijalankan ulang.
+      ...(waliDemo.noWhatsApp ? {} : { noWhatsApp: "6281200000000" }),
+    },
   });
+  if (!siswaDemo.noWhatsApp) {
+    await db.siswa.update({
+      where: { id: siswaDemo.id },
+      data: { noWhatsApp: "6281200000000" },
+    });
+  }
+
+  // Contoh antrean WhatsApp + pengajuan pembayaran demo menunggu
+  // persetujuan, idempoten dengan id deterministik yang sama seperti
+  // migrasi tahap 2. Tidak dibuat ulang bila contoh sudah ditinjau/
+  // ditandai (baris dengan id tersebut sudah ada dalam status apa pun),
+  // dan pengajuan contoh tidak dibuat bila tagihan demo sudah lunas.
+  const tagihanDemo = await db.tagihan.findFirst({
+    where: {
+      madrasahId: madrasah.id,
+      siswaId: siswaDemo.id,
+      periodeLabel: "Desember 2026",
+    },
+    include: { pembayaran: { select: { jumlah: true, voidedAt: true } } },
+  });
+  if (tagihanDemo) {
+    const terbayarDemo = tagihanDemo.pembayaran
+      .filter((p) => !p.voidedAt)
+      .reduce((total, p) => total + p.jumlah, 0);
+    const sisaDemo = Math.max(
+      0,
+      tagihanDemo.nominal - tagihanDemo.diskon - terbayarDemo,
+    );
+    const penempatanDemo = await db.penempatanSiswa.findFirst({
+      where: { madrasahId: madrasah.id, siswaId: siswaDemo.id },
+      orderBy: { createdAt: "desc" },
+      select: { rombelId: true },
+    });
+    const antreanContohId = `antrean-wa-demo-${konfigurasi.slug}`;
+    const antreanAda = await db.antreanNotifikasiWhatsApp.findUnique({
+      where: { id: antreanContohId },
+      select: { id: true },
+    });
+    if (!antreanAda && sisaDemo > 0) {
+      await db.antreanNotifikasiWhatsApp.create({
+        data: {
+          id: antreanContohId,
+          madrasahId: madrasah.id,
+          jenis: "TAGIHAN_SPP",
+          status: "MENUNGGU",
+          namaPenerima: "Wali Demo",
+          nomorWhatsApp: "6281200000000",
+          isiPesan: `Assalamu'alaikum Bapak/Ibu Wali Demo. Kami dari ${konfigurasi.nama} mengingatkan tagihan SPP periode Desember 2026 untuk Siswa Demo Satu sebesar Rp${tagihanDemo.nominal - tagihanDemo.diskon}, sisa yang belum terbayar Rp${sisaDemo}. (Contoh antrean demo; nomor tujuan fiktif.) Terima kasih.`,
+          siswaId: siswaDemo.id,
+          waliMuridId: waliDemo.id,
+          rombelId: penempatanDemo?.rombelId ?? null,
+          tagihanId: tagihanDemo.id,
+        },
+      });
+    }
+    const pengajuanContohId = `pengajuan-demo-${konfigurasi.slug}`;
+    const pengajuanAda = await db.pengajuanPembayaran.findUnique({
+      where: { id: pengajuanContohId },
+      select: { id: true },
+    });
+    if (!pengajuanAda && sisaDemo >= 50000) {
+      await db.pengajuanPembayaran.create({
+        data: {
+          id: pengajuanContohId,
+          madrasahId: madrasah.id,
+          tagihanId: tagihanDemo.id,
+          siswaId: siswaDemo.id,
+          pengajuUserId: waliUser.id,
+          nominal: 50000,
+          metode: "QRIS_DEMO",
+          kodeDemo: "QRIS-DEMO-CONTOH01",
+          catatanPengaju:
+            "Contoh pengajuan demo dari portal wali (simulasi QRIS demo, bukan pembayaran nyata).",
+          status: "MENUNGGU",
+        },
+      });
+    }
+  }
 
   const pengumumanAda = await db.pengumuman.findFirst({
     where: { madrasahId: madrasah.id, judul: "Selamat datang di portal SIM Madrasah" },

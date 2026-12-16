@@ -20,6 +20,7 @@ export async function GET(
     ? {
         madrasahId: hasilTenant.session.madrasahId,
         role: hasilTenant.session.role,
+        userId: hasilTenant.session.userId,
       }
     : null;
 

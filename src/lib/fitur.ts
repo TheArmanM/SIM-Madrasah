@@ -68,14 +68,18 @@ export const KATALOG_FITUR_TAMBAHAN: FiturTambahan[] = [
   {
     kode: "NOTIFIKASI_WHATSAPP",
     nama: "Notifikasi WhatsApp",
-    deskripsi: "Pengingat SPP dan pengumuman lewat WhatsApp.",
-    tersedia: false,
+    deskripsi:
+      "Antrean pesan WhatsApp tanpa API: petugas mengirim lewat tautan wa.me lalu menandai terkirim/gagal manual.",
+    tersedia: true,
+    href: "/notifikasi-whatsapp",
   },
   {
     kode: "PAYMENT_GATEWAY_SPP",
-    nama: "Payment Gateway SPP",
-    deskripsi: "Pembayaran SPP online otomatis untuk wali murid.",
-    tersedia: false,
+    nama: "Payment Gateway SPP (Demo/Manual)",
+    deskripsi:
+      "Pengajuan pembayaran SPP demo/manual dari portal wali (transfer manual, QRIS/VA demo) dengan persetujuan bendahara per kelas. Bukan gateway sungguhan.",
+    tersedia: true,
+    href: "/keuangan/pembayaran-demo",
   },
 ];
 

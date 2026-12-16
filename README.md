@@ -162,8 +162,8 @@ Rancangan lengkapnya ada di [docs/blueprint.md](docs/blueprint.md).
   halaman privasi untuk ekspor dan pembatalan penghapusan.
 - Fitur inti sama untuk semua madrasah. Fitur tambahan berbayar
   (perpustakaan, inventaris, persuratan, upload berkas & foto, landing
-  page madrasah; katalog lanjutan: domain khusus, notifikasi WhatsApp,
-  payment gateway SPP) diaktifkan per tenant lewat entitlement `MadrasahFitur`
+  page madrasah, notifikasi WhatsApp tanpa API, payment SPP demo/manual;
+  katalog lanjutan: domain khusus) diaktifkan per tenant lewat entitlement `MadrasahFitur`
   yang diatur operator — satu codebase, tanpa fork per pelanggan.
   Modul tambahan yang entitlement-nya nonaktif tidak tampil di menu dan
   ditolak di server. Tenant lama mempertahankan tiga modul tambahan
@@ -249,6 +249,59 @@ ekspor CSV.
   foto orang asli; migrasi mengaktifkannya di tenant demo yang sudah
   ada dan generator demo/seed idempoten tanpa menimpa editan admin demo.
 
+**Add-on Tahap 2 — Notifikasi WhatsApp tanpa API + Payment SPP Demo/Manual selesai:**
+
+- Notifikasi WhatsApp (`/notifikasi-whatsapp`, entitlement
+  `NOTIFIKASI_WHATSAPP`) **tanpa API Meta dan tanpa gateway tidak resmi**:
+  sistem membuat antrean pesan (snapshot isi + nomor ternormalisasi
+  Indonesia `628...`), petugas menekan **Kirim via WhatsApp** yang membuka
+  tautan resmi `wa.me` dengan teks terisi dari perangkatnya sendiri, lalu
+  menandai **terkirim/gagal (catatan wajib) secara manual**. Jenis antrean:
+  pengingat tagihan SPP (per tagihan/per kelas), pembayaran diterima
+  (otomatis saat pembayaran dicatat bendahara atau pengajuan portal
+  disetujui), pengumuman, PPDB diterima (otomatis saat pendaftar diterima
+  + manual), dan absensi alpa tanggal tertentu. Filter status/jenis/kelas;
+  antrean menunggu yang sama tidak digandakan; penerima tanpa nomor valid
+  dilaporkan namanya. Template per jenis dapat diedit Admin Madrasah
+  dengan placeholder aman daftar putih (`{nama}`, `{namaSiswa}`,
+  `{namaMadrasah}`, `{kelas}`, `{tagihan}`, `{periode}`, `{nominal}`,
+  `{sisa}`, `{jatuhTempo}`, `{jumlah}`, `{kwitansi}`, `{judulPengumuman}`,
+  `{isiPengumuman}`, `{nomorPendaftaran}`, `{tanggal}`); placeholder asing
+  ditolak server. Nomor WhatsApp eksplisit `noWhatsApp` siswa/wali dan
+  `noWhatsAppWali` pendaftar (cadangan kolom telepon lama, ter-backfill
+  ternormalisasi saat migrasi), dapat diedit di Data Siswa, detail PPDB,
+  dan halaman antrean; penerima adalah wali pertama bernomor valid, bila
+  tidak ada baru siswa. Adapter pengiriman (`src/lib/whatsapp.ts`) siap
+  diganti WhatsApp Business API resmi nanti (template terdaftar Meta,
+  kredensial aman, webhook status) tanpa mengubah model antrean; operator
+  bantuan hanya melihat antrean.
+- Payment SPP **demo/manual** (`/keuangan/pembayaran-demo`, entitlement
+  `PAYMENT_GATEWAY_SPP`) **bukan payment gateway**: tidak ada API dan
+  tidak ada uang sungguhan yang berpindah lewat aplikasi, label DEMO
+  tampil di semua permukaan. Wali/siswa mengajukan dari Portal Saya:
+  pilih tagihan, nominal (dibatasi sisa tagihan), metode transfer manual /
+  QRIS demo / VA demo (kode simulasi berlabel DEMO tampil setelah
+  pengajuan dan di riwayat, tidak dapat dipakai membayar), lampiran bukti
+  memakai Berkas kategori `BUKTI_BAYAR` bila entitlement Upload Berkas
+  aktif; bila upload nonaktif tetap dapat mengajukan tanpa bukti dengan
+  catatan wajib. Bendahara/Admin/Kepala meninjau dari tabel tagihan
+  **per kelas/rombel** (filter kelas, status, bulan/periode, pencarian
+  siswa; ringkasan per kelas: total tagihan, terbayar, tunggakan,
+  pengajuan menunggu). Persetujuan atomik: klaim anti dobel-setujui,
+  Pembayaran sah + kwitansi existing + kas + status tagihan + audit +
+  notifikasi dalam aplikasi + antrean WhatsApp pembayaran diterima (bila
+  add-on WA aktif) dalam satu transaksi; nominal melebihi sisa saat
+  ditinjau membatalkan transaksi. Penolakan wajib beralasan, wali melihat
+  status/alasan di portal dan dapat mengajukan ulang. Operator bantuan
+  tidak dapat menyetujui/menolak; pembayaran manual bendahara yang sudah
+  ada tetap berjalan. Bukti bayar hanya dapat dibuka
+  Admin/Kepala/Tata Usaha/Bendahara tenant dan pengunggahnya sendiri.
+- Tiga tenant demo (MI/MTs/MA) entitlement WhatsApp + Payment demo aktif
+  dengan contoh antrean pengingat SPP menunggu dan contoh pengajuan QRIS
+  demo Rp50.000 menunggu persetujuan (nomor/kode fiktif berlabel demo);
+  migrasi mengaktifkannya di tenant demo yang sudah ada dan generator
+  demo/seed idempoten tanpa menggandakan contoh yang sudah ditinjau.
+
 ## Deploy
 
 Produksi berjalan di Vercel + Neon PostgreSQL (region Singapore).
@@ -273,9 +326,13 @@ Push ke branch `main` memicu deploy otomatis termasuk migrasi database.
 
 ## Keterbatasan yang diketahui
 
-- Belum ada payment gateway: pembayaran SPP dicatat manual
-  (tunai/transfer/QRIS di luar aplikasi).
-- Belum ada gateway WhatsApp/email: notifikasi hanya di dalam aplikasi.
+- Payment SPP masih demo/manual (pengajuan portal + persetujuan
+  bendahara, QRIS/VA simulasi berlabel DEMO). Payment gateway sungguhan
+  (API key, webhook, rekonsiliasi otomatis) belum ada; pembayaran tetap
+  dilakukan di luar aplikasi.
+- Notifikasi WhatsApp masih manual lewat tautan wa.me per pesan (tanpa
+  API Meta, tanpa gateway tidak resmi); pengiriman massal otomatis
+  menunggu WhatsApp Business API resmi. Email gateway belum ada.
 - Penyimpanan berkas masih mode database terbatas (2 MiB/berkas,
   50 MiB/tenant); object storage khusus menyusul bila volume tumbuh.
 - Subdomain/domain khusus per madrasah belum aktif; landing publik

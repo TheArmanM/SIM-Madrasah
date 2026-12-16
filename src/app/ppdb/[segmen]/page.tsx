@@ -125,7 +125,7 @@ export default async function PpdbSegmenPage({
               </div>
               <div><dt className="text-slate-500">Asal Sekolah</dt><dd>{pendaftar.asalSekolah ?? "-"}</dd></div>
               <div><dt className="text-slate-500">Nama Wali</dt><dd>{pendaftar.namaWali}</dd></div>
-              <div><dt className="text-slate-500">Telepon Wali</dt><dd>{pendaftar.teleponWali}</dd></div>
+              <div><dt className="text-slate-500">Telepon/WhatsApp Wali</dt><dd>{pendaftar.noWhatsAppWali ?? pendaftar.teleponWali}</dd></div>
               <div><dt className="text-slate-500">Email</dt><dd>{pendaftar.email ?? "-"}</dd></div>
               <div><dt className="text-slate-500">Alamat</dt><dd>{pendaftar.alamat ?? "-"}</dd></div>
               <div>
@@ -178,6 +178,9 @@ export default async function PpdbSegmenPage({
                       </select>
                     </Field>
                   </div>
+                  <Field label="Telepon/WhatsApp Wali">
+                    <input name="teleponWali" inputMode="tel" className={inputClass} defaultValue={pendaftar.noWhatsAppWali ?? pendaftar.teleponWali} />
+                  </Field>
                   <Field label="Catatan">
                     <textarea
                       name="catatan"

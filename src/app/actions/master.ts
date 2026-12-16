@@ -6,6 +6,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { catatAudit } from "@/lib/audit";
+import { normalisasiNomorWhatsApp } from "@/lib/whatsapp";
 
 // Semua aksi master data: role dicek di server dan madrasahId selalu
 // diambil dari sesi — tidak pernah dari form — agar data antar-madrasah
@@ -23,6 +24,22 @@ function teks(formData: FormData, key: string): string {
 function teksOpsional(formData: FormData, key: string): string | null {
   const v = teks(formData, key);
   return v === "" ? null : v;
+}
+
+
+/** Nomor WA opsional dari form: kosong = null, terisi wajib valid. */
+function nomorWhatsAppForm(
+  formData: FormData,
+  key: string,
+  path: string,
+): string | null {
+  const mentah = teks(formData, key);
+  if (!mentah) return null;
+  const nomor = normalisasiNomorWhatsApp(mentah);
+  if (!nomor) {
+    gagal(path, "Nomor WhatsApp tidak valid. Gunakan format 08... atau +62 8...");
+  }
+  return nomor;
 }
 
 async function jalankan(
@@ -239,6 +256,9 @@ export async function tambahSiswa(formData: FormData): Promise<void> {
       })
     : null;
   if (rombelId && !rombel) gagal(path, "Rombel tidak valid.");
+  const noWhatsApp = nomorWhatsAppForm(formData, "noWhatsApp", path);
+  const namaWali = teksOpsional(formData, "namaWali");
+  const noWhatsAppWali = nomorWhatsAppForm(formData, "noWhatsAppWali", path);
 
   await jalankan(path, async () => {
     const dibuat = await prisma.$transaction(async (tx) => {
@@ -249,10 +269,22 @@ export async function tambahSiswa(formData: FormData): Promise<void> {
           nis: teksOpsional(formData, "nis"),
           nisn: teksOpsional(formData, "nisn"),
           telepon: teksOpsional(formData, "telepon"),
+          noWhatsApp,
           jenisKelamin:
             jk === "LAKI_LAKI" || jk === "PEREMPUAN" ? jk : null,
         },
       });
+      if (namaWali || noWhatsAppWali) {
+        await tx.waliMurid.create({
+          data: {
+            madrasahId: session.madrasahId,
+            siswaId: siswa.id,
+            nama: namaWali || `Wali ${nama}`,
+            noWhatsApp: noWhatsAppWali,
+            telepon: noWhatsAppWali,
+          },
+        });
+      }
       if (rombel) {
         await tx.penempatanSiswa.create({
           data: {
@@ -303,6 +335,9 @@ export async function ubahSiswa(formData: FormData): Promise<void> {
     where: { id, madrasahId: session.madrasahId, deletedAt: null },
   });
   if (!siswa) gagal(path, "Data siswa tidak ditemukan.");
+  const noWhatsApp = nomorWhatsAppForm(formData, "noWhatsApp", path);
+  const namaWali = teksOpsional(formData, "namaWali");
+  const noWhatsAppWali = nomorWhatsAppForm(formData, "noWhatsAppWali", path);
   await jalankan(path, async () => {
     await prisma.siswa.update({
       where: { id: siswa.id },
@@ -311,6 +346,7 @@ export async function ubahSiswa(formData: FormData): Promise<void> {
         nis: teksOpsional(formData, "nis"),
         nisn: teksOpsional(formData, "nisn"),
         telepon: teksOpsional(formData, "telepon"),
+        noWhatsApp,
         alamat: teksOpsional(formData, "alamat"),
         tanggalLahir: tanggalOpsionalMaster(formData, "tanggalLahir", path),
         jenisKelamin: jk === "LAKI_LAKI" || jk === "PEREMPUAN" ? jk : null,
@@ -319,6 +355,29 @@ export async function ubahSiswa(formData: FormData): Promise<void> {
           : siswa.status) as typeof siswa.status,
       },
     });
+    const waliAda = await prisma.waliMurid.findFirst({
+      where: { madrasahId: session.madrasahId, siswaId: siswa.id, deletedAt: null },
+      orderBy: { createdAt: "asc" },
+    });
+    if (waliAda) {
+      await prisma.waliMurid.update({
+        where: { id: waliAda.id },
+        data: {
+          noWhatsApp: noWhatsAppWali,
+          ...(namaWali ? { nama: namaWali } : {}),
+        },
+      });
+    } else if (namaWali || noWhatsAppWali) {
+      await prisma.waliMurid.create({
+        data: {
+          madrasahId: session.madrasahId,
+          siswaId: siswa.id,
+          nama: namaWali || `Wali ${nama}`,
+          noWhatsApp: noWhatsAppWali,
+          telepon: noWhatsAppWali,
+        },
+      });
+    }
     await catatAudit({ madrasahId: session.madrasahId, userId: session.userId, aksi: "UBAH", entitas: "Siswa", entitasId: siswa.id, detail: { nama } });
   });
 }

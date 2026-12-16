@@ -19,6 +19,10 @@ import {
   totalTerbayar,
 } from "@/lib/keuangan";
 import { notifikasiUntukSiswa } from "@/lib/notifikasi";
+import {
+  buatAntreanPembayaranDiterima,
+  whatsappAktif,
+} from "@/lib/antrean-whatsapp";
 
 function gagal(path: string, pesan: string): never {
   const pemisah = path.includes("?") ? "&" : "?";
@@ -271,6 +275,25 @@ export async function bayarTagihan(formData: FormData): Promise<void> {
       tautan: "/portal",
     },
   });
+  // Antrean WhatsApp pembayaran diterima bila add-on WA aktif
+  // (best effort: kegagalan antrean tidak menggagalkan pembayaran).
+  try {
+    if (await whatsappAktif(prisma, madrasahId)) {
+      const pembayaran = await prisma.pembayaran.findFirst({
+        where: { madrasahId, nomorKwitansi },
+        select: { id: true },
+      });
+      if (pembayaran) {
+        await buatAntreanPembayaranDiterima(prisma, {
+          madrasahId,
+          pembayaranId: pembayaran.id,
+          dibuatOlehId: session.userId,
+        });
+      }
+    }
+  } catch {
+    // Abaikan: pembayaran sah sudah tercatat.
+  }
   selesai(path, `Pembayaran tercatat. Nomor kwitansi ${nomorKwitansi}.`);
 }
 

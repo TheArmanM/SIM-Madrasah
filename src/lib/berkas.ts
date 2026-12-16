@@ -248,7 +248,9 @@ export interface KonteksAksesBerkas {
   /** Landing tenant pemilik berkas berstatus TERBIT. */
   landingTerbit: boolean;
   /** Sesi tenant tervalidasi; null untuk pengunjung publik. */
-  sesi: { madrasahId: string; role: Role } | null;
+  sesi: { madrasahId: string; role: Role; userId?: string } | null;
+  /** Pengunggah berkas; wali/siswa boleh melihat bukti bayarnya sendiri. */
+  diunggahOlehId?: string;
 }
 
 /**
@@ -270,7 +272,14 @@ export function bolehAksesBerkas(k: KonteksAksesBerkas): boolean {
   if (!k.sesi) return false;
   if (k.sesi.madrasahId !== k.madrasahIdBerkas) return false;
   if (!k.uploadAktif) return false;
-  return ROLE_LIHAT_BERKAS[k.kategori].includes(k.sesi.role);
+  if (ROLE_LIHAT_BERKAS[k.kategori].includes(k.sesi.role)) return true;
+  // Pengaju pembayaran (wali/siswa) melihat bukti bayar unggahannya
+  // sendiri; bukti milik orang lain tetap tertutup.
+  return (
+    k.kategori === "BUKTI_BAYAR" &&
+    Boolean(k.sesi.userId) &&
+    k.sesi.userId === k.diunggahOlehId
+  );
 }
 
 /** Path kembali setelah aksi berkas: hanya daftar putih rute internal. */

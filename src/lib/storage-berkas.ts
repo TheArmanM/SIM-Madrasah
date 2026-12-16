@@ -251,7 +251,7 @@ export async function pemakaianBerkasTenant(madrasahId: string) {
  */
 export async function ambilBerkasTerizinkan(
   berkasId: string,
-  sesi: { madrasahId: string; role: Role } | null,
+  sesi: { madrasahId: string; role: Role; userId?: string } | null,
 ): Promise<{ berkas: Berkas; data: Buffer; publik: boolean } | null> {
   const berkas = await prisma.berkas.findFirst({
     where: { id: berkasId, deletedAt: null },
@@ -288,6 +288,7 @@ export async function ambilBerkasTerizinkan(
       landingAktif,
       landingTerbit,
       sesi,
+      diunggahOlehId: berkas.diunggahOlehId,
     })
   ) {
     return null;

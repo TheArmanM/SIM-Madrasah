@@ -57,6 +57,12 @@ export default async function SiswaPage({
       where: { madrasahId, deletedAt: null },
       orderBy: { nama: "asc" },
       include: {
+        waliMurid: {
+          where: { deletedAt: null },
+          orderBy: { createdAt: "asc" },
+          take: 1,
+          select: { nama: true, noWhatsApp: true, telepon: true },
+        },
         penempatanSiswa: {
           orderBy: { createdAt: "desc" },
           take: 1,
@@ -140,6 +146,9 @@ export default async function SiswaPage({
                             </Field>
                             <Field label="Tanggal Lahir"><input name="tanggalLahir" type="date" defaultValue={s.tanggalLahir ? s.tanggalLahir.toISOString().slice(0, 10) : ""} className={inputClass} /></Field>
                             <Field label="Telepon"><input name="telepon" defaultValue={s.telepon ?? ""} className={inputClass} /></Field>
+                            <Field label="No. WhatsApp Siswa"><input name="noWhatsApp" inputMode="tel" placeholder="08..." defaultValue={s.noWhatsApp ?? ""} className={inputClass} /></Field>
+                            <Field label="Nama Wali"><input name="namaWali" defaultValue={s.waliMurid[0]?.nama ?? ""} className={inputClass} /></Field>
+                            <Field label="No. WhatsApp Wali"><input name="noWhatsAppWali" inputMode="tel" placeholder="08..." defaultValue={s.waliMurid[0]?.noWhatsApp ?? s.waliMurid[0]?.telepon ?? ""} className={inputClass} /></Field>
                             <Field label="Alamat"><input name="alamat" defaultValue={s.alamat ?? ""} className={inputClass} /></Field>
                             <Field label="Status">
                               <select name="status" defaultValue={s.status} className={inputClass}>
@@ -197,6 +206,15 @@ export default async function SiswaPage({
               </Field>
               <Field label="Telepon">
                 <input name="telepon" className={inputClass} />
+              </Field>
+              <Field label="No. WhatsApp Siswa (opsional)">
+                <input name="noWhatsApp" inputMode="tel" placeholder="08..." className={inputClass} />
+              </Field>
+              <Field label="Nama Wali (opsional)">
+                <input name="namaWali" className={inputClass} />
+              </Field>
+              <Field label="No. WhatsApp Wali (opsional)">
+                <input name="noWhatsAppWali" inputMode="tel" placeholder="08..." className={inputClass} />
               </Field>
               <Field label="Rombel (opsional)">
                 <select name="rombelId" className={inputClass} defaultValue="">

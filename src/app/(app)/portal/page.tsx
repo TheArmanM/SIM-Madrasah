@@ -23,10 +23,23 @@ import {
   STATUS_TAGIHAN_LABEL,
 } from "@/lib/keuangan";
 import { TARGET_LABEL, targetUntukRole } from "@/lib/notifikasi";
+import { tenantPunyaFitur } from "@/lib/fitur";
+import {
+  METODE_PENGAJUAN_LABEL,
+  METODE_PENGAJUAN_LIST,
+  STATUS_PENGAJUAN_LABEL,
+} from "@/lib/pembayaran-demo";
+import { ajukanPembayaranPortal } from "@/app/actions/pembayaran-demo";
 import {
   Card,
   EmptyRow,
+  ErrorBanner,
+  Field,
   PageTitle,
+  StatusBadge,
+  SuccessBanner,
+  buttonClass,
+  inputClass,
   tableClass,
   tdClass,
   thClass,
@@ -40,11 +53,15 @@ import {
 export default async function PortalPage({
   searchParams,
 }: {
-  searchParams: Promise<{ siswaId?: string }>;
+  searchParams: Promise<{ siswaId?: string; error?: string; sukses?: string }>;
 }) {
   const session = await requireRole(["SISWA", "WALI_MURID"]);
   const madrasahId = session.madrasahId;
-  const { siswaId: siswaIdDipilih } = await searchParams;
+  const {
+    siswaId: siswaIdDipilih,
+    error: errorPortal,
+    sukses: suksesPortal,
+  } = await searchParams;
 
   const membership = await prisma.membership.findFirst({
     where: {
@@ -299,6 +316,27 @@ export default async function PortalPage({
     totalSiswaRombel = rekap.baris.length;
   }
 
+  const [paymentAktif, uploadAktif, pengajuanList] = await Promise.all([
+    tenantPunyaFitur(madrasahId, "PAYMENT_GATEWAY_SPP"),
+    tenantPunyaFitur(madrasahId, "UPLOAD_BERKAS"),
+    prisma.pengajuanPembayaran.findMany({
+      where: { madrasahId, siswaId: siswa.id },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+      include: {
+        tagihan: {
+          select: {
+            periodeLabel: true,
+            jenisTagihan: { select: { nama: true } },
+          },
+        },
+        buktiBerkas: { select: { id: true } },
+        pembayaran: { select: { nomorKwitansi: true } },
+      },
+    }),
+  ]);
+  const tagihanBelumLunas = tagihanList.filter((t) => sisaTagihan(t) > 0);
+
   const tunggakan = tagihanList.reduce((total, t) => total + sisaTagihan(t), 0);
   const totalAbsensi = absensiRekap.reduce((n, a) => n + a._count._all, 0);
 
@@ -308,6 +346,9 @@ export default async function PortalPage({
         title="Portal Saya"
         description={`Selamat datang, ${session.nama} · ${session.madrasahNama ?? ""}${tahunAjaran ? ` · Tahun ajaran ${tahunAjaran.nama}` : ""}${semester ? ` · Semester ${semester.tipe === "GANJIL" ? "Ganjil" : "Genap"}` : ""}.`}
       />
+
+      <ErrorBanner message={errorPortal} />
+      <SuccessBanner message={suksesPortal} />
 
       {siswaList.length > 1 ? (
         <div className="mb-6 flex flex-wrap gap-2">
@@ -491,6 +532,135 @@ export default async function PortalPage({
           </div>
         </Card>
       </div>
+
+      {paymentAktif ? (
+        <div className="mt-6">
+          <Card>
+            <h2 className="mb-1 font-semibold text-emerald-950">
+              Ajukan Pembayaran SPP (Demo / Manual)
+            </h2>
+            <p className="mb-4 text-sm leading-6 text-slate-600">
+              Ini <strong>demo/manual, bukan payment gateway</strong>: tidak
+              ada uang sungguhan yang berpindah lewat aplikasi. Bayar di
+              luar aplikasi (transfer manual) atau pilih QRIS/VA demo untuk
+              simulasi, lalu ajukan di sini. Bendahara/Admin/Kepala akan
+              menyetujui atau menolak; kwitansi terbit setelah disetujui.
+              Kode QRIS/VA demo yang tampil berlabel DEMO dan tidak dapat
+              dipakai membayar di mana pun.
+            </p>
+            {tagihanBelumLunas.length === 0 ? (
+              <p className="text-sm text-slate-500">
+                Tidak ada tagihan belum lunas untuk diajukan pembayarannya.
+              </p>
+            ) : (
+              <form
+                action={ajukanPembayaranPortal}
+                className="grid gap-4 sm:grid-cols-2"
+              >
+                <Field label="Tagihan">
+                  <select name="tagihanId" required className={inputClass} defaultValue="">
+                    <option value="">— Pilih tagihan —</option>
+                    {tagihanBelumLunas.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.jenisTagihan.nama} {t.periodeLabel} · sisa {formatRupiah(sisaTagihan(t))}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Nominal (Rp)">
+                  <input name="nominal" type="number" min={1} step={1} required inputMode="numeric" className={inputClass} />
+                </Field>
+                <Field label="Metode">
+                  <select name="metode" required className={inputClass} defaultValue="TRANSFER_MANUAL">
+                    {METODE_PENGAJUAN_LIST.map((m) => (
+                      <option key={m} value={m}>{METODE_PENGAJUAN_LABEL[m]}</option>
+                    ))}
+                  </select>
+                </Field>
+                {uploadAktif ? (
+                  <Field label="Bukti Bayar (JPEG/PNG/WebP/PDF, maks 2 MiB)">
+                    <input
+                      name="bukti"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,application/pdf"
+                      className={inputClass}
+                    />
+                  </Field>
+                ) : (
+                  <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                    Upload bukti belum aktif di madrasah ini. Tetap dapat
+                    mengajukan tanpa bukti; catatan di bawah wajib diisi.
+                  </p>
+                )}
+                <div className="sm:col-span-2">
+                  <Field label={uploadAktif ? "Catatan (opsional)" : "Catatan pembayaran (wajib tanpa bukti)"}>
+                    <textarea
+                      name="catatan"
+                      rows={3}
+                      required={!uploadAktif}
+                      placeholder="Contoh: transfer manual tanggal ... dari rekening ... / simulasi QRIS demo"
+                      className={inputClass}
+                    />
+                  </Field>
+                </div>
+                <div className="sm:col-span-2">
+                  <button type="submit" className={buttonClass}>
+                    Kirim Pengajuan Pembayaran
+                  </button>
+                </div>
+              </form>
+            )}
+
+            <h3 className="mb-2 mt-6 font-semibold text-emerald-950">
+              Riwayat Pengajuan Pembayaran
+            </h3>
+            {pengajuanList.length === 0 ? (
+              <p className="text-sm text-slate-500">Belum ada pengajuan pembayaran.</p>
+            ) : (
+              <ul className="space-y-3 text-sm">
+                {pengajuanList.map((p) => (
+                  <li key={p.id} className="rounded-xl border border-slate-100 px-3 py-2.5">
+                    <p className="flex flex-wrap items-center gap-2">
+                      <strong>
+                        {p.tagihan.jenisTagihan.nama} {p.tagihan.periodeLabel} · {formatRupiah(p.nominal)}
+                      </strong>
+                      <StatusBadge>{STATUS_PENGAJUAN_LABEL[p.status]}</StatusBadge>
+                    </p>
+                    <p className="mt-1 text-slate-600">
+                      {METODE_PENGAJUAN_LABEL[p.metode]}
+                      {p.kodeDemo ? ` · Kode simulasi: ${p.kodeDemo} (DEMO, bukan kode bayar nyata)` : ""}
+                      {` · ${formatTanggal(p.createdAt)}`}
+                    </p>
+                    {p.catatanPengaju ? (
+                      <p className="mt-1 whitespace-pre-line text-slate-600">{p.catatanPengaju}</p>
+                    ) : null}
+                    {p.status === "DITOLAK" && p.alasanTolak ? (
+                      <p className="mt-1 text-red-700">
+                        Alasan ditolak: {p.alasanTolak}. Silakan ajukan ulang dengan form di atas.
+                      </p>
+                    ) : null}
+                    {p.pembayaran ? (
+                      <p className="mt-1 text-emerald-800">
+                        Kwitansi {p.pembayaran.nomorKwitansi}
+                      </p>
+                    ) : null}
+                    {p.buktiBerkas && uploadAktif ? (
+                      <a
+                        href={`/api/berkas/${p.buktiBerkas.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1 inline-block font-medium text-emerald-800 underline"
+                      >
+                        Lihat bukti yang dilampirkan
+                      </a>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </div>
+      ) : null}
 
       {bagianKomunikasi}
     </>

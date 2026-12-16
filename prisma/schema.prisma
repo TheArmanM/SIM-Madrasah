@@ -58,24 +58,29 @@ model User {
 
   memberships                Membership[]
   guru                       Guru[]
-  absensiSiswa               AbsensiSiswa[]     @relation("AbsensiSiswaDicatatOleh")
+  absensiSiswa               AbsensiSiswa[]              @relation("AbsensiSiswaDicatatOleh")
   siswa                      Siswa[]
   waliMurid                  WaliMurid[]
-  pembayaran                 Pembayaran[]       @relation("PembayaranDicatatOleh")
-  suratDicatat               Surat[]            @relation("SuratDicatatOleh")
+  pembayaran                 Pembayaran[]                @relation("PembayaranDicatatOleh")
+  suratDicatat               Surat[]                     @relation("SuratDicatatOleh")
   notifikasi                 Notifikasi[]
-  pengumuman                 Pengumuman[]       @relation("PengumumanDibuatOleh")
+  pengumuman                 Pengumuman[]                @relation("PengumumanDibuatOleh")
   auditLogs                  AuditLog[]
-  izinBantuanSebagaiOperator IzinAksesBantuan[] @relation("IzinBantuanOperator")
-  izinBantuanDiberikan       IzinAksesBantuan[] @relation("IzinBantuanPemberi")
-  izinBantuanDicabut         IzinAksesBantuan[] @relation("IzinBantuanPencabut")
-  penghapusanDiminta         Madrasah[]         @relation("PenghapusanMadrasahDimintaOleh")
-  fiturDiaktifkan            MadrasahFitur[]    @relation("FiturDiaktifkanOleh")
+  izinBantuanSebagaiOperator IzinAksesBantuan[]          @relation("IzinBantuanOperator")
+  izinBantuanDiberikan       IzinAksesBantuan[]          @relation("IzinBantuanPemberi")
+  izinBantuanDicabut         IzinAksesBantuan[]          @relation("IzinBantuanPencabut")
+  penghapusanDiminta         Madrasah[]                  @relation("PenghapusanMadrasahDimintaOleh")
+  fiturDiaktifkan            MadrasahFitur[]             @relation("FiturDiaktifkanOleh")
   undanganAdmin              UndanganAdmin[]
   kodeSetupAwal              KodeSetupAwal[]
-  berkasDiunggah             Berkas[]           @relation("BerkasDiunggahOleh")
-  landingDiajukan            LandingMadrasah[]  @relation("LandingDiajukanOleh")
-  landingDisetujui           LandingMadrasah[]  @relation("LandingDisetujuiOleh")
+  berkasDiunggah             Berkas[]                    @relation("BerkasDiunggahOleh")
+  landingDiajukan            LandingMadrasah[]           @relation("LandingDiajukanOleh")
+  landingDisetujui           LandingMadrasah[]           @relation("LandingDisetujuiOleh")
+  antreanWhatsAppDibuat      AntreanNotifikasiWhatsApp[] @relation("AntreanWhatsAppDibuatOleh")
+  antreanWhatsAppDitandai    AntreanNotifikasiWhatsApp[] @relation("AntreanWhatsAppDitandaiOleh")
+  templateWhatsAppDiubah     TemplatePesanWhatsApp[]     @relation("TemplateWhatsAppDiubahOleh")
+  pengajuanPembayaran        PengajuanPembayaran[]       @relation("PengajuanPembayaranPengaju")
+  pengajuanDitinjau          PengajuanPembayaran[]       @relation("PengajuanPembayaranPeninjau")
 }
 
 enum StatusLangganan {
@@ -104,49 +109,52 @@ model Madrasah {
   createdAt                DateTime         @default(now())
   updatedAt                DateTime         @updatedAt
 
-  memberships      Membership[]
-  tahunAjaran      TahunAjaran[]
-  semester         Semester[]
-  jenjang          Jenjang[]
-  tingkat          Tingkat[]
-  rombel           Rombel[]
-  mataPelajaran    MataPelajaran[]
-  guru             Guru[]
-  siswa            Siswa[]
-  waliMurid        WaliMurid[]
-  penempatanSiswa  PenempatanSiswa[]
-  pengampuMapel    PengampuMapel[]
-  ruang            Ruang[]
-  jadwalPelajaran  JadwalPelajaran[]
-  absensiSiswa     AbsensiSiswa[]
-  absensiGuru      AbsensiGuru[]
-  jurnalMengajar   JurnalMengajar[]
-  agendaMadrasah   AgendaMadrasah[]
-  kkmMapel         KkmMapel[]
-  komponenNilai    KomponenNilai[]
-  nilaiSiswa       NilaiSiswa[]
-  sikapRapor       SikapRapor[]
-  gelombangPPDB    GelombangPPDB[]
-  pendaftarPPDB    PendaftarPPDB[]
-  jenisTagihan     JenisTagihan[]
-  tagihan          Tagihan[]
-  pembayaran       Pembayaran[]
-  kasTransaksi     KasTransaksi[]
-  buku             Buku[]
-  peminjamanBuku   PeminjamanBuku[]
-  aset             Aset[]
-  peminjamanAset   PeminjamanAset[]
-  surat            Surat[]
-  notifikasi       Notifikasi[]
-  pengumuman       Pengumuman[]
-  auditLogs        AuditLog[]
-  izinAksesBantuan IzinAksesBantuan[]
-  fiturTambahan    MadrasahFitur[]
-  undanganAdmin    UndanganAdmin[]
-  berkas           Berkas[]
-  berkasIsi        BerkasIsi[]
-  landingMadrasah  LandingMadrasah?
-  hapusDimintaOleh User?              @relation("PenghapusanMadrasahDimintaOleh", fields: [hapusDimintaOlehId], references: [id], onDelete: SetNull)
+  memberships         Membership[]
+  tahunAjaran         TahunAjaran[]
+  semester            Semester[]
+  jenjang             Jenjang[]
+  tingkat             Tingkat[]
+  rombel              Rombel[]
+  mataPelajaran       MataPelajaran[]
+  guru                Guru[]
+  siswa               Siswa[]
+  waliMurid           WaliMurid[]
+  penempatanSiswa     PenempatanSiswa[]
+  pengampuMapel       PengampuMapel[]
+  ruang               Ruang[]
+  jadwalPelajaran     JadwalPelajaran[]
+  absensiSiswa        AbsensiSiswa[]
+  absensiGuru         AbsensiGuru[]
+  jurnalMengajar      JurnalMengajar[]
+  agendaMadrasah      AgendaMadrasah[]
+  kkmMapel            KkmMapel[]
+  komponenNilai       KomponenNilai[]
+  nilaiSiswa          NilaiSiswa[]
+  sikapRapor          SikapRapor[]
+  gelombangPPDB       GelombangPPDB[]
+  pendaftarPPDB       PendaftarPPDB[]
+  jenisTagihan        JenisTagihan[]
+  tagihan             Tagihan[]
+  pembayaran          Pembayaran[]
+  kasTransaksi        KasTransaksi[]
+  buku                Buku[]
+  peminjamanBuku      PeminjamanBuku[]
+  aset                Aset[]
+  peminjamanAset      PeminjamanAset[]
+  surat               Surat[]
+  notifikasi          Notifikasi[]
+  pengumuman          Pengumuman[]
+  auditLogs           AuditLog[]
+  izinAksesBantuan    IzinAksesBantuan[]
+  fiturTambahan       MadrasahFitur[]
+  undanganAdmin       UndanganAdmin[]
+  berkas              Berkas[]
+  berkasIsi           BerkasIsi[]
+  landingMadrasah     LandingMadrasah?
+  antreanWhatsApp     AntreanNotifikasiWhatsApp[]
+  templateWhatsApp    TemplatePesanWhatsApp[]
+  pengajuanPembayaran PengajuanPembayaran[]
+  hapusDimintaOleh    User?                       @relation("PenghapusanMadrasahDimintaOleh", fields: [hapusDimintaOlehId], references: [id], onDelete: SetNull)
 }
 
 model IzinAksesBantuan {
@@ -329,15 +337,16 @@ model Rombel {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  madrasah        Madrasah          @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
-  tingkat         Tingkat           @relation(fields: [tingkatId], references: [id], onDelete: Restrict)
-  tahunAjaran     TahunAjaran       @relation(fields: [tahunAjaranId], references: [id], onDelete: Restrict)
-  waliKelas       Guru?             @relation("WaliKelas", fields: [waliKelasId], references: [id], onDelete: SetNull)
+  madrasah        Madrasah                    @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  tingkat         Tingkat                     @relation(fields: [tingkatId], references: [id], onDelete: Restrict)
+  tahunAjaran     TahunAjaran                 @relation(fields: [tahunAjaranId], references: [id], onDelete: Restrict)
+  waliKelas       Guru?                       @relation("WaliKelas", fields: [waliKelasId], references: [id], onDelete: SetNull)
   penempatanSiswa PenempatanSiswa[]
   pengampuMapel   PengampuMapel[]
   jadwalPelajaran JadwalPelajaran[]
   jurnalMengajar  JurnalMengajar[]
   komponenNilai   KomponenNilai[]
+  antreanWhatsApp AntreanNotifikasiWhatsApp[]
 
   @@unique([madrasahId, tahunAjaranId, tingkatId, nama])
   @@index([madrasahId, tahunAjaranId])
@@ -408,23 +417,28 @@ model Siswa {
   tanggalLahir DateTime?     @db.Date
   alamat       String?
   telepon      String?
+  // Nomor WhatsApp eksplisit (boleh format 08...; dinormalisasi saat
+  // antrean dibuat). Bila kosong, antrean memakai telepon sebagai cadangan.
+  noWhatsApp   String?
   status       StatusSiswa   @default(AKTIF)
   deletedAt    DateTime?
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 
-  madrasah        Madrasah          @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
-  user            User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
-  membership      Membership?       @relation("MembershipSiswa")
-  waliMurid       WaliMurid[]
-  penempatanSiswa PenempatanSiswa[]
-  absensiSiswa    AbsensiSiswa[]
-  nilaiSiswa      NilaiSiswa[]
-  sikapRapor      SikapRapor[]
-  pendaftarPPDB   PendaftarPPDB?
-  tagihan         Tagihan[]
-  peminjamanBuku  PeminjamanBuku[]
-  berkas          Berkas[]
+  madrasah            Madrasah                    @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  user                User?                       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  membership          Membership?                 @relation("MembershipSiswa")
+  waliMurid           WaliMurid[]
+  penempatanSiswa     PenempatanSiswa[]
+  absensiSiswa        AbsensiSiswa[]
+  nilaiSiswa          NilaiSiswa[]
+  sikapRapor          SikapRapor[]
+  pendaftarPPDB       PendaftarPPDB?
+  tagihan             Tagihan[]
+  peminjamanBuku      PeminjamanBuku[]
+  berkas              Berkas[]
+  antreanWhatsApp     AntreanNotifikasiWhatsApp[]
+  pengajuanPembayaran PengajuanPembayaran[]
 
   @@unique([madrasahId, nis])
   @@unique([madrasahId, nisn])
@@ -440,16 +454,18 @@ model WaliMurid {
   nama       String
   hubungan   String? // Ayah, Ibu, Wali
   telepon    String?
+  noWhatsApp String?
   email      String?
   alamat     String?
   deletedAt  DateTime?
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
 
-  madrasah   Madrasah    @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
-  siswa      Siswa       @relation(fields: [siswaId], references: [id], onDelete: Cascade)
-  user       User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
-  membership Membership? @relation("MembershipWali")
+  madrasah        Madrasah                    @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  siswa           Siswa                       @relation(fields: [siswaId], references: [id], onDelete: Cascade)
+  user            User?                       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  membership      Membership?                 @relation("MembershipWali")
+  antreanWhatsApp AntreanNotifikasiWhatsApp[]
 
   @@index([madrasahId])
   @@index([siswaId])
@@ -794,6 +810,7 @@ model PendaftarPPDB {
   asalSekolah      String?
   namaWali         String
   teleponWali      String
+  noWhatsAppWali   String?
   email            String?
   alamat           String?
   status           StatusPendaftarPPDB @default(TERDAFTAR)
@@ -806,10 +823,11 @@ model PendaftarPPDB {
   createdAt        DateTime            @default(now())
   updatedAt        DateTime            @updatedAt
 
-  madrasah  Madrasah      @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
-  gelombang GelombangPPDB @relation(fields: [gelombangId], references: [id], onDelete: Restrict)
-  siswa     Siswa?        @relation(fields: [siswaId], references: [id], onDelete: SetNull)
-  berkas    Berkas[]
+  madrasah        Madrasah                    @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  gelombang       GelombangPPDB               @relation(fields: [gelombangId], references: [id], onDelete: Restrict)
+  siswa           Siswa?                      @relation(fields: [siswaId], references: [id], onDelete: SetNull)
+  berkas          Berkas[]
+  antreanWhatsApp AntreanNotifikasiWhatsApp[]
 
   @@unique([madrasahId, nomorPendaftaran])
   @@index([madrasahId, status])
@@ -878,11 +896,13 @@ model Tagihan {
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 
-  madrasah     Madrasah     @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
-  siswa        Siswa        @relation(fields: [siswaId], references: [id], onDelete: Restrict)
-  jenisTagihan JenisTagihan @relation(fields: [jenisTagihanId], references: [id], onDelete: Restrict)
-  tahunAjaran  TahunAjaran  @relation(fields: [tahunAjaranId], references: [id], onDelete: Restrict)
-  pembayaran   Pembayaran[]
+  madrasah            Madrasah                    @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  siswa               Siswa                       @relation(fields: [siswaId], references: [id], onDelete: Restrict)
+  jenisTagihan        JenisTagihan                @relation(fields: [jenisTagihanId], references: [id], onDelete: Restrict)
+  tahunAjaran         TahunAjaran                 @relation(fields: [tahunAjaranId], references: [id], onDelete: Restrict)
+  pembayaran          Pembayaran[]
+  antreanWhatsApp     AntreanNotifikasiWhatsApp[]
+  pengajuanPembayaran PengajuanPembayaran[]
 
   @@unique([madrasahId, siswaId, jenisTagihanId, periodeLabel])
   @@index([madrasahId, status])
@@ -905,10 +925,12 @@ model Pembayaran {
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
 
-  madrasah     Madrasah      @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
-  tagihan      Tagihan       @relation(fields: [tagihanId], references: [id], onDelete: Restrict)
-  dicatatOleh  User          @relation("PembayaranDicatatOleh", fields: [dicatatOlehId], references: [id], onDelete: Restrict)
-  kasTransaksi KasTransaksi?
+  madrasah            Madrasah                    @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  tagihan             Tagihan                     @relation(fields: [tagihanId], references: [id], onDelete: Restrict)
+  dicatatOleh         User                        @relation("PembayaranDicatatOleh", fields: [dicatatOlehId], references: [id], onDelete: Restrict)
+  kasTransaksi        KasTransaksi?
+  antreanWhatsApp     AntreanNotifikasiWhatsApp[]
+  pengajuanPembayaran PengajuanPembayaran?
 
   @@unique([madrasahId, nomorKwitansi])
   @@index([madrasahId, tanggal])
@@ -1117,8 +1139,9 @@ model Pengumuman {
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
 
-  madrasah   Madrasah @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
-  dibuatOleh User     @relation("PengumumanDibuatOleh", fields: [dibuatOlehId], references: [id], onDelete: Restrict)
+  madrasah        Madrasah                    @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  dibuatOleh      User                        @relation("PengumumanDibuatOleh", fields: [dibuatOlehId], references: [id], onDelete: Restrict)
+  antreanWhatsApp AntreanNotifikasiWhatsApp[]
 
   @@index([madrasahId, isAktif, target])
   @@index([madrasahId, createdAt])
@@ -1159,7 +1182,7 @@ enum KategoriBerkas {
   LOGO
   HERO
   GALERI
-  // Disiapkan untuk tahap payment gateway SPP; belum ada UI unggahnya.
+  // Bukti pengajuan pembayaran SPP demo/manual dari portal wali/siswa.
   BUKTI_BAYAR
 }
 
@@ -1189,16 +1212,17 @@ model Berkas {
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
 
-  madrasah      Madrasah          @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
-  pendaftarPPDB PendaftarPPDB?    @relation(fields: [pendaftarPPDBId], references: [id], onDelete: SetNull)
-  siswa         Siswa?            @relation(fields: [siswaId], references: [id], onDelete: SetNull)
-  guru          Guru?             @relation(fields: [guruId], references: [id], onDelete: SetNull)
-  surat         Surat?            @relation(fields: [suratId], references: [id], onDelete: SetNull)
-  diunggahOleh  User              @relation("BerkasDiunggahOleh", fields: [diunggahOlehId], references: [id], onDelete: Restrict)
-  isi           BerkasIsi?
-  landingLogo   LandingMadrasah[] @relation("LandingLogo")
-  landingHero   LandingMadrasah[] @relation("LandingHero")
-  landingGaleri LandingGaleri[]
+  madrasah            Madrasah             @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  pendaftarPPDB       PendaftarPPDB?       @relation(fields: [pendaftarPPDBId], references: [id], onDelete: SetNull)
+  siswa               Siswa?               @relation(fields: [siswaId], references: [id], onDelete: SetNull)
+  guru                Guru?                @relation(fields: [guruId], references: [id], onDelete: SetNull)
+  surat               Surat?               @relation(fields: [suratId], references: [id], onDelete: SetNull)
+  diunggahOleh        User                 @relation("BerkasDiunggahOleh", fields: [diunggahOlehId], references: [id], onDelete: Restrict)
+  isi                 BerkasIsi?
+  landingLogo         LandingMadrasah[]    @relation("LandingLogo")
+  landingHero         LandingMadrasah[]    @relation("LandingHero")
+  landingGaleri       LandingGaleri[]
+  pengajuanPembayaran PengajuanPembayaran?
 
   @@index([madrasahId, kategori, createdAt])
   @@index([madrasahId, visibilitas])
@@ -1288,4 +1312,144 @@ model LandingGaleri {
   @@unique([landingMadrasahId, berkasId])
   @@index([landingMadrasahId, urutan])
   @@index([berkasId])
+}
+
+// --- Add-on Tahap 2: Notifikasi WhatsApp (tanpa API) + Payment SPP demo ---
+//
+// WhatsApp TANPA gateway tidak resmi dan tanpa API Meta pada tahap ini:
+// sistem membuat antrean + isi pesan snapshot, petugas membuka tautan
+// wa.me (teks terisi) dari perangkatnya sendiri lalu menandai
+// terkirim/gagal secara manual. Adapter pengiriman di
+// src/lib/whatsapp.ts disiapkan agar WhatsApp Business API resmi dapat
+// dipasang nanti (template terdaftar, kredensial aman, webhook status)
+// tanpa mengubah model antrean ini.
+
+enum JenisNotifikasiWhatsApp {
+  TAGIHAN_SPP
+  PEMBAYARAN_DITERIMA
+  PENGUMUMAN
+  PPDB_DITERIMA
+  ABSENSI_ALPA
+}
+
+enum StatusAntreanWhatsApp {
+  MENUNGGU
+  TERKIRIM
+  GAGAL
+}
+
+// Template pesan per tenant per jenis. Bila baris belum ada, aplikasi
+// memakai template bawaan di src/lib/whatsapp.ts. Placeholder yang
+// diizinkan dibatasi daftar putih dan divalidasi di server.
+model TemplatePesanWhatsApp {
+  id           String                  @id @default(cuid())
+  madrasahId   String
+  jenis        JenisNotifikasiWhatsApp
+  isi          String
+  diubahOlehId String?
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
+
+  madrasah   Madrasah @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  diubahOleh User?    @relation("TemplateWhatsAppDiubahOleh", fields: [diubahOlehId], references: [id], onDelete: SetNull)
+
+  @@unique([madrasahId, jenis])
+  @@index([madrasahId])
+}
+
+model AntreanNotifikasiWhatsApp {
+  id               String                  @id @default(cuid())
+  madrasahId       String
+  jenis            JenisNotifikasiWhatsApp
+  status           StatusAntreanWhatsApp   @default(MENUNGGU)
+  // Penerima: salah satu dari siswa/wali/pendaftar; nama + nomor adalah
+  // snapshot saat antrean dibuat agar riwayat tidak berubah bila data
+  // kontak kemudian diedit. Nomor selalu ternormalisasi format 628...
+  namaPenerima     String
+  nomorWhatsApp    String
+  isiPesan         String
+  siswaId          String?
+  waliMuridId      String?
+  pendaftarPPDBId  String?
+  rombelId         String?
+  tagihanId        String?
+  pembayaranId     String?
+  pengumumanId     String?
+  tanggalReferensi DateTime?               @db.Date
+  dibuatOlehId     String?
+  ditandaiOlehId   String?
+  ditandaiAt       DateTime?
+  catatanGagal     String?
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+
+  madrasah      Madrasah       @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  siswa         Siswa?         @relation(fields: [siswaId], references: [id], onDelete: SetNull)
+  waliMurid     WaliMurid?     @relation(fields: [waliMuridId], references: [id], onDelete: SetNull)
+  pendaftarPPDB PendaftarPPDB? @relation(fields: [pendaftarPPDBId], references: [id], onDelete: SetNull)
+  rombel        Rombel?        @relation(fields: [rombelId], references: [id], onDelete: SetNull)
+  tagihan       Tagihan?       @relation(fields: [tagihanId], references: [id], onDelete: SetNull)
+  pembayaran    Pembayaran?    @relation(fields: [pembayaranId], references: [id], onDelete: SetNull)
+  pengumuman    Pengumuman?    @relation(fields: [pengumumanId], references: [id], onDelete: SetNull)
+  dibuatOleh    User?          @relation("AntreanWhatsAppDibuatOleh", fields: [dibuatOlehId], references: [id], onDelete: SetNull)
+  ditandaiOleh  User?          @relation("AntreanWhatsAppDitandaiOleh", fields: [ditandaiOlehId], references: [id], onDelete: SetNull)
+
+  @@index([madrasahId, status, createdAt])
+  @@index([madrasahId, jenis, status])
+  @@index([madrasahId, rombelId, status])
+  @@index([siswaId])
+  @@index([tagihanId])
+  @@index([pendaftarPPDBId])
+}
+
+// Payment SPP DEMO/manual: BUKAN payment gateway dan tidak memindahkan
+// uang sungguhan. Wali/siswa mengajukan pembayaran (transfer manual,
+// QRIS demo, VA demo — kode simulasi berlabel DEMO), lalu Bendahara/
+// Admin/Kepala menyetujui atau menolak. Persetujuan membuat Pembayaran
+// sah + kwitansi + kas secara atomik. Integrasi gateway sungguhan
+// (API key, webhook, rekonsiliasi) adalah tahap berikutnya.
+enum MetodePengajuanPembayaran {
+  TRANSFER_MANUAL
+  QRIS_DEMO
+  VA_DEMO
+}
+
+enum StatusPengajuanPembayaran {
+  MENUNGGU
+  DISETUJUI
+  DITOLAK
+}
+
+model PengajuanPembayaran {
+  id             String                    @id @default(cuid())
+  madrasahId     String
+  tagihanId      String
+  siswaId        String
+  pengajuUserId  String
+  nominal        Int
+  metode         MetodePengajuanPembayaran
+  // Kode simulasi QRIS/VA demo (berlabel DEMO, bukan kode bayar nyata).
+  kodeDemo       String?
+  catatanPengaju String?
+  buktiBerkasId  String?                   @unique
+  status         StatusPengajuanPembayaran @default(MENUNGGU)
+  peninjauId     String?
+  ditinjauAt     DateTime?
+  alasanTolak    String?
+  // Pembayaran sah hasil persetujuan (kwitansi existing).
+  pembayaranId   String?                   @unique
+  createdAt      DateTime                  @default(now())
+  updatedAt      DateTime                  @updatedAt
+
+  madrasah    Madrasah    @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  tagihan     Tagihan     @relation(fields: [tagihanId], references: [id], onDelete: Restrict)
+  siswa       Siswa       @relation(fields: [siswaId], references: [id], onDelete: Restrict)
+  pengaju     User        @relation("PengajuanPembayaranPengaju", fields: [pengajuUserId], references: [id], onDelete: Restrict)
+  peninjau    User?       @relation("PengajuanPembayaranPeninjau", fields: [peninjauId], references: [id], onDelete: SetNull)
+  buktiBerkas Berkas?     @relation(fields: [buktiBerkasId], references: [id], onDelete: SetNull)
+  pembayaran  Pembayaran? @relation(fields: [pembayaranId], references: [id], onDelete: SetNull)
+
+  @@index([madrasahId, status, createdAt])
+  @@index([madrasahId, siswaId])
+  @@index([tagihanId, status])
 }

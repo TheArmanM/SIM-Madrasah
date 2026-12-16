@@ -65,6 +65,18 @@ const GRUP_STAF: { judul: string; items: MenuItem[] }[] = [
         fitur: "LANDING_PAGE_MADRASAH",
         roles: ["ADMIN_MADRASAH", "KEPALA_MADRASAH"],
       },
+      {
+        href: "/notifikasi-whatsapp",
+        label: "Notifikasi WhatsApp",
+        fitur: "NOTIFIKASI_WHATSAPP",
+        roles: ["ADMIN_MADRASAH", "KEPALA_MADRASAH", "TATA_USAHA", "BENDAHARA"],
+      },
+      {
+        href: "/keuangan/pembayaran-demo",
+        label: "Pembayaran SPP Demo",
+        fitur: "PAYMENT_GATEWAY_SPP",
+        roles: ["BENDAHARA", "ADMIN_MADRASAH", "KEPALA_MADRASAH"],
+      },
     ],
   },
   {

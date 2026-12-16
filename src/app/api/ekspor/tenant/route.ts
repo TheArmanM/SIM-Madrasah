@@ -56,6 +56,9 @@ export async function GET(): Promise<Response> {
     fiturTambahan,
     berkas,
     landingMadrasah,
+    antreanWhatsApp,
+    templateWhatsApp,
+    pengajuanPembayaran,
     auditLogs,
   ] = await Promise.all([
     prisma.madrasah.findUnique({ where: { id: madrasahId } }),
@@ -113,6 +116,9 @@ export async function GET(): Promise<Response> {
       where: { madrasahId },
       include: { galeri: true },
     }),
+    prisma.antreanNotifikasiWhatsApp.findMany({ where }),
+    prisma.templatePesanWhatsApp.findMany({ where }),
+    prisma.pengajuanPembayaran.findMany({ where }),
     prisma.auditLog.findMany({ where, orderBy: { createdAt: "asc" } }),
   ]);
 
@@ -161,6 +167,9 @@ export async function GET(): Promise<Response> {
     fiturTambahan,
     berkas,
     landingMadrasah,
+    antreanWhatsApp,
+    templateWhatsApp,
+    pengajuanPembayaran,
     auditLogs,
   };
 

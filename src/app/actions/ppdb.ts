@@ -9,6 +9,11 @@ import { catatAudit } from "@/lib/audit";
 import { parseTanggal, tanggalHariIni } from "@/lib/kegiatan";
 import { STATUS_PENDAFTAR_LIST, STATUS_PENGISI_KUOTA } from "@/lib/ppdb";
 import { notifikasiUntukRole } from "@/lib/notifikasi";
+import { normalisasiNomorWhatsApp } from "@/lib/whatsapp";
+import {
+  buatAntreanPpdbDiterima,
+  whatsappAktif,
+} from "@/lib/antrean-whatsapp";
 
 // Tahap 4 PPDB: admin & tata usaha menulis, kepala madrasah melihat.
 // Pendaftaran publik divalidasi dari slug madrasah, bukan madrasahId input.
@@ -162,8 +167,9 @@ export async function daftarPPDBPublik(
   if (!nama || !namaWali || !teleponWali) {
     gagal(path, "Nama calon siswa, nama wali, dan telepon wali wajib diisi.");
   }
-  if (teleponWali.replace(/\D/g, "").length < 9) {
-    gagal(path, "Nomor telepon wali tidak valid.");
+  const noWhatsAppWali = normalisasiNomorWhatsApp(teleponWali);
+  if (!noWhatsAppWali) {
+    gagal(path, "Nomor telepon/WhatsApp wali tidak valid. Gunakan format 08... atau +62 8...");
   }
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     gagal(path, "Alamat email tidak valid.");
@@ -218,6 +224,7 @@ export async function daftarPPDBPublik(
           asalSekolah: teksOpsional(formData, "asalSekolah"),
           namaWali,
           teleponWali,
+          noWhatsAppWali,
           email,
           alamat: teksOpsional(formData, "alamat"),
         },
@@ -297,7 +304,17 @@ export async function perbaruiPendaftarPPDB(
     }
   }
 
+  const teleponWaliBaru = teksOpsional(formData, "teleponWali");
+  const noWhatsAppWaliBaru = teleponWaliBaru
+    ? normalisasiNomorWhatsApp(teleponWaliBaru)
+    : null;
+  if (teleponWaliBaru && !noWhatsAppWaliBaru) {
+    gagal(path, "Nomor telepon/WhatsApp wali tidak valid. Gunakan format 08... atau +62 8...");
+  }
   const dataBerkas = {
+    ...(teleponWaliBaru
+      ? { teleponWali: teleponWaliBaru, noWhatsAppWali: noWhatsAppWaliBaru }
+      : {}),
     berkasKk: formData.get("berkasKk") === "on",
     berkasAkta: formData.get("berkasAkta") === "on",
     berkasIjazah: formData.get("berkasIjazah") === "on",
@@ -326,6 +343,9 @@ export async function perbaruiPendaftarPPDB(
             jenisKelamin: pendaftar.jenisKelamin,
             alamat: pendaftar.alamat,
             telepon: pendaftar.teleponWali,
+            noWhatsApp:
+              pendaftar.noWhatsAppWali ??
+              normalisasiNomorWhatsApp(pendaftar.teleponWali),
           },
         }));
       siswaId = siswa.id;
@@ -339,6 +359,9 @@ export async function perbaruiPendaftarPPDB(
             siswaId: siswa.id,
             nama: pendaftar.namaWali,
             telepon: pendaftar.teleponWali,
+            noWhatsApp:
+              pendaftar.noWhatsAppWali ??
+              normalisasiNomorWhatsApp(pendaftar.teleponWali),
             email: pendaftar.email,
             alamat: pendaftar.alamat,
           },
@@ -394,6 +417,20 @@ export async function perbaruiPendaftarPPDB(
         tautan: `/ppdb/${pendaftar.id}`,
       },
     });
+  }
+  // Antrean WhatsApp PPDB diterima bila add-on WA aktif (best effort).
+  if (masukKuota && !sudahTerhitung) {
+    try {
+      if (await whatsappAktif(prisma, madrasahId)) {
+        await buatAntreanPpdbDiterima(prisma, {
+          madrasahId,
+          pendaftarId: pendaftar.id,
+          dibuatOlehId: session.userId,
+        });
+      }
+    } catch {
+      // Abaikan: status PPDB sudah tersimpan.
+    }
   }
   revalidatePath("/ppdb");
   selesai(
