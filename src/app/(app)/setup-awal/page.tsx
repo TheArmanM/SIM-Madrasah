@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { requireSession, validasiTenant } from "@/lib/auth";
 import { setupAwalOperatorDemo } from "@/app/actions/setup-awal";
-import { PasswordGenerator } from "@/components/password-generator";
+import { SetupPasswordPair } from "@/components/password-generator";
 import {
   DEMO_SLUG,
   EMAIL_ADMIN_DEMO,
@@ -176,32 +176,12 @@ export default async function SetupAwalPage({
                       className={inputClass}
                     />
                   </Field>
-                  <Field label="Kata Sandi Operator (minimal 12 karakter)">
-                    <input
-                      id="passwordOperator"
-                      name="passwordOperator"
-                      type="password"
-                      required
-                      minLength={12}
-                      autoComplete="new-password"
-                      className={inputClass}
-                    />
-                  </Field>
-                  <Field label="Konfirmasi Kata Sandi Operator">
-                    <input
-                      id="konfirmasiOperator"
-                      name="konfirmasiOperator"
-                      type="password"
-                      required
-                      minLength={12}
-                      autoComplete="new-password"
-                      className={inputClass}
-                    />
-                  </Field>
-                  <PasswordGenerator
-                    fieldId="passwordOperator"
-                    konfirmasiId="konfirmasiOperator"
-                    label="Operator"
+                  <SetupPasswordPair
+                    label="Kata Sandi Operator (minimal 12 karakter)"
+                    labelKonfirmasi="Konfirmasi Kata Sandi Operator"
+                    name="passwordOperator"
+                    konfirmasiName="konfirmasiOperator"
+                    generatorLabel="Operator"
                   />
                 </>
               ) : (
@@ -234,32 +214,12 @@ export default async function SetupAwalPage({
                     Kuat. Gunakan kata
                     sandi yang berbeda dari kata sandi operator.
                   </p>
-                  <Field label="Kata Sandi Admin Demo (minimal 12 karakter)">
-                    <input
-                      id="passwordAdminDemo"
-                      name="passwordAdminDemo"
-                      type="password"
-                      required
-                      minLength={12}
-                      autoComplete="new-password"
-                      className={inputClass}
-                    />
-                  </Field>
-                  <Field label="Konfirmasi Kata Sandi Admin Demo">
-                    <input
-                      id="konfirmasiAdminDemo"
-                      name="konfirmasiAdminDemo"
-                      type="password"
-                      required
-                      minLength={12}
-                      autoComplete="new-password"
-                      className={inputClass}
-                    />
-                  </Field>
-                  <PasswordGenerator
-                    fieldId="passwordAdminDemo"
-                    konfirmasiId="konfirmasiAdminDemo"
-                    label="Admin Demo"
+                  <SetupPasswordPair
+                    label="Kata Sandi Admin Demo (minimal 12 karakter)"
+                    labelKonfirmasi="Konfirmasi Kata Sandi Admin Demo"
+                    name="passwordAdminDemo"
+                    konfirmasiName="konfirmasiAdminDemo"
+                    generatorLabel="Admin Demo"
                   />
                 </>
               ) : null}
