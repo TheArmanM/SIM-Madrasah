@@ -81,6 +81,8 @@ model User {
   templateWhatsAppDiubah     TemplatePesanWhatsApp[]     @relation("TemplateWhatsAppDiubahOleh")
   pengajuanPembayaran        PengajuanPembayaran[]       @relation("PengajuanPembayaranPengaju")
   pengajuanDitinjau          PengajuanPembayaran[]       @relation("PengajuanPembayaranPeninjau")
+  domainDiajukan             DomainKhususMadrasah[]      @relation("DomainKhususDiajukanOleh")
+  domainDitinjau             DomainKhususMadrasah[]      @relation("DomainKhususDitinjauOleh")
 }
 
 enum StatusLangganan {
@@ -154,6 +156,7 @@ model Madrasah {
   antreanWhatsApp     AntreanNotifikasiWhatsApp[]
   templateWhatsApp    TemplatePesanWhatsApp[]
   pengajuanPembayaran PengajuanPembayaran[]
+  domainKhusus        DomainKhususMadrasah[]
   hapusDimintaOleh    User?                       @relation("PenghapusanMadrasahDimintaOleh", fields: [hapusDimintaOlehId], references: [id], onDelete: SetNull)
 }
 
@@ -1452,4 +1455,53 @@ model PengajuanPembayaran {
   @@index([madrasahId, status, createdAt])
   @@index([madrasahId, siswaId])
   @@index([tagihanId, status])
+}
+
+// --- Add-on Tahap 3: Domain Khusus (fondasi aman) ---
+//
+// Admin/Kepala tenant mengajukan domain milik madrasah sendiri,
+// membuktikan kepemilikan lewat record DNS TXT
+// _sim-madrasah-verify.<domain>, lalu operator platform memverifikasi
+// (hanya bila TXT cocok saat diperiksa server-side), menolak, atau
+// menonaktifkan. Operator tidak mengubah isi landing.
+//
+// Domain terverifikasi belum otomatis melayani pengunjung: operator
+// masih harus menambahkan domain secara manual sebagai custom domain
+// di project Vercel dan mengaktifkan routing host lewat env
+// DOMAIN_KHUSUS_ROUTING=1 (src/proxy.ts + src/lib/routing-domain.ts).
+// Token verifikasi adalah nilai TXT publik di DNS pemilik domain,
+// bukan rahasia; hanya ditampilkan ke Admin/Kepala tenant pemilik
+// dan operator, dan tidak ditulis ke audit log.
+enum StatusDomainKhusus {
+  DIAJUKAN
+  MENUNGGU_DNS
+  TERVERIFIKASI
+  DITOLAK
+  NONAKTIF
+}
+
+model DomainKhususMadrasah {
+  id               String             @id @default(cuid())
+  madrasahId       String
+  // Ternormalisasi: huruf kecil, punycode untuk nama internasional,
+  // tanpa skema/port/path. Unik di seluruh platform.
+  domain           String             @unique
+  tokenVerifikasi  String
+  status           StatusDomainKhusus @default(DIAJUKAN)
+  verifiedAt       DateTime?
+  catatan          String?
+  diajukanOlehId   String?
+  ditinjauOlehId   String?
+  ditinjauAt       DateTime?
+  terakhirDicekAt  DateTime?
+  hasilCekTerakhir String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  madrasah     Madrasah @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  diajukanOleh User?    @relation("DomainKhususDiajukanOleh", fields: [diajukanOlehId], references: [id], onDelete: SetNull)
+  ditinjauOleh User?    @relation("DomainKhususDitinjauOleh", fields: [ditinjauOlehId], references: [id], onDelete: SetNull)
+
+  @@index([madrasahId, status, createdAt])
+  @@index([status])
 }

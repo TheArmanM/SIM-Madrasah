@@ -302,6 +302,66 @@ ekspor CSV.
   migrasi mengaktifkannya di tenant demo yang sudah ada dan generator
   demo/seed idempoten tanpa menggandakan contoh yang sudah ditinjau.
 
+**Add-on Tahap 3 — Domain Khusus (fondasi aman) selesai:**
+
+- Domain Khusus (`/domain-khusus` untuk Admin/Kepala, entitlement
+  `DOMAIN_KHUSUS`): Admin/Kepala tenant mengajukan domain milik
+  madrasah sendiri (mis. `.sch.id`); operator platform juga dapat
+  mencatat domain tenant dari panel **Kelola** di Konsol Operator.
+  Domain dinormalisasi server (huruf kecil, punycode untuk nama
+  internasional, tanpa skema/port/path), unik di seluruh platform,
+  maksimal 3 domain aktif per tenant; domain platform beserta
+  subdomainnya dan alamat `*.vercel.app` ditolak. Status:
+  `DIAJUKAN` → `MENUNGGU_DNS` → `TERVERIFIKASI` / `DITOLAK` /
+  `NONAKTIF`, lengkap dengan catatan peninjauan, siapa mengajukan/
+  meninjau, dan riwayat pemeriksaan DNS terakhir.
+- Bukti kepemilikan lewat DNS TXT: halaman tenant dan panel operator
+  menampilkan instruksi record TXT `_sim-madrasah-verify.<domain>`
+  berisi token verifikasi (nilai TXT publik di DNS pemilik domain,
+  hanya ditampilkan ke Admin/Kepala tenant pemilik dan operator,
+  tidak ditulis ke audit log). Tombol **Periksa DNS** memeriksa
+  record itu server-side (`node:dns` `resolveTxt`, batas waktu 5
+  detik, kegagalan dijawab pesan aman). Operator memverifikasi hanya
+  bila TXT cocok saat diperiksa ulang pada saat verifikasi dan wajib
+  mengisi catatan; penolakan/penonaktifan juga wajib beralasan.
+  Operator tidak mengubah isi landing; operator bantuan tidak
+  mengelola domain.
+- **Batas fondasi (jujur): domain terverifikasi belum otomatis
+  melayani pengunjung.** Tiga langkah masih manual: (1) operator
+  menambahkan domain sebagai custom domain di project Vercel —
+  tanpa ini host tidak pernah sampai ke aplikasi; (2) pemilik domain
+  memasang target CNAME (subdomain) / A (domain utama) persis seperti
+  yang dikonfirmasi operator dari Vercel (jangan memasang CNAME/A
+  sebelum target itu diberikan); (3) operator mengaktifkan routing
+  host dengan env `DOMAIN_KHUSUS_ROUTING=1`. Routing (`src/proxy.ts`,
+  hanya alamat `/` dan `/ppdb`) memetakan host terverifikasi +
+  entitlement aktif + landing `TERBIT` ke `/madrasah/<slug>` dan
+  `/ppdb/<slug>`; domain utama `sim-madrasah.my.id`, `app.`, `www.`,
+  dan `*.vercel.app` tidak pernah diubah, host tak dikenal/tidak
+  terverifikasi diteruskan apa adanya tanpa membocorkan tenant.
+  Selama langkah manual itu belum lengkap, alamat publik yang
+  berlaku tetap `/madrasah/<slug>` (subdomain wildcard
+  `<slug>.sim-madrasah.my.id` juga belum aktif).
+- Tiga tenant demo (MI/MTs/MA) entitlement Domain Khusus aktif
+  dengan status siap diajukan; tidak ada domain contoh palsu —
+  demo tidak mengklaim domain milik siapa pun.
+
+**Ringkasan kelima add-on (status jujur):**
+
+| Add-on | Status | Batas yang harus diketahui pembeli |
+| --- | --- | --- |
+| Upload Berkas & Foto | Live | Penyimpanan database terbatas: maks 2 MiB/berkas, kuota 50 MiB + 300 berkas/tenant; object storage menyusul bila volume tumbuh |
+| Landing Page Madrasah | Live | Publik di `/madrasah/<slug>`; subdomain wildcard `<slug>.sim-madrasah.my.id` belum aktif |
+| Notifikasi WhatsApp | Live (manual) | Antrean + tautan `wa.me`, petugas mengirim dan menandai terkirim/gagal manual; bukan WhatsApp Business API Meta, bukan pengiriman massal otomatis |
+| Payment Gateway SPP | Demo/manual | Pengajuan portal + persetujuan bendahara, QRIS/VA simulasi berlabel DEMO; bukan gateway sungguhan, tidak ada uang berpindah lewat aplikasi |
+| Domain Khusus | Fondasi | Pengajuan + verifikasi DNS TXT + peninjauan operator berjalan; domain melayani pengunjung hanya setelah custom domain manual di Vercel + DNS CNAME/A pemilik + routing host diaktifkan operator |
+
+Katalog fitur di Konsol Operator menampilkan kelima add-on ini
+(semua `tersedia`) dengan deskripsi berlabel demo/manual/fondasi
+seperti tabel di atas, dan operator mengaktifkan/menonaktifkannya
+per tenant lewat entitlement.
+
+
 ## Deploy
 
 Produksi berjalan di Vercel + Neon PostgreSQL (region Singapore).
@@ -315,6 +375,9 @@ pernah masuk repository):
 - `DATABASE_URL` — connection string Neon pooled (host `-pooler`)
 - `DIRECT_URL` — connection string Neon langsung (untuk migrasi)
 - `AUTH_SECRET` — teks acak minimal 32 karakter
+- `DOMAIN_KHUSUS_ROUTING` — opsional; isi `1` hanya setelah operator
+  menambahkan custom domain tenant secara manual di project Vercel
+  (kosong/`0` = routing host domain khusus mati)
 
 Build command di Vercel:
 
@@ -335,7 +398,12 @@ Push ke branch `main` memicu deploy otomatis termasuk migrasi database.
   menunggu WhatsApp Business API resmi. Email gateway belum ada.
 - Penyimpanan berkas masih mode database terbatas (2 MiB/berkas,
   50 MiB/tenant); object storage khusus menyusul bila volume tumbuh.
-- Subdomain/domain khusus per madrasah belum aktif; landing publik
+- Domain khusus masih fondasi: pengajuan + verifikasi DNS TXT +
+  peninjauan operator berjalan, tetapi domain tenant baru melayani
+  pengunjung setelah operator menambahkan custom domain manual di
+  Vercel, pemilik domain memasang CNAME/A sesuai target Vercel, dan
+  routing host diaktifkan (`DOMAIN_KHUSUS_ROUTING=1`). Subdomain
+  wildcard `<slug>.sim-madrasah.my.id` belum aktif; landing publik
   memakai `/madrasah/<slug>`.
 - Belum ada integrasi EMIS Kemenag (umumnya lewat ekspor/impor berkas;
   ekspor CSV siswa/nilai/tagihan sudah tersedia sebagai modal awal).

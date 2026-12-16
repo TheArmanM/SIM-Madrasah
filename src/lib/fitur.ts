@@ -48,20 +48,24 @@ export const KATALOG_FITUR_TAMBAHAN: FiturTambahan[] = [
   {
     kode: "LANDING_PAGE_MADRASAH",
     nama: "Landing Page Madrasah",
-    deskripsi: "Halaman publik profil madrasah dengan tombol PPDB.",
+    deskripsi:
+      "Halaman publik profil madrasah di /madrasah/<slug> dengan tombol PPDB (Admin edit + ajukan, Kepala setujui). Subdomain wildcard belum aktif.",
     tersedia: true,
     href: "/landing",
   },
   {
     kode: "DOMAIN_KHUSUS",
-    nama: "Domain Khusus",
-    deskripsi: "Alamat domain milik madrasah sendiri (mis. .sch.id).",
-    tersedia: false,
+    nama: "Domain Khusus (Fondasi)",
+    deskripsi:
+      "Pengajuan domain milik madrasah sendiri (mis. .sch.id) dengan bukti kepemilikan DNS TXT dan verifikasi operator. Fondasi: domain baru melayani pengunjung setelah custom domain ditambahkan manual di Vercel dan routing host diaktifkan operator.",
+    tersedia: true,
+    href: "/domain-khusus",
   },
   {
     kode: "UPLOAD_BERKAS",
     nama: "Upload Berkas & Foto",
-    deskripsi: "Unggah berkas PPDB, foto, dan arsip surat.",
+    deskripsi:
+      "Unggah berkas PPDB, foto, dan arsip surat. Penyimpanan database terbatas: maks 2 MiB per berkas, kuota 50 MiB per madrasah.",
     tersedia: true,
     href: "/berkas",
   },

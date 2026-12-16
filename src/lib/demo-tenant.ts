@@ -238,7 +238,8 @@ export async function siapkanTenantDemo(
 
   // Tenant demo: modul tambahan aktif agar dapat didemokan, termasuk
   // add-on Upload Berkas & Foto, Landing Page Madrasah, Notifikasi
-  // WhatsApp tanpa API, dan Payment SPP demo/manual.
+  // WhatsApp tanpa API, Payment SPP demo/manual, dan Domain Khusus
+  // (fondasi pengajuan; tanpa baris domain contoh palsu).
   for (const kode of [
     "PERPUSTAKAAN",
     "INVENTARIS",
@@ -247,6 +248,7 @@ export async function siapkanTenantDemo(
     "LANDING_PAGE_MADRASAH",
     "NOTIFIKASI_WHATSAPP",
     "PAYMENT_GATEWAY_SPP",
+    "DOMAIN_KHUSUS",
   ]) {
     await db.madrasahFitur.upsert({
       where: { madrasahId_kode: { madrasahId: madrasah.id, kode } },

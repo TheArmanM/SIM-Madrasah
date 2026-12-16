@@ -66,6 +66,12 @@ const GRUP_STAF: { judul: string; items: MenuItem[] }[] = [
         roles: ["ADMIN_MADRASAH", "KEPALA_MADRASAH"],
       },
       {
+        href: "/domain-khusus",
+        label: "Domain Khusus",
+        fitur: "DOMAIN_KHUSUS",
+        roles: ["ADMIN_MADRASAH", "KEPALA_MADRASAH"],
+      },
+      {
         href: "/notifikasi-whatsapp",
         label: "Notifikasi WhatsApp",
         fitur: "NOTIFIKASI_WHATSAPP",

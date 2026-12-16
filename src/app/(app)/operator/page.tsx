@@ -11,6 +11,17 @@ import {
   ubahStatusLangganan,
 } from "@/app/actions/hybrid";
 import { FITUR_INTI, KATALOG_FITUR_TAMBAHAN } from "@/lib/fitur";
+import {
+  STATUS_DOMAIN_LABEL,
+  namaRecordTxt,
+} from "@/lib/domain-khusus";
+import {
+  catatDomainKhususOperator,
+  nonaktifkanDomainOperator,
+  periksaDnsDomainOperator,
+  tolakDomainOperator,
+  verifikasiDomainOperator,
+} from "@/app/actions/domain-khusus";
 import { JENJANG_STANDAR } from "@/lib/jenjang";
 import {
   buttonClass,
@@ -44,6 +55,13 @@ export default async function OperatorPage({
       orderBy: { createdAt: "desc" },
       include: {
         fiturTambahan: { where: { isAktif: true }, select: { kode: true } },
+        domainKhusus: {
+          orderBy: { createdAt: "desc" },
+          include: {
+            diajukanOleh: { select: { nama: true } },
+            ditinjauOleh: { select: { nama: true } },
+          },
+        },
         jenjang: {
           where: { deletedAt: null },
           orderBy: { urutan: "asc" },
@@ -343,7 +361,7 @@ export default async function OperatorPage({
                                   name="aktif"
                                   value={aktif ? "0" : "1"}
                                 />
-                                <span className="text-slate-700">
+                                <span className="min-w-0 text-slate-700">
                                   {f.nama}
                                   {!f.tersedia ? (
                                     <span className="text-slate-400">
@@ -351,6 +369,9 @@ export default async function OperatorPage({
                                       (belum tersedia)
                                     </span>
                                   ) : null}
+                                  <span className="block text-[11px] leading-4 text-slate-500">
+                                    {f.deskripsi}
+                                  </span>
                                 </span>
                                 <button
                                   type="submit"
@@ -365,6 +386,197 @@ export default async function OperatorPage({
                               </form>
                             );
                           })}
+                        </div>
+
+
+                        <div className="space-y-3 rounded-xl border border-emerald-100 bg-white/70 p-3 md:col-span-3">
+                          <p className="text-xs font-bold uppercase tracking-wide text-slate-600">
+                            Domain Khusus (Fondasi)
+                          </p>
+                          <p className="text-xs leading-5 text-slate-500">
+                            Operator mencatat domain tenant dan
+                            memverifikasi bukti kepemilikan DNS TXT;
+                            operator tidak mengubah isi landing. Domain
+                            terverifikasi belum melayani pengunjung sampai
+                            ditambahkan manual sebagai custom domain di
+                            project Vercel, target CNAME/A dipasang pemilik
+                            domain, dan routing host diaktifkan
+                            (DOMAIN_KHUSUS_ROUTING=1).
+                          </p>
+                          {m.domainKhusus.length === 0 ? (
+                            <p className="text-sm text-slate-600">
+                              Belum ada domain diajukan —{" "}
+                              {m.fiturTambahan.some(
+                                (x) => x.kode === "DOMAIN_KHUSUS",
+                              )
+                                ? "entitlement aktif, siap diajukan Admin/Kepala tenant atau dicatat operator di bawah."
+                                : "aktifkan entitlement Domain Khusus di atas agar tenant dapat mengajukan."}
+                            </p>
+                          ) : (
+                            <ul className="space-y-3">
+                              {m.domainKhusus.map((d) => (
+                                <li
+                                  key={d.id}
+                                  className="rounded-xl border border-slate-200 bg-white p-3"
+                                >
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <span className="min-w-0 break-all font-semibold text-emerald-950">
+                                      {d.domain}
+                                    </span>
+                                    <StatusBadge>
+                                      {STATUS_DOMAIN_LABEL[d.status]}
+                                    </StatusBadge>
+                                  </div>
+                                  <p className="mt-1 text-xs leading-5 text-slate-500">
+                                    Diajukan
+                                    {d.diajukanOleh?.nama
+                                      ? ` oleh ${d.diajukanOleh.nama}`
+                                      : ""}{" "}
+                                    · {formatTanggal(d.createdAt)}
+                                    {d.verifiedAt
+                                      ? ` · Terverifikasi ${formatTanggal(d.verifiedAt)}`
+                                      : ""}
+                                    {d.ditinjauOleh?.nama
+                                      ? ` · Ditinjau ${d.ditinjauOleh.nama}`
+                                      : ""}
+                                  </p>
+                                  {d.catatan ? (
+                                    <p className="mt-1 text-xs leading-5 text-slate-600">
+                                      Catatan: {d.catatan}
+                                    </p>
+                                  ) : null}
+                                  {d.hasilCekTerakhir ? (
+                                    <p className="mt-1 text-xs leading-5 text-slate-600">
+                                      Cek DNS terakhir: {d.hasilCekTerakhir}
+                                    </p>
+                                  ) : null}
+                                  <code className="mt-2 block select-text break-all rounded-lg bg-slate-50 px-2.5 py-2 font-mono text-[11px] leading-5 text-slate-700">
+                                    TXT {namaRecordTxt(d.domain)}
+                                    <br />
+                                    {d.tokenVerifikasi}
+                                  </code>
+                                  {d.status !== "DITOLAK" &&
+                                  d.status !== "NONAKTIF" ? (
+                                    <div className="mt-2.5 flex flex-wrap items-end gap-2">
+                                      <form action={periksaDnsDomainOperator}>
+                                        <input
+                                          type="hidden"
+                                          name="domainId"
+                                          value={d.id}
+                                        />
+                                        <button
+                                          type="submit"
+                                          className="min-h-10 rounded-lg border border-emerald-700 px-3 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-50"
+                                        >
+                                          Periksa DNS
+                                        </button>
+                                      </form>
+                                      {d.status !== "TERVERIFIKASI" ? (
+                                        <>
+                                          <form
+                                            action={verifikasiDomainOperator}
+                                            className="flex flex-wrap items-end gap-2"
+                                          >
+                                            <input
+                                              type="hidden"
+                                              name="domainId"
+                                              value={d.id}
+                                            />
+                                            <input
+                                              name="catatan"
+                                              required
+                                              placeholder="Catatan verifikasi (wajib)"
+                                              aria-label={`Catatan verifikasi ${d.domain}`}
+                                              className={`${inputClass} !w-56 py-1.5 text-sm`}
+                                            />
+                                            <button
+                                              type="submit"
+                                              className="min-h-10 rounded-lg bg-emerald-800 px-3 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                                            >
+                                              Verifikasi (TXT harus cocok)
+                                            </button>
+                                          </form>
+                                          <form
+                                            action={tolakDomainOperator}
+                                            className="flex flex-wrap items-end gap-2"
+                                          >
+                                            <input
+                                              type="hidden"
+                                              name="domainId"
+                                              value={d.id}
+                                            />
+                                            <input
+                                              name="catatan"
+                                              required
+                                              placeholder="Alasan tolak (wajib)"
+                                              aria-label={`Alasan tolak ${d.domain}`}
+                                              className={`${inputClass} !w-48 py-1.5 text-sm`}
+                                            />
+                                            <button
+                                              type="submit"
+                                              className="min-h-10 rounded-lg bg-red-700 px-3 text-sm font-semibold text-white transition hover:bg-red-600"
+                                            >
+                                              Tolak
+                                            </button>
+                                          </form>
+                                        </>
+                                      ) : null}
+                                      <form
+                                        action={nonaktifkanDomainOperator}
+                                        className="flex flex-wrap items-end gap-2"
+                                      >
+                                        <input
+                                          type="hidden"
+                                          name="domainId"
+                                          value={d.id}
+                                        />
+                                        <input
+                                          name="catatan"
+                                          required
+                                          placeholder="Catatan nonaktif (wajib)"
+                                          aria-label={`Catatan nonaktif ${d.domain}`}
+                                          className={`${inputClass} !w-48 py-1.5 text-sm`}
+                                        />
+                                        <button
+                                          type="submit"
+                                          className="min-h-10 rounded-lg bg-slate-600 px-3 text-sm font-semibold text-white transition hover:bg-slate-500"
+                                        >
+                                          Nonaktifkan
+                                        </button>
+                                      </form>
+                                    </div>
+                                  ) : null}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                          {m.fiturTambahan.some(
+                            (x) => x.kode === "DOMAIN_KHUSUS",
+                          ) ? (
+                            <form
+                              action={catatDomainKhususOperator}
+                              className="flex flex-wrap items-end gap-2"
+                            >
+                              <input
+                                type="hidden"
+                                name="madrasahId"
+                                value={m.id}
+                              />
+                              <input
+                                name="domain"
+                                required
+                                placeholder="Catat domain tenant, mis. mtscontoh.sch.id"
+                                aria-label={`Catat domain khusus ${m.nama}`}
+                                className={`${inputClass} min-w-0 flex-1 py-1.5 text-sm`}
+                              />
+                              <button
+                                type="submit"
+                                className="min-h-10 shrink-0 rounded-lg bg-emerald-800 px-3 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                              >
+                                Catat Domain
+                              </button>
+                            </form>
+                          ) : null}
                         </div>
 
                         {m.hapusTerjadwalAt && m.hapusTerjadwalAt <= sekarang ? (
