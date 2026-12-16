@@ -16,16 +16,13 @@ import {
   buttonClass,
   Card,
   Field,
-  EmptyRow,
   ErrorBanner,
   inputClass,
   PageTitle,
   StatusBadge,
   SuccessBanner,
-  tableClass,
-  tdClass,
-  thClass,
 } from "@/components/ui";
+import { SalinTautanPPDB } from "@/components/salin-tautan";
 
 /**
  * Konsol Operator Platform. Operator hanya melihat daftar tenant dan
@@ -126,6 +123,289 @@ export default async function OperatorPage({
             <p className="mt-1 text-3xl font-bold text-emerald-900 tabular-nums">{k.nilai}</p>
           </Card>
         ))}
+      </div>
+
+      <div className="mt-6">
+        <Card>
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-semibold text-emerald-950">Daftar Madrasah</h2>
+            <p className="text-xs text-slate-500">
+              {madrasahList.length} madrasah · ketuk Kelola untuk status,
+              jenjang, dan fitur tambahan
+            </p>
+          </div>
+
+          {/* Kepala kolom hanya desktop; di HP tiap madrasah jadi kartu ringkas. */}
+          <div
+            aria-hidden="true"
+            className="hidden items-center gap-3 rounded-t-xl bg-emerald-50/95 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-900 lg:grid lg:grid-cols-[minmax(210px,1.6fr)_92px_84px_72px_72px_118px_104px_92px]"
+          >
+            <span>Madrasah</span>
+            <span>Jenjang</span>
+            <span>Pengguna</span>
+            <span>Siswa</span>
+            <span>Guru</span>
+            <span>Terdaftar</span>
+            <span>Status</span>
+            <span className="text-right">Aksi</span>
+          </div>
+
+          {madrasahList.length === 0 ? (
+            <p className="py-10 text-center text-sm text-slate-500">
+              Belum ada madrasah terdaftar.
+            </p>
+          ) : (
+            <ul className="divide-y divide-slate-100 lg:divide-y-0">
+              {madrasahList.map((m) => {
+                const jenjangAktif = m.jenjang
+                  .filter((j) => j.isAktif)
+                  .map((j) => j.kode);
+                const jenjangTampil = m.jenjangDikonfirmasi
+                  ? jenjangAktif
+                  : m.jenjangDiminta;
+                return (
+                  <li
+                    key={m.id}
+                    className="relative py-3 first:pt-1 lg:border-b lg:border-slate-100 lg:px-3 lg:py-2.5 lg:transition-colors lg:hover:bg-emerald-50/50"
+                  >
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1.5 pr-24 sm:pr-28 lg:grid-cols-[minmax(210px,1.6fr)_92px_84px_72px_72px_118px_104px_92px] lg:items-center lg:pr-0">
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-emerald-950">
+                          {m.nama}
+                        </p>
+                        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+                          <code className="select-text break-all font-mono">
+                            /ppdb/{m.slug}
+                          </code>
+                          <SalinTautanPPDB slug={m.slug} />
+                          {m.npsn ? <span>NPSN {m.npsn}</span> : null}
+                        </p>
+                        {m.hapusDimintaAt && m.hapusTerjadwalAt ? (
+                          <p className="mt-1 text-xs font-semibold text-red-700">
+                            Penghapusan diminta; tenggang sampai{" "}
+                            {formatTanggal(m.hapusTerjadwalAt)}.
+                          </p>
+                        ) : null}
+                      </div>
+
+                      {/* Ringkasan HP: satu baris meta, tanpa geser horizontal. */}
+                      <p className="col-span-2 text-xs leading-5 text-slate-600 lg:hidden">
+                        <span className="font-semibold text-emerald-900">
+                          {jenjangTampil.length > 0
+                            ? jenjangTampil.join(", ")
+                            : "Jenjang belum diatur"}
+                        </span>
+                        {!m.jenjangDikonfirmasi ? (
+                          <span className="font-semibold text-amber-700">
+                            {" "}
+                            (belum dikonfirmasi)
+                          </span>
+                        ) : null}{" "}
+                        · {m._count.memberships} pengguna · {m._count.siswa}{" "}
+                        siswa · {m._count.guru} guru · {m._count.rombel}{" "}
+                        rombel · {m._count.pendaftarPPDB} pendaftar PPDB ·{" "}
+                        <StatusBadge>
+                          {STATUS_LANGGANAN_LABEL[m.statusLangganan]}
+                        </StatusBadge>
+                      </p>
+
+                      <p className="hidden text-sm font-medium text-slate-800 lg:block">
+                        {jenjangTampil.length > 0
+                          ? jenjangTampil.join(", ")
+                          : "—"}
+                        {!m.jenjangDikonfirmasi ? (
+                          <span className="block text-[11px] font-semibold text-amber-700">
+                            belum dikonfirmasi
+                          </span>
+                        ) : null}
+                      </p>
+                      <p className="hidden text-sm tabular-nums text-slate-800 lg:block">
+                        {m._count.memberships}
+                      </p>
+                      <p className="hidden text-sm tabular-nums text-slate-800 lg:block">
+                        {m._count.siswa}
+                      </p>
+                      <p className="hidden text-sm tabular-nums text-slate-800 lg:block">
+                        {m._count.guru}
+                      </p>
+                      <p className="hidden text-sm text-slate-600 lg:block">
+                        {formatTanggal(m.createdAt)}
+                      </p>
+                      <p className="hidden lg:block">
+                        <StatusBadge>
+                          {STATUS_LANGGANAN_LABEL[m.statusLangganan]}
+                        </StatusBadge>
+                      </p>
+                      <span aria-hidden="true" className="hidden lg:block" />
+                    </div>
+
+                    <details className="group">
+                      <summary className="absolute right-0 top-3 flex min-h-10 w-20 cursor-pointer list-none items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50/70 px-2 text-sm font-semibold text-emerald-900 transition hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-emerald-600 sm:w-24 lg:right-3 lg:top-1/2 lg:-translate-y-1/2 group-open:lg:top-3 group-open:lg:translate-y-0 [&::-webkit-details-marker]:hidden">
+                        Kelola
+                        <span
+                          aria-hidden="true"
+                          className="ml-1 text-[10px] transition-transform group-open:rotate-180"
+                        >
+                          ▾
+                        </span>
+                      </summary>
+
+                      <div className="mt-3 grid gap-4 rounded-xl border border-emerald-100 bg-emerald-50/40 p-3 sm:p-4 md:grid-cols-3">
+                        <form action={ubahStatusLangganan} className="space-y-2">
+                          <input type="hidden" name="madrasahId" value={m.id} />
+                          <p className="text-xs font-bold uppercase tracking-wide text-slate-600">
+                            Status Langganan
+                          </p>
+                          <div className="flex items-center gap-2">
+                            <select
+                              name="status"
+                              defaultValue={m.statusLangganan}
+                              className={`${inputClass} !w-auto flex-1 py-1.5 text-sm`}
+                              aria-label={`Status langganan ${m.nama}`}
+                            >
+                              <option value="UJI_COBA">Uji Coba</option>
+                              <option value="AKTIF">Aktif</option>
+                              <option value="NONAKTIF">Nonaktif</option>
+                            </select>
+                            <button
+                              type="submit"
+                              className="min-h-10 shrink-0 rounded-lg bg-emerald-800 px-3 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                            >
+                              Simpan
+                            </button>
+                          </div>
+                          <p className="text-xs leading-5 text-slate-500">
+                            Rombel {m._count.rombel} · Pendaftar PPDB{" "}
+                            {m._count.pendaftarPPDB} · Terdaftar{" "}
+                            {formatTanggal(m.createdAt)}
+                          </p>
+                        </form>
+
+                        <form action={ubahJenjangMadrasah} className="space-y-2">
+                          <input type="hidden" name="madrasahId" value={m.id} />
+                          <p className="text-xs font-bold uppercase tracking-wide text-slate-600">
+                            Jenjang Aktif
+                            {!m.jenjangDikonfirmasi ? (
+                              <span className="ml-1 normal-case tracking-normal text-amber-700">
+                                (pengajuan pendaftaran, belum dikonfirmasi)
+                              </span>
+                            ) : null}
+                          </p>
+                          <div className="flex flex-wrap gap-x-3 gap-y-2">
+                            {JENJANG_STANDAR.map((j) => (
+                              <label
+                                key={j.kode}
+                                className="flex min-h-8 items-center gap-1.5 text-sm text-slate-700"
+                              >
+                                <input
+                                  name="jenjang"
+                                  type="checkbox"
+                                  value={j.kode}
+                                  className="h-4 w-4 accent-emerald-700"
+                                  defaultChecked={
+                                    m.jenjangDikonfirmasi
+                                      ? jenjangAktif.includes(j.kode)
+                                      : m.jenjangDiminta.includes(j.kode)
+                                  }
+                                />
+                                {j.kode}
+                              </label>
+                            ))}
+                          </div>
+                          <button
+                            type="submit"
+                            className="min-h-10 rounded-lg bg-emerald-800 px-3 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                          >
+                            {m.jenjangDikonfirmasi
+                              ? "Simpan Jenjang"
+                              : "Konfirmasi Jenjang"}
+                          </button>
+                        </form>
+
+                        <div className="space-y-1.5">
+                          <p className="text-xs font-bold uppercase tracking-wide text-slate-600">
+                            Fitur Tambahan
+                          </p>
+                          {KATALOG_FITUR_TAMBAHAN.map((f) => {
+                            const aktif = m.fiturTambahan.some(
+                              (x) => x.kode === f.kode,
+                            );
+                            return (
+                              <form
+                                key={f.kode}
+                                action={ubahFiturMadrasah}
+                                className="flex items-center justify-between gap-2 text-sm"
+                              >
+                                <input type="hidden" name="madrasahId" value={m.id} />
+                                <input type="hidden" name="kode" value={f.kode} />
+                                <input
+                                  type="hidden"
+                                  name="aktif"
+                                  value={aktif ? "0" : "1"}
+                                />
+                                <span className="text-slate-700">
+                                  {f.nama}
+                                  {!f.tersedia ? (
+                                    <span className="text-slate-400">
+                                      {" "}
+                                      (belum tersedia)
+                                    </span>
+                                  ) : null}
+                                </span>
+                                <button
+                                  type="submit"
+                                  className={`min-h-8 shrink-0 rounded-lg px-2.5 text-xs font-semibold text-white transition ${
+                                    aktif
+                                      ? "bg-emerald-700 hover:bg-emerald-600"
+                                      : "bg-slate-400 hover:bg-slate-500"
+                                  }`}
+                                >
+                                  {aktif ? "Aktif" : "Nonaktif"}
+                                </button>
+                              </form>
+                            );
+                          })}
+                        </div>
+
+                        {m.hapusTerjadwalAt && m.hapusTerjadwalAt <= sekarang ? (
+                          <form
+                            action={hapusTenantPermanen}
+                            className="space-y-2 rounded-xl border border-red-200 bg-red-50 p-3 md:col-span-3"
+                          >
+                            <input type="hidden" name="madrasahId" value={m.id} />
+                            <p className="text-xs font-bold uppercase tracking-wide text-red-800">
+                              Hapus Permanen (tenggang lewat)
+                            </p>
+                            <div className="flex flex-col gap-2 sm:flex-row">
+                              <input
+                                name="konfirmasiSlug"
+                                required
+                                placeholder={`Ketik slug: ${m.slug}`}
+                                className={`${inputClass} py-1.5 text-sm`}
+                                aria-label={`Konfirmasi slug penghapusan ${m.nama}`}
+                              />
+                              <button
+                                type="submit"
+                                className="min-h-10 shrink-0 rounded-lg bg-red-700 px-3 text-sm font-semibold text-white transition hover:bg-red-600"
+                              >
+                                Hapus Permanen
+                              </button>
+                            </div>
+                          </form>
+                        ) : null}
+                      </div>
+                    </details>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <p className="mt-3 text-xs leading-5 text-slate-500">
+            Menonaktifkan langganan tidak menghapus data. Penghapusan permanen
+            hanya tersedia untuk tenant yang meminta hapus sendiri dan masa
+            tenggang 30 harinya sudah lewat.
+          </p>
+        </Card>
       </div>
 
       <div className="mt-6">
@@ -247,181 +527,6 @@ export default async function OperatorPage({
         </Card>
       </div>
 
-      <div className="mt-6">
-        <Card>
-          <h2 className="mb-4 font-semibold text-emerald-950">Daftar Madrasah</h2>
-          <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-            <table className={tableClass}>
-              <thead>
-                <tr>
-                  <th className={thClass}>Madrasah</th>
-                  <th className={thClass}>Pengguna</th>
-                  <th className={thClass}>Siswa Aktif</th>
-                  <th className={thClass}>Guru Aktif</th>
-                  <th className={thClass}>Rombel</th>
-                  <th className={thClass}>Pendaftar PPDB</th>
-                  <th className={thClass}>Terdaftar</th>
-                  <th className={thClass}>Status Langganan</th>
-                </tr>
-              </thead>
-              <tbody>
-                {madrasahList.length === 0 ? (
-                  <EmptyRow colSpan={8} text="Belum ada madrasah terdaftar." />
-                ) : (
-                  madrasahList.map((m) => (
-                    <tr key={m.id}>
-                      <td className={tdClass}>
-                        <span className="font-medium">{m.nama}</span>
-                        <span className="block text-xs text-slate-500">
-                          /ppdb/{m.slug}
-                          {m.npsn ? ` · NPSN ${m.npsn}` : ""}
-                        </span>
-                        {m.hapusDimintaAt && m.hapusTerjadwalAt ? (
-                          <span className="mt-1 block text-xs font-semibold text-red-700">
-                            Penghapusan diminta madrasah; tenggang sampai{" "}
-                            {formatTanggal(m.hapusTerjadwalAt)}.
-                          </span>
-                        ) : null}
-                      </td>
-                      <td className={tdClass}>{m._count.memberships}</td>
-                      <td className={tdClass}>{m._count.siswa}</td>
-                      <td className={tdClass}>{m._count.guru}</td>
-                      <td className={tdClass}>{m._count.rombel}</td>
-                      <td className={tdClass}>{m._count.pendaftarPPDB}</td>
-                      <td className={tdClass}>{formatTanggal(m.createdAt)}</td>
-                      <td className={tdClass}>
-                        <StatusBadge>
-                          {STATUS_LANGGANAN_LABEL[m.statusLangganan]}
-                        </StatusBadge>
-                        <form
-                          action={ubahStatusLangganan}
-                          className="mt-2 flex items-center gap-2"
-                        >
-                          <input type="hidden" name="madrasahId" value={m.id} />
-                          <select
-                            name="status"
-                            defaultValue={m.statusLangganan}
-                            className={`${inputClass} !w-auto py-1.5 text-xs`}
-                            aria-label={`Status langganan ${m.nama}`}
-                          >
-                            <option value="UJI_COBA">Uji Coba</option>
-                            <option value="AKTIF">Aktif</option>
-                            <option value="NONAKTIF">Nonaktif</option>
-                          </select>
-                          <button
-                            type="submit"
-                            className="min-h-9 rounded-lg bg-emerald-800 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
-                          >
-                            Simpan
-                          </button>
-                        </form>
-                        <form action={ubahJenjangMadrasah} className="mt-3 space-y-2">
-                          <input type="hidden" name="madrasahId" value={m.id} />
-                          <p className="text-xs font-semibold text-slate-600">
-                            Jenjang Aktif
-                            {!m.jenjangDikonfirmasi ? (
-                              <span className="ml-1 font-bold text-amber-700">
-                                (pengajuan pendaftaran, belum dikonfirmasi)
-                              </span>
-                            ) : null}
-                          </p>
-                          <div className="flex flex-wrap gap-x-3 gap-y-1.5">
-                            {JENJANG_STANDAR.map((j) => (
-                              <label key={j.kode} className="flex items-center gap-1.5 text-xs text-slate-700">
-                                <input
-                                  name="jenjang"
-                                  type="checkbox"
-                                  value={j.kode}
-                                  defaultChecked={
-                                    m.jenjangDikonfirmasi
-                                      ? m.jenjang.some((x) => x.kode === j.kode && x.isAktif)
-                                      : m.jenjangDiminta.includes(j.kode)
-                                  }
-                                />
-                                {j.kode}
-                              </label>
-                            ))}
-                          </div>
-                          <button
-                            type="submit"
-                            className="min-h-9 rounded-lg bg-emerald-800 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
-                          >
-                            {m.jenjangDikonfirmasi ? "Simpan Jenjang" : "Konfirmasi Jenjang"}
-                          </button>
-                        </form>
-                        <div className="mt-3 space-y-1.5">
-                          <p className="text-xs font-semibold text-slate-600">
-                            Fitur Tambahan
-                          </p>
-                          {KATALOG_FITUR_TAMBAHAN.map((f) => {
-                            const aktif = m.fiturTambahan.some(
-                              (x) => x.kode === f.kode,
-                            );
-                            return (
-                              <form
-                                key={f.kode}
-                                action={ubahFiturMadrasah}
-                                className="flex items-center justify-between gap-2 text-xs"
-                              >
-                                <input type="hidden" name="madrasahId" value={m.id} />
-                                <input type="hidden" name="kode" value={f.kode} />
-                                <input
-                                  type="hidden"
-                                  name="aktif"
-                                  value={aktif ? "0" : "1"}
-                                />
-                                <span className="text-slate-700">
-                                  {f.nama}
-                                  {!f.tersedia ? (
-                                    <span className="text-slate-400"> (belum tersedia)</span>
-                                  ) : null}
-                                </span>
-                                <button
-                                  type="submit"
-                                  className={`min-h-8 shrink-0 rounded-lg px-2.5 py-1 font-semibold text-white transition ${
-                                    aktif
-                                      ? "bg-emerald-700 hover:bg-emerald-600"
-                                      : "bg-slate-400 hover:bg-slate-500"
-                                  }`}
-                                >
-                                  {aktif ? "Aktif" : "Nonaktif"}
-                                </button>
-                              </form>
-                            );
-                          })}
-                        </div>
-                        {m.hapusTerjadwalAt && m.hapusTerjadwalAt <= sekarang ? (
-                          <form action={hapusTenantPermanen} className="mt-3 space-y-2">
-                            <input type="hidden" name="madrasahId" value={m.id} />
-                            <input
-                              name="konfirmasiSlug"
-                              required
-                              placeholder={`Ketik slug: ${m.slug}`}
-                              className={`${inputClass} py-1.5 text-xs`}
-                              aria-label={`Konfirmasi slug penghapusan ${m.nama}`}
-                            />
-                            <button
-                              type="submit"
-                              className="min-h-9 rounded-lg bg-red-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-red-600"
-                            >
-                              Hapus Permanen (tenggang lewat)
-                            </button>
-                          </form>
-                        ) : null}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-4 text-xs text-slate-500">
-            Menonaktifkan langganan tidak menghapus data. Penghapusan permanen
-            hanya tersedia untuk tenant yang meminta hapus sendiri dan masa
-            tenggang 30 harinya sudah lewat.
-          </p>
-        </Card>
-      </div>
     </>
   );
 }
