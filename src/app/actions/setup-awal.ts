@@ -6,7 +6,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { destroySession, getSession, validasiTenant, type SessionPayload } from "@/lib/auth";
-import { buatKodeSetupMentah, hashKodeSetup, KODE_SETUP_MENIT } from "@/lib/kode-setup";
+import {
+  buatKodeSetupMentah,
+  hashKodeSetup,
+  kodeSetupMasihBerlaku,
+  KODE_SETUP_MENIT,
+} from "@/lib/kode-setup";
 import { catatAudit } from "@/lib/audit";
 import {
   DEMO_SLUG,
@@ -98,19 +103,22 @@ export async function buatKodeSetupAwal(): Promise<HasilKodeSetup> {
   }
   const kode = buatKodeSetupMentah();
   const sekarang = new Date();
-  await prisma.$transaction([
-    prisma.kodeSetupAwal.updateMany({
+  await prisma.$transaction(async (tx) => {
+    // Serialisasi pembuatan kode: dua permintaan bersamaan tidak boleh
+    // saling membatalkan kode yang sedang ditampilkan ke pembuatnya.
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(72806865)`;
+    await tx.kodeSetupAwal.updateMany({
       where: { dipakaiAt: null },
       data: { dipakaiAt: sekarang },
-    }),
-    prisma.kodeSetupAwal.create({
+    });
+    await tx.kodeSetupAwal.create({
       data: {
         tokenHash: hashKodeSetup(kode),
         dibuatOlehId: session.userId,
         berakhirAt: new Date(sekarang.getTime() + KODE_SETUP_MENIT * 60_000),
       },
-    }),
-  ]);
+    });
+  });
   await catatAudit({
     madrasahId: session.madrasahId,
     userId: session.userId,
@@ -187,13 +195,7 @@ export async function setupAwalOperatorDemo(
           },
         },
       });
-      if (
-        baris &&
-        !baris.dipakaiAt &&
-        baris.berakhirAt > new Date() &&
-        baris.dibuatOleh.isAktif &&
-        !baris.dibuatOleh.deletedAt
-      ) {
+      if (baris && kodeSetupMasihBerlaku(baris)) {
         kodeSetupId = baris.id;
         session = {
           userId: baris.dibuatOleh.id,

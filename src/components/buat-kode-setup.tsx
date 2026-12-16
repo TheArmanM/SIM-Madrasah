@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { buatKodeSetupAwal, type HasilKodeSetup } from "@/app/actions/setup-awal";
 import { buttonClass } from "@/components/ui";
 
@@ -13,6 +13,7 @@ const awal: HasilKodeSetup = {};
 export function BuatKodeSetup() {
   const [hasil, action, pending] = useActionState(() => buatKodeSetupAwal(), awal);
   const [tersalin, setTersalin] = useState(false);
+  const terkirim = useRef(false);
 
   async function salin() {
     if (!hasil.kode) return;
@@ -26,9 +27,29 @@ export function BuatKodeSetup() {
 
   return (
     <div className="space-y-3">
-      <form action={action}>
-        <button type="submit" disabled={pending} className={buttonClass}>
-          {pending ? "Membuat kode…" : "Buat Kode Setup Sekali Pakai"}
+      <form
+        action={action}
+        onSubmit={(e) => {
+          // Klik ganda tidak boleh membuat kode kedua yang membatalkan
+          // kode yang sedang ditampilkan. Muat ulang halaman untuk
+          // membuat kode baru setelah kode ini kedaluwarsa.
+          if (terkirim.current) {
+            e.preventDefault();
+            return;
+          }
+          terkirim.current = true;
+        }}
+      >
+        <button
+          type="submit"
+          disabled={pending || Boolean(hasil.kode)}
+          className={buttonClass}
+        >
+          {pending
+            ? "Membuat kode…"
+            : hasil.kode
+              ? "Kode Sudah Dibuat"
+              : "Buat Kode Setup Sekali Pakai"}
         </button>
       </form>
       {hasil.error ? (
