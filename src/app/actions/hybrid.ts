@@ -12,6 +12,7 @@ import {
   requireSession,
 } from "@/lib/auth";
 import { catatAudit } from "@/lib/audit";
+import { dataJenjangTenant, JENJANG_STANDAR, parseKodeJenjang } from "@/lib/jenjang";
 
 // Model hybrid: operator platform terbatas, izin bantuan sementara,
 // status langganan, dan permintaan penghapusan tenant.
@@ -377,7 +378,94 @@ function slugifyMadrasah(text: string): string {
 }
 
 /**
- * Operator menambahkan madrasah baru: tenant + jenjang standar + admin
+ * Operator menentukan jenjang aktif tenant. Admin madrasah tidak dapat
+ * mengubahnya. Menonaktifkan jenjang yang masih dipakai rombel tahun
+ * ajaran aktif, siswa aktif, atau gelombang PPDB aktif ditolak agar
+ * data tidak yatim; data historis tidak pernah dihapus di sini.
+ */
+export async function ubahJenjangMadrasah(formData: FormData): Promise<void> {
+  const session = await requireOperator();
+  const madrasahId = String(formData.get("madrasahId") ?? "");
+  const dipilih = parseKodeJenjang(formData.getAll("jenjang"));
+  const gagal = (pesan: string): never =>
+    redirect(`/operator?error=${encodeURIComponent(pesan)}`);
+  if (dipilih.length === 0) gagal("Pilih minimal satu jenjang aktif.");
+  const madrasah = await prisma.madrasah.findFirst({
+    where: { id: madrasahId, deletedAt: null },
+    include: { jenjang: { where: { deletedAt: null } } },
+  });
+  if (!madrasah) redirect("/operator?error=" + encodeURIComponent("Madrasah tidak ditemukan."));
+
+  const akanNonaktif = madrasah.jenjang.filter(
+    (j) => j.isAktif && !dipilih.includes(j.kode as (typeof dipilih)[number]),
+  );
+  for (const jenjang of akanNonaktif) {
+    const [rombelAktif, siswaAktif, gelombangAktif] = await Promise.all([
+      prisma.rombel.count({
+        where: {
+          madrasahId: madrasah.id,
+          deletedAt: null,
+          tingkat: { jenjangId: jenjang.id },
+          tahunAjaran: { isAktif: true, deletedAt: null },
+        },
+      }),
+      prisma.penempatanSiswa.count({
+        where: {
+          madrasahId: madrasah.id,
+          rombel: { deletedAt: null, tingkat: { jenjangId: jenjang.id } },
+          siswa: { deletedAt: null, status: "AKTIF" },
+        },
+      }),
+      prisma.gelombangPPDB.count({
+        where: { madrasahId: madrasah.id, jenjangId: jenjang.id, isAktif: true },
+      }),
+    ]);
+    if (rombelAktif > 0 || siswaAktif > 0 || gelombangAktif > 0) {
+      gagal(
+        `Jenjang ${jenjang.kode} ${madrasah.nama} belum dapat dinonaktifkan: masih ada ${rombelAktif} rombel tahun ajaran aktif, ${siswaAktif} siswa aktif, dan ${gelombangAktif} gelombang PPDB aktif. Selesaikan/pindahkan data aktif itu dulu; data historis tidak dihapus.`,
+      );
+    }
+  }
+
+  await prisma.$transaction(async (tx) => {
+    for (const j of JENJANG_STANDAR) {
+      await tx.jenjang.upsert({
+        where: { madrasahId_kode: { madrasahId: madrasah.id, kode: j.kode } },
+        update: { nama: j.nama, urutan: j.urutan, isAktif: dipilih.includes(j.kode), deletedAt: null },
+        create: {
+          madrasahId: madrasah.id,
+          kode: j.kode,
+          nama: j.nama,
+          urutan: j.urutan,
+          isAktif: dipilih.includes(j.kode),
+        },
+      });
+    }
+    await tx.madrasah.update({
+      where: { id: madrasah.id },
+      data: { jenjangDiminta: dipilih, jenjangDikonfirmasi: true },
+    });
+  });
+  await catatAudit({
+    madrasahId: madrasah.id,
+    userId: session.userId,
+    aksi: "JENJANG_AKTIF_DIUBAH_OPERATOR",
+    entitas: "Madrasah",
+    entitasId: madrasah.id,
+    detail: { jenjangAktif: dipilih },
+  });
+  revalidatePath("/operator");
+  redirect(
+    "/operator?sukses=" +
+      encodeURIComponent(
+        `Jenjang aktif ${madrasah.nama}: ${dipilih.join(", ")}. Admin madrasah hanya melihat jenjang tersebut.`,
+      ),
+  );
+}
+
+/**
+ * Operator menambahkan madrasah baru: tenant + jenjang aktif pilihan
+ * operator + admin
  * awal. Admin baru menerima tautan undangan sekali pakai untuk mengatur
  * kata sandinya sendiri; operator tidak mengetahui kata sandi admin.
  * Fitur inti sama untuk semua; add-on awal dipilih lewat entitlement.
@@ -394,6 +482,7 @@ export async function tambahMadrasahOperator(
     .trim()
     .toLowerCase();
   const status = String(formData.get("status") ?? "UJI_COBA") as StatusLangganan;
+  const jenjangDipilih = parseKodeJenjang(formData.getAll("jenjang"));
   const fiturDipilih = formData
     .getAll("fitur")
     .map(String)
@@ -405,6 +494,9 @@ export async function tambahMadrasahOperator(
 
   if (!namaMadrasah || !namaAdmin || !emailAdmin.includes("@")) {
     gagal("Nama madrasah, nama admin, dan email admin wajib diisi dengan benar.");
+  }
+  if (jenjangDipilih.length === 0) {
+    gagal("Pilih minimal satu jenjang aktif untuk madrasah ini.");
   }
   if (!["UJI_COBA", "AKTIF", "NONAKTIF"].includes(status)) {
     gagal("Status langganan tidak dikenal.");
@@ -430,17 +522,11 @@ export async function tambahMadrasahOperator(
         npsn,
         statusLangganan: status,
         isAktif: status !== "NONAKTIF",
+        jenjangDiminta: jenjangDipilih,
+        jenjangDikonfirmasi: true,
       },
     });
-    await tx.jenjang.createMany({
-      data: [
-        { madrasahId: madrasah.id, kode: "RA", nama: "Raudhatul Athfal", urutan: 1 },
-        { madrasahId: madrasah.id, kode: "MI", nama: "Madrasah Ibtidaiyah", urutan: 2 },
-        { madrasahId: madrasah.id, kode: "MTs", nama: "Madrasah Tsanawiyah", urutan: 3 },
-        { madrasahId: madrasah.id, kode: "MA", nama: "Madrasah Aliyah", urutan: 4 },
-        { madrasahId: madrasah.id, kode: "MAK", nama: "Madrasah Aliyah Kejuruan", urutan: 5 },
-      ],
-    });
+    await tx.jenjang.createMany({ data: dataJenjangTenant(madrasah.id, jenjangDipilih) });
     if (fiturDipilih.length > 0) {
       await tx.madrasahFitur.createMany({
         data: fiturDipilih.map((kode) => ({
@@ -504,6 +590,7 @@ export async function tambahMadrasahOperator(
       slug: hasil.madrasah.slug,
       statusLangganan: status,
       fiturTambahan: fiturDipilih,
+      jenjangAktif: jenjangDipilih,
       adminBaru: hasil.adminBaru,
     },
   });

@@ -43,6 +43,7 @@ export default async function JadwalPage({
       where: {
         madrasahId,
         deletedAt: null,
+        tingkat: { jenjang: { isAktif: true, deletedAt: null } },
         ...(tahunAktif ? { tahunAjaranId: tahunAktif.id } : {}),
       },
       orderBy: { nama: "asc" },

@@ -49,6 +49,7 @@ export default async function NilaiPage({
       where: {
         madrasahId,
         deletedAt: null,
+        tingkat: { jenjang: { isAktif: true, deletedAt: null } },
         ...(tahunAjaran ? { tahunAjaranId: tahunAjaran.id } : {}),
       },
       orderBy: { nama: "asc" },

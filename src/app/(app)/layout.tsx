@@ -33,7 +33,7 @@ const GRUP_STAF: { judul: string; items: MenuItem[] }[] = [
     judul: "Akademik",
     items: [
       { href: "/master/tahun-ajaran", label: "Tahun Ajaran" },
-      { href: "/master/jenjang", label: "Jenjang & Rombel" },
+      { href: "/master/jenjang", label: "Kelas & Rombel" },
       { href: "/master/mata-pelajaran", label: "Mata Pelajaran" },
       { href: "/master/guru", label: "Guru" },
       { href: "/master/siswa", label: "Siswa" },

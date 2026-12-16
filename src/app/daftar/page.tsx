@@ -2,6 +2,7 @@ import Link from "next/link";
 import { daftarAction } from "@/app/actions/auth";
 import { AuthShell } from "@/components/auth-shell";
 import { buttonClass, ErrorBanner, Field, inputClass } from "@/components/ui";
+import { JENJANG_STANDAR } from "@/lib/jenjang";
 
 export default async function DaftarPage({
   searchParams,
@@ -12,7 +13,7 @@ export default async function DaftarPage({
   return (
     <AuthShell
       judul="Daftarkan Madrasah"
-      deskripsi="Buat akun madrasah baru beserta akun adminnya. Jenjang RA–MAK langsung disiapkan dan siap dipakai."
+      deskripsi="Buat akun madrasah baru beserta akun adminnya. Pilihan jenjang di bawah adalah pengajuan; jenjang aktif dikonfirmasi Operator Platform."
       foto="https://images.pexels.com/photos/17502790/pexels-photo-17502790.jpeg?auto=compress&cs=tinysrgb&w=1200"
       fotoAlt="Foto ilustrasi siswa Indonesia berpeci membaca Al-Qur'an"
       tagline="Mulai dalam hitungan menit: PPDB online, jadwal, absensi, nilai, rapor, dan SPP dalam satu platform untuk semua jenjang madrasah."
@@ -57,6 +58,24 @@ export default async function DaftarPage({
             placeholder="admin@madrasah.sch.id"
           />
         </Field>
+        <fieldset>
+          <legend className="mb-2 text-sm font-medium text-slate-700">
+            Jenjang yang Diajukan (boleh lebih dari satu)
+          </legend>
+          <div className="flex flex-wrap gap-4">
+            {JENJANG_STANDAR.map((j) => (
+              <label key={j.kode} className="flex items-center gap-2 text-sm text-slate-700">
+                <input name="jenjang" type="checkbox" value={j.kode} />
+                {j.kode} — {j.nama}
+              </label>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-slate-500">
+            Contoh madrasah MTs saja cukup centang MTs. Jenjang belum aktif
+            sebelum dikonfirmasi operator, agar admin tidak melihat jenjang
+            yang tidak dipakai.
+          </p>
+        </fieldset>
         <Field label="Kata Sandi (minimal 8 karakter)">
           <input
             name="password"

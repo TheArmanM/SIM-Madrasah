@@ -44,7 +44,7 @@ export default async function SiswaPage({
       },
     }),
     prisma.rombel.findMany({
-      where: { madrasahId, deletedAt: null },
+      where: { madrasahId, deletedAt: null, tingkat: { jenjang: { isAktif: true, deletedAt: null } } },
       orderBy: [{ tahunAjaran: { nama: "desc" } }, { nama: "asc" }],
       include: { tingkat: { include: { jenjang: true } }, tahunAjaran: true },
     }),

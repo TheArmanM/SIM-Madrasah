@@ -60,7 +60,7 @@ export async function buatGelombangPPDB(formData: FormData): Promise<void> {
     }),
     jenjangId
       ? prisma.jenjang.findFirst({
-          where: { id: jenjangId, madrasahId, deletedAt: null },
+          where: { id: jenjangId, madrasahId, deletedAt: null, isAktif: true },
         })
       : Promise.resolve(null),
   ]);
@@ -177,7 +177,17 @@ export async function daftarPPDBPublik(
   if (jenisKelaminStr && !jenisKelamin) gagal(path, "Jenis kelamin tidak valid.");
 
   const gelombang = await prisma.gelombangPPDB.findFirst({
-    where: { id: gelombangId, madrasahId: madrasah.id },
+    where: {
+      id: gelombangId,
+      madrasahId: madrasah.id,
+      OR: [
+        { jenjang: { isAktif: true, deletedAt: null } },
+        {
+          jenjangId: null,
+          madrasah: { jenjang: { some: { isAktif: true, deletedAt: null } } },
+        },
+      ],
+    },
     include: { tahunAjaran: { select: { nama: true } } },
   });
   const hariIni = parseTanggal(tanggalHariIni())!;
@@ -253,7 +263,15 @@ export async function perbaruiPendaftarPPDB(
 
   const rombel = rombelId
     ? await prisma.rombel.findFirst({
-        where: { id: rombelId, madrasahId, deletedAt: null },
+        where: {
+          id: rombelId,
+          madrasahId,
+          deletedAt: null,
+          tingkat: { jenjang: { isAktif: true, deletedAt: null } },
+          ...(pendaftar.gelombang.jenjangId
+            ? { tingkat: { jenjangId: pendaftar.gelombang.jenjangId, jenjang: { isAktif: true, deletedAt: null } } }
+            : {}),
+        },
       })
     : null;
   if (rombelId && !rombel) gagal(path, "Rombel tidak valid.");

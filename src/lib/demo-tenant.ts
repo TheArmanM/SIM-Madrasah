@@ -55,8 +55,8 @@ export async function siapkanTenantDemo(
 
   const madrasah = await db.madrasah.upsert({
     where: { slug: DEMO_SLUG },
-    update: { nama: DEMO_NAMA, statusLangganan: "AKTIF", isAktif: true },
-    create: { nama: DEMO_NAMA, slug: DEMO_SLUG, statusLangganan: "AKTIF" },
+    update: { nama: DEMO_NAMA, statusLangganan: "AKTIF", isAktif: true, jenjangDiminta: ["MI"], jenjangDikonfirmasi: true },
+    create: { nama: DEMO_NAMA, slug: DEMO_SLUG, statusLangganan: "AKTIF", jenjangDiminta: ["MI"], jenjangDikonfirmasi: true },
   });
 
   // Tenant demo: modul tambahan aktif agar dapat didemokan.
@@ -107,8 +107,8 @@ export async function siapkanTenantDemo(
   for (const j of JENJANG_STANDAR) {
     const hasil = await db.jenjang.upsert({
       where: { madrasahId_kode: { madrasahId: madrasah.id, kode: j.kode } },
-      update: {},
-      create: { madrasahId: madrasah.id, ...j },
+      update: { isAktif: j.kode === "MI" },
+      create: { madrasahId: madrasah.id, ...j, isAktif: j.kode === "MI" },
     });
     if (j.kode === "MI") jenjangMI = hasil;
   }

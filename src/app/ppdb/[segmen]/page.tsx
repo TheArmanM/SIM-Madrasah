@@ -64,6 +64,7 @@ export default async function PpdbSegmenPage({
             where: {
               madrasahId: session.madrasahId,
               deletedAt: null,
+              tingkat: { jenjang: { isAktif: true, deletedAt: null } },
               tahunAjaranId: pendaftar.gelombang.tahunAjaranId,
             },
             orderBy: { nama: "asc" },
@@ -199,8 +200,20 @@ export default async function PpdbSegmenPage({
   if (!madrasah) notFound();
 
   const hariIni = parseTanggal(tanggalHariIni())!;
+  const jenjangAktif = await prisma.jenjang.findMany({
+    where: { madrasahId: madrasah.id, deletedAt: null, isAktif: true },
+    orderBy: { urutan: "asc" },
+    select: { kode: true },
+  });
   const gelombangList = await prisma.gelombangPPDB.findMany({
-    where: { madrasahId: madrasah.id, isAktif: true },
+    where: {
+      madrasahId: madrasah.id,
+      isAktif: true,
+      OR: [
+        { jenjang: { isAktif: true, deletedAt: null } },
+        ...(jenjangAktif.length > 0 ? [{ jenjangId: null }] : []),
+      ],
+    },
     orderBy: { tanggalMulai: "asc" },
     include: {
       tahunAjaran: { select: { nama: true } },
@@ -239,7 +252,7 @@ export default async function PpdbSegmenPage({
               <Card key={g.id}>
                 <p className="font-semibold text-emerald-950">
                   {g.nama} · Tahun Ajaran {g.tahunAjaran.nama}
-                  {g.jenjang ? ` · ${g.jenjang.kode}` : ""}
+                  {g.jenjang ? ` · ${g.jenjang.kode}` : jenjangAktif.length ? ` · ${jenjangAktif.map((j) => j.kode).join(", ")}` : ""}
                 </p>
                 <p className="mt-1 text-sm text-slate-600">
                   {formatTanggal(g.tanggalMulai)} – {formatTanggal(g.tanggalSelesai)} ·
@@ -277,7 +290,7 @@ export default async function PpdbSegmenPage({
                 {gelombangTerbuka.map((g) => (
                   <option key={g.id} value={g.id}>
                     {g.nama} · {g.tahunAjaran.nama}
-                    {g.jenjang ? ` · ${g.jenjang.kode}` : ""}
+                    {g.jenjang ? ` · ${g.jenjang.kode}` : jenjangAktif.length ? ` · ${jenjangAktif.map((j) => j.kode).join(", ")}` : ""}
                   </option>
                 ))}
               </select>

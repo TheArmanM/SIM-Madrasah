@@ -43,7 +43,7 @@ export default async function JurnalPage({
       orderBy: { nama: "asc" },
     }),
     prisma.rombel.findMany({
-      where: { madrasahId, deletedAt: null },
+      where: { madrasahId, deletedAt: null, tingkat: { jenjang: { isAktif: true, deletedAt: null } } },
       orderBy: [{ tahunAjaran: { nama: "desc" } }, { nama: "asc" }],
       include: { tingkat: { include: { jenjang: true } }, tahunAjaran: true },
     }),

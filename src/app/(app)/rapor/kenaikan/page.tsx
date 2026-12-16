@@ -22,7 +22,7 @@ export default async function KenaikanKelasPage({
   const madrasahId = session.madrasahId;
 
   const rombelList = await prisma.rombel.findMany({
-    where: { madrasahId, deletedAt: null },
+    where: { madrasahId, deletedAt: null, tingkat: { jenjang: { isAktif: true, deletedAt: null } } },
     orderBy: [{ tahunAjaran: { nama: "desc" } }, { nama: "asc" }],
     include: {
       tingkat: { include: { jenjang: true } },
@@ -46,7 +46,7 @@ export default async function KenaikanKelasPage({
       <Card>
         {rombelList.length === 0 ? (
           <p className="py-6 text-center text-sm text-slate-500">
-            Belum ada rombel. Buat rombel dulu di menu Jenjang &amp; Rombel.
+            Belum ada rombel. Buat rombel dulu di menu Kelas &amp; Rombel.
           </p>
         ) : (
           <form action={prosesKenaikanKelas} className="max-w-xl space-y-4">

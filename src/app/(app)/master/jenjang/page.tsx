@@ -2,7 +2,6 @@ import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import {
   hapusRombel,
-  tambahJenjang,
   tambahRombel,
   tambahTingkat,
   ubahRombel,
@@ -40,16 +39,24 @@ export default async function JenjangPage({
   const [jenjangList, tingkatList, rombelList, tahunAjaranList, guruList] =
     await Promise.all([
       prisma.jenjang.findMany({
-        where: { madrasahId, deletedAt: null },
+        where: { madrasahId, deletedAt: null, isAktif: true },
         orderBy: { urutan: "asc" },
       }),
       prisma.tingkat.findMany({
-        where: { madrasahId, deletedAt: null },
+        where: {
+          madrasahId,
+          deletedAt: null,
+          jenjang: { isAktif: true, deletedAt: null },
+        },
         orderBy: [{ jenjang: { urutan: "asc" } }, { urutan: "asc" }],
         include: { jenjang: true },
       }),
       prisma.rombel.findMany({
-        where: { madrasahId, deletedAt: null },
+        where: {
+          madrasahId,
+          deletedAt: null,
+          tingkat: { jenjang: { isAktif: true, deletedAt: null } },
+        },
         orderBy: [{ tahunAjaran: { nama: "desc" } }, { nama: "asc" }],
         include: {
           tingkat: { include: { jenjang: true } },
@@ -71,55 +78,18 @@ export default async function JenjangPage({
   return (
     <>
       <PageTitle
-        title="Jenjang, Tingkat & Rombel"
-        description="Struktur kelas fleksibel untuk RA, MI, MTs, MA, dan MAK."
+        title="Kelas & Rombel"
+        description={
+          jenjangList.length > 0
+            ? `Jenjang aktif madrasah ini: ${jenjangList.map((j) => `${j.kode} — ${j.nama}`).join(", ")}. Jenjang diatur Operator Platform; di sini admin mengelola tingkat dan rombel.`
+            : "Jenjang madrasah ini belum dikonfirmasi Operator Platform. Hubungi operator agar jenjang aktif ditetapkan; setelah itu tingkat dan rombel dapat dibuat di sini."
+        }
       />
       <ErrorBanner message={error} />
 
       <div className="space-y-6">
         <Card>
-          <h2 className="mb-3 font-semibold">Jenjang</h2>
-          <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-            <table className={tableClass}>
-            <thead>
-              <tr>
-                <th className={thClass}>Kode</th>
-                <th className={thClass}>Nama</th>
-                <th className={thClass}>Urutan</th>
-              </tr>
-            </thead>
-            <tbody>
-              {jenjangList.length === 0 ? (
-                <EmptyRow colSpan={3} text="Belum ada jenjang." />
-              ) : (
-                jenjangList.map((j) => (
-                  <tr key={j.id}>
-                    <td className={tdClass}>{j.kode}</td>
-                    <td className={tdClass}>{j.nama}</td>
-                    <td className={tdClass}>{j.urutan}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-          </div>
-          {bisaTulis ? (
-            <form
-              action={tambahJenjang}
-              className="mt-4 grid gap-3 sm:grid-cols-[120px_1fr_100px_auto]"
-            >
-              <input name="kode" required placeholder="Kode" className={inputClass} />
-              <input name="nama" required placeholder="Nama jenjang" className={inputClass} />
-              <input name="urutan" type="number" placeholder="Urutan" className={inputClass} />
-              <button type="submit" className={buttonClass}>
-                Tambah Jenjang
-              </button>
-            </form>
-          ) : null}
-        </Card>
-
-        <Card>
-          <h2 className="mb-3 font-semibold">Tingkat</h2>
+          <h2 className="mb-3 font-semibold">Tingkat Kelas</h2>
           <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
             <table className={tableClass}>
             <thead>
@@ -131,7 +101,7 @@ export default async function JenjangPage({
             </thead>
             <tbody>
               {tingkatList.length === 0 ? (
-                <EmptyRow colSpan={3} text="Belum ada tingkat." />
+                <EmptyRow colSpan={3} text="Belum ada tingkat kelas pada jenjang aktif." />
               ) : (
                 tingkatList.map((t) => (
                   <tr key={t.id}>
@@ -144,7 +114,7 @@ export default async function JenjangPage({
             </tbody>
           </table>
           </div>
-          {bisaTulis ? (
+          {bisaTulis && jenjangList.length > 0 ? (
             <form
               action={tambahTingkat}
               className="mt-4 grid gap-3 sm:grid-cols-[180px_1fr_100px_auto]"
@@ -233,7 +203,7 @@ export default async function JenjangPage({
             </tbody>
           </table>
           </div>
-          {bisaTulis ? (
+          {bisaTulis && tingkatList.length > 0 ? (
             <form action={tambahRombel} className="mt-4 space-y-3">
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Tingkat">

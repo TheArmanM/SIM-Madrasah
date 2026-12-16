@@ -45,7 +45,7 @@ export default async function AbsensiSiswaPage({
   const tanggal = parseTanggal(tanggalStr) ?? parseTanggal(tanggalHariIni())!;
 
   const rombelList = await prisma.rombel.findMany({
-    where: { madrasahId, deletedAt: null },
+    where: { madrasahId, deletedAt: null, tingkat: { jenjang: { isAktif: true, deletedAt: null } } },
     orderBy: [{ tahunAjaran: { nama: "desc" } }, { nama: "asc" }],
     include: { tingkat: { include: { jenjang: true } }, tahunAjaran: true },
   });
@@ -114,7 +114,7 @@ export default async function AbsensiSiswaPage({
       {!rombel ? (
         <Card>
           <p className="py-6 text-center text-sm text-slate-500">
-            Belum ada rombel. Buat rombel dulu di menu Jenjang &amp; Rombel.
+            Belum ada rombel. Buat rombel dulu di menu Kelas &amp; Rombel.
           </p>
         </Card>
       ) : (

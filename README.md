@@ -41,7 +41,7 @@ Rancangan lengkapnya ada di [docs/blueprint.md](docs/blueprint.md).
   dengan sesi cookie httpOnly (`/login`)
 - RBAC per madrasah (admin, kepala madrasah, guru, tata usaha, bendahara,
   pustakawan, siswa, wali murid) dan konsol operator platform terbatas (`/operator`)
-- Master data: tahun ajaran & semester, jenjang/tingkat/rombel, mata
+- Master data: tahun ajaran & semester, kelas & rombel pada jenjang aktif, mata
   pelajaran, guru, siswa (termasuk penempatan ke rombel)
 - Skema database multi-tenant: semua entitas operasional terfilter
   `madrasahId` dari sesi, plus audit log
@@ -135,10 +135,20 @@ Rancangan lengkapnya ada di [docs/blueprint.md](docs/blueprint.md).
 - Operator platform (`/operator`, rute lama `/admin-platform` dialihkan)
   hanya melihat daftar tenant, agregat operasional, mengatur status
   langganan (`UJI_COBA`/`AKTIF`/`NONAKTIF`), dan menambahkan madrasah
-  baru (tenant + jenjang standar + admin awal lewat tautan undangan
+  baru (tenant + jenjang aktif pilihan operator + admin awal lewat tautan undangan
   sekali pakai; admin mengatur kata sandinya sendiri). Operator tanpa membership
   tidak dapat membuka isi data tenant; sesi divalidasi ulang ke database
   pada setiap request sehingga pencabutan akses langsung berlaku.
+- Jenjang aktif tenant (RA/MI/MTs/MA/MAK, boleh lebih dari satu) ditentukan
+  Operator Platform saat menambah madrasah dan dapat diubah dari konsol
+  operator. Admin madrasah tidak dapat menambah/mengubah jenjang; menu
+  **Kelas & Rombel** hanya mengelola tingkat dan rombel pada jenjang aktif,
+  dan dropdown/PPDB tenant hanya menampilkan jenjang aktif. Menonaktifkan
+  jenjang yang masih punya rombel tahun ajaran aktif, siswa aktif, atau
+  gelombang PPDB aktif ditolak; data historis tidak dihapus. Registrasi
+  publik `/daftar` hanya mengajukan jenjang — belum aktif sampai operator
+  mengonfirmasinya di `/operator`. Tenant contoh lama ter-migrasi ke MA
+  saja dan tenant demo ke MI saja (rombel demo 1A).
 - Akses bantuan operator hanya lewat izin sementara dari Admin/Kepala
   Madrasah (`/privasi-data`): berbatas waktu (1 jam–3 hari), dapat
   dicabut, dan pemberian/pencabutan/pemakaiannya tercatat di audit log.

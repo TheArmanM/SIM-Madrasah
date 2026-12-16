@@ -6,10 +6,12 @@ import {
   hapusTenantPermanen,
   masukTenantBantuan,
   tambahMadrasahOperator,
+  ubahJenjangMadrasah,
   ubahFiturMadrasah,
   ubahStatusLangganan,
 } from "@/app/actions/hybrid";
 import { FITUR_INTI, KATALOG_FITUR_TAMBAHAN } from "@/lib/fitur";
+import { JENJANG_STANDAR } from "@/lib/jenjang";
 import {
   buttonClass,
   Card,
@@ -45,6 +47,11 @@ export default async function OperatorPage({
       orderBy: { createdAt: "desc" },
       include: {
         fiturTambahan: { where: { isAktif: true }, select: { kode: true } },
+        jenjang: {
+          where: { deletedAt: null },
+          orderBy: { urutan: "asc" },
+          select: { kode: true, isAktif: true },
+        },
         _count: {
           select: {
             memberships: true,
@@ -155,6 +162,23 @@ export default async function OperatorPage({
             <Field label="Email Admin Awal">
               <input name="emailAdmin" type="email" required className={inputClass} />
             </Field>
+            <fieldset className="md:col-span-2">
+              <legend className="mb-2 text-sm font-medium text-slate-700">
+                Jenjang Aktif Madrasah (wajib, boleh lebih dari satu)
+              </legend>
+              <div className="flex flex-wrap gap-4">
+                {JENJANG_STANDAR.map((j) => (
+                  <label key={j.kode} className="flex items-center gap-2 text-sm text-slate-700">
+                    <input name="jenjang" type="checkbox" value={j.kode} />
+                    {j.kode} — {j.nama}
+                  </label>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-slate-500">
+                Contoh pelanggan MTs saja cukup centang MTs. Admin madrasah
+                hanya melihat jenjang aktif ini dan mengelola kelas/rombelnya.
+              </p>
+            </fieldset>
             <fieldset className="md:col-span-2">
               <legend className="mb-2 text-sm font-medium text-slate-700">
                 Fitur Tambahan Awal (dapat diubah kapan saja)
@@ -289,6 +313,40 @@ export default async function OperatorPage({
                             className="min-h-9 rounded-lg bg-emerald-800 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
                           >
                             Simpan
+                          </button>
+                        </form>
+                        <form action={ubahJenjangMadrasah} className="mt-3 space-y-2">
+                          <input type="hidden" name="madrasahId" value={m.id} />
+                          <p className="text-xs font-semibold text-slate-600">
+                            Jenjang Aktif
+                            {!m.jenjangDikonfirmasi ? (
+                              <span className="ml-1 font-bold text-amber-700">
+                                (pengajuan pendaftaran, belum dikonfirmasi)
+                              </span>
+                            ) : null}
+                          </p>
+                          <div className="flex flex-wrap gap-x-3 gap-y-1.5">
+                            {JENJANG_STANDAR.map((j) => (
+                              <label key={j.kode} className="flex items-center gap-1.5 text-xs text-slate-700">
+                                <input
+                                  name="jenjang"
+                                  type="checkbox"
+                                  value={j.kode}
+                                  defaultChecked={
+                                    m.jenjangDikonfirmasi
+                                      ? m.jenjang.some((x) => x.kode === j.kode && x.isAktif)
+                                      : m.jenjangDiminta.includes(j.kode)
+                                  }
+                                />
+                                {j.kode}
+                              </label>
+                            ))}
+                          </div>
+                          <button
+                            type="submit"
+                            className="min-h-9 rounded-lg bg-emerald-800 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
+                          >
+                            {m.jenjangDikonfirmasi ? "Simpan Jenjang" : "Konfirmasi Jenjang"}
                           </button>
                         </form>
                         <div className="mt-3 space-y-1.5">

@@ -10,6 +10,7 @@ import {
   type SessionPayload,
 } from "@/lib/auth";
 import { catatAudit } from "@/lib/audit";
+import { dataJenjangTenant, parseKodeJenjang } from "@/lib/jenjang";
 
 function slugify(text: string): string {
   return text
@@ -105,12 +106,16 @@ export async function daftarAction(formData: FormData): Promise<void> {
   const namaAdmin = String(formData.get("namaAdmin") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
+  const jenjangDiminta = parseKodeJenjang(formData.getAll("jenjang"));
 
   const gagal = (pesan: string): never =>
     redirect("/daftar?error=" + encodeURIComponent(pesan));
 
   if (!namaMadrasah || !namaAdmin || !email) {
     gagal("Semua kolom wajib diisi.");
+  }
+  if (jenjangDiminta.length === 0) {
+    gagal("Pilih minimal satu jenjang yang diajukan untuk madrasah ini.");
   }
   if (password.length < 8) {
     gagal("Kata sandi minimal 8 karakter.");
@@ -128,7 +133,7 @@ export async function daftarAction(formData: FormData): Promise<void> {
   const passwordHash = await bcrypt.hash(password, 10);
   const { user, madrasah } = await prisma.$transaction(async (tx) => {
     const madrasahBaru = await tx.madrasah.create({
-      data: { nama: namaMadrasah, slug, statusLangganan: "UJI_COBA" },
+      data: { nama: namaMadrasah, slug, statusLangganan: "UJI_COBA", jenjangDiminta, jenjangDikonfirmasi: false },
     });
     const userBaru = await tx.user.create({
       data: { email, nama: namaAdmin, passwordHash },
@@ -140,16 +145,9 @@ export async function daftarAction(formData: FormData): Promise<void> {
         role: "ADMIN_MADRASAH",
       },
     });
-    // Jenjang standar RA–MAK langsung disiapkan untuk madrasah baru.
-    await tx.jenjang.createMany({
-      data: [
-        { madrasahId: madrasahBaru.id, kode: "RA", nama: "Raudhatul Athfal", urutan: 1 },
-        { madrasahId: madrasahBaru.id, kode: "MI", nama: "Madrasah Ibtidaiyah", urutan: 2 },
-        { madrasahId: madrasahBaru.id, kode: "MTs", nama: "Madrasah Tsanawiyah", urutan: 3 },
-        { madrasahId: madrasahBaru.id, kode: "MA", nama: "Madrasah Aliyah", urutan: 4 },
-        { madrasahId: madrasahBaru.id, kode: "MAK", nama: "Madrasah Aliyah Kejuruan", urutan: 5 },
-      ],
-    });
+    // Pilihan pendaftar hanya permintaan. Semua jenjang belum aktif
+    // sampai Operator Platform mengonfirmasinya dari konsol operator.
+    await tx.jenjang.createMany({ data: dataJenjangTenant(madrasahBaru.id, []) });
     return { user: userBaru, madrasah: madrasahBaru };
   });
 
@@ -169,6 +167,7 @@ export async function daftarAction(formData: FormData): Promise<void> {
     aksi: "BUAT",
     entitas: "Madrasah",
     entitasId: madrasah.id,
+    detail: { jenjangDiminta, jenjangDikonfirmasi: false },
   });
   redirect("/dashboard");
 }

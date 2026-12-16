@@ -58,7 +58,7 @@ export default async function PpdbPage({
         orderBy: [{ isAktif: "desc" }, { nama: "desc" }],
       }),
       prisma.jenjang.findMany({
-        where: { madrasahId, deletedAt: null },
+        where: { madrasahId, deletedAt: null, isAktif: true },
         orderBy: { urutan: "asc" },
       }),
       prisma.gelombangPPDB.findMany({
@@ -66,7 +66,7 @@ export default async function PpdbPage({
         orderBy: { tanggalMulai: "desc" },
         include: {
           tahunAjaran: { select: { nama: true } },
-          jenjang: { select: { kode: true, nama: true } },
+          jenjang: { select: { kode: true, nama: true, isAktif: true } },
           pendaftar: { select: { status: true } },
         },
       }),
@@ -157,7 +157,7 @@ export default async function PpdbPage({
                           <span className="font-medium">{g.nama}</span>
                           <span className="block text-xs text-slate-500">
                             {g.tahunAjaran.nama}
-                            {g.jenjang ? ` · ${g.jenjang.kode}` : " · Semua jenjang"}
+                            {g.jenjang ? ` · ${g.jenjang.kode}${g.jenjang.isAktif ? "" : " (jenjang nonaktif)"}` : ` · Semua jenjang aktif${jenjangList.length ? ` (${jenjangList.map((j) => j.kode).join(", ")})` : ""}`}
                             {` · ${g.pendaftar.length} pendaftar`}
                           </span>
                         </td>
@@ -233,7 +233,7 @@ export default async function PpdbPage({
                 </Field>
                 <Field label="Jenjang (opsional)">
                   <select name="jenjangId" className={inputClass} defaultValue="">
-                    <option value="">— Semua jenjang —</option>
+                    <option value="">— Semua jenjang aktif —</option>
                     {jenjangList.map((j) => (
                       <option key={j.id} value={j.id}>
                         {j.kode} — {j.nama}

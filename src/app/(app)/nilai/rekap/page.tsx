@@ -35,6 +35,7 @@ export default async function RekapNilaiPage({
     where: {
       madrasahId,
       deletedAt: null,
+      tingkat: { jenjang: { isAktif: true, deletedAt: null } },
       ...(tahunAjaran ? { tahunAjaranId: tahunAjaran.id } : {}),
     },
     orderBy: { nama: "asc" },

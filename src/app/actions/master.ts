@@ -102,22 +102,13 @@ export async function tambahTahunAjaran(formData: FormData): Promise<void> {
   });
 }
 
-export async function tambahJenjang(formData: FormData): Promise<void> {
-  const session = await requireRole([...ROLE_TULIS]);
-  const path = "/master/jenjang";
-  const kode = teks(formData, "kode");
-  const nama = teks(formData, "nama");
-  if (!kode || !nama) gagal(path, "Kode dan nama jenjang wajib diisi.");
-  await jalankan(path, async () => {
-    await prisma.jenjang.create({
-      data: {
-        madrasahId: session.madrasahId,
-        kode,
-        nama,
-        urutan: Number(teks(formData, "urutan")) || 0,
-      },
-    });
-  });
+export async function tambahJenjang(): Promise<void> {
+  await requireRole([...ROLE_TULIS]);
+  // Penegakan server: jenjang hanya ditentukan Operator Platform.
+  gagal(
+    "/master/jenjang",
+    "Jenjang diatur Operator Platform. Admin madrasah hanya mengelola tingkat dan rombel pada jenjang aktif; hubungi operator bila jenjang perlu diubah.",
+  );
 }
 
 export async function tambahTingkat(formData: FormData): Promise<void> {
@@ -127,7 +118,7 @@ export async function tambahTingkat(formData: FormData): Promise<void> {
   const nama = teks(formData, "nama");
   // Pastikan jenjang milik madrasah ini.
   const jenjang = await prisma.jenjang.findFirst({
-    where: { id: jenjangId, madrasahId: session.madrasahId, deletedAt: null },
+    where: { id: jenjangId, madrasahId: session.madrasahId, deletedAt: null, isAktif: true },
   });
   if (!jenjang || !nama) gagal(path, "Jenjang atau nama tingkat tidak valid.");
   await jalankan(path, async () => {
@@ -150,7 +141,12 @@ export async function tambahRombel(formData: FormData): Promise<void> {
   const nama = teks(formData, "nama");
   const [tingkat, tahunAjaran] = await Promise.all([
     prisma.tingkat.findFirst({
-      where: { id: tingkatId, madrasahId: session.madrasahId, deletedAt: null },
+      where: {
+        id: tingkatId,
+        madrasahId: session.madrasahId,
+        deletedAt: null,
+        jenjang: { isAktif: true, deletedAt: null },
+      },
     }),
     prisma.tahunAjaran.findFirst({
       where: {
@@ -238,6 +234,7 @@ export async function tambahSiswa(formData: FormData): Promise<void> {
           id: rombelId,
           madrasahId: session.madrasahId,
           deletedAt: null,
+          tingkat: { jenjang: { isAktif: true, deletedAt: null } },
         },
       })
     : null;
@@ -392,7 +389,7 @@ export async function ubahRombel(formData: FormData): Promise<void> {
   });
   if (!rombel) gagal(path, "Rombel tidak ditemukan.");
   const [tingkat, tahunAjaran, waliKelas] = await Promise.all([
-    prisma.tingkat.findFirst({ where: { id: teks(formData, "tingkatId"), madrasahId: session.madrasahId, deletedAt: null } }),
+    prisma.tingkat.findFirst({ where: { id: teks(formData, "tingkatId"), madrasahId: session.madrasahId, deletedAt: null, jenjang: { isAktif: true, deletedAt: null } } }),
     prisma.tahunAjaran.findFirst({ where: { id: teks(formData, "tahunAjaranId"), madrasahId: session.madrasahId, deletedAt: null } }),
     teksOpsional(formData, "waliKelasId")
       ? prisma.guru.findFirst({ where: { id: teks(formData, "waliKelasId"), madrasahId: session.madrasahId, deletedAt: null } })

@@ -91,6 +91,8 @@ model Madrasah {
   email                    String?
   isAktif                  Boolean          @default(true)
   statusLangganan          StatusLangganan  @default(UJI_COBA)
+  jenjangDiminta           String[]         @default([])
+  jenjangDikonfirmasi      Boolean          @default(true)
   hapusDimintaAt           DateTime?
   hapusTerjadwalAt         DateTime?
   hapusDimintaOlehId       String?
@@ -278,6 +280,7 @@ model Jenjang {
   kode       String // RA, MI, MTs, MA, MAK
   nama       String
   urutan     Int       @default(0)
+  isAktif    Boolean   @default(false)
   deletedAt  DateTime?
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
@@ -287,7 +290,7 @@ model Jenjang {
   gelombangPPDB GelombangPPDB[]
 
   @@unique([madrasahId, kode])
-  @@index([madrasahId])
+  @@index([madrasahId, isAktif])
 }
 
 model Tingkat {

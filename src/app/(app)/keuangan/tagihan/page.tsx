@@ -51,7 +51,7 @@ export default async function TagihanPage({
 
   const [rombelList, jenisList, periodeRows] = await Promise.all([
     prisma.rombel.findMany({
-      where: { madrasahId, deletedAt: null },
+      where: { madrasahId, deletedAt: null, tingkat: { jenjang: { isAktif: true, deletedAt: null } } },
       orderBy: { nama: "asc" },
       include: { tahunAjaran: { select: { nama: true, isAktif: true } } },
     }),
