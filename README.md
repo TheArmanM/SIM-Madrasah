@@ -254,10 +254,14 @@ nama env lama `SEED_SUPERADMIN_*` masih diterima):
   `SEED_ADMIN_PASSWORD`)
 
 Tanpa akses database, operator pertama dan tenant demo juga dapat dibuat
-dari halaman `/setup-awal`: Admin/Kepala tenant yang sudah login mengetik
-kata sandi operator sendiri di form (selagi belum ada operator), lalu
-admin demo mengatur kata sandinya lewat tautan undangan sekali pakai dan
-mereset kata sandi portal demo lewat menu Pengguna tenant demo.
+dari halaman `/setup-awal` dalam satu form: Admin/Kepala tenant yang sudah
+login (selagi belum ada operator) menetapkan kata sandi operator
+`admin@sim-madrasah.my.id` dan admin demo `demo@sim-madrasah.my.id`
+sendiri atau memakai tombol Buat Sandi Kuat di form (sandi hasil generate
+hanya tampil di form untuk disimpan pemilik akun, tidak dikirim ke mana
+pun). Setelah keduanya berhasil dibuat, akun lama `hasan@aliyah.com`
+dinonaktifkan otomatis. Kata sandi dapat diganti lewat menu Akun Saya;
+admin demo mereset kata sandi portal demo lewat menu Pengguna tenant demo.
 
 ## Catatan keamanan
 

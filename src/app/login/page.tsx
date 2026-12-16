@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { loginAction } from "@/app/actions/auth";
 import { AuthShell } from "@/components/auth-shell";
-import { buttonClass, ErrorBanner, Field, inputClass } from "@/components/ui";
+import { buttonClass, ErrorBanner, Field, SuccessBanner, inputClass } from "@/components/ui";
 
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; sukses?: string }>;
 }) {
-  const { error } = await searchParams;
+  const { error, sukses } = await searchParams;
   return (
     <AuthShell
       judul="Selamat Datang Kembali"
@@ -29,6 +29,7 @@ export default async function LoginPage({
       }
     >
       <ErrorBanner message={error} />
+      <SuccessBanner message={sukses} />
       <form action={loginAction} className="space-y-4">
         <Field label="Email">
           <input
