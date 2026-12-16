@@ -284,15 +284,9 @@ export async function setupAwalOperatorDemo(
         "admin demo",
       )
     : null;
-  if (
-    passwordOperator &&
-    passwordAdminDemo &&
-    passwordOperator === passwordAdminDemo
-  ) {
-    gagal(
-      "Kata sandi operator dan admin demo harus berbeda agar kedua akun tidak berbagi kredensial yang sama.",
-    );
-  }
+  // Sandi operator dan admin demo boleh sama pada setup awal (Secure Vault
+  // hanya menyimpan satu login per domain). Operator disarankan mengganti
+  // sandinya setelah login pertama lewat /akun bila sama dengan demo.
 
   // Klaim kode setup secara atomik sebelum mengubah apa pun agar tidak
   // dapat dipakai dua kali; kode hangus walau langkah berikutnya gagal

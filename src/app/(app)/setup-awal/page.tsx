@@ -253,8 +253,9 @@ export default async function SetupAwalPage({
                 <>
                   <p className="text-sm text-slate-600">
                     Ketik kata sandi admin demo sendiri atau klik Buat Sandi
-                    Kuat. Gunakan kata
-                    sandi yang berbeda dari kata sandi operator.
+                    Kuat. Sandi operator dan admin demo boleh sama pada setup
+                    awal; bila sama, operator sebaiknya mengganti sandinya
+                    setelah login pertama lewat menu Akun Saya.
                   </p>
                   <SetupPasswordPair
                     label="Kata Sandi Admin Demo (minimal 12 karakter)"
