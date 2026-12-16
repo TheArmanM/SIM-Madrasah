@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/auth";
+import { getSession, validasiTenant } from "@/lib/auth";
 import { daftarPPDBPublik, perbaruiPendaftarPPDB } from "@/app/actions/ppdb";
 import { formatTanggal, parseTanggal, tanggalHariIni } from "@/lib/kegiatan";
 import {
@@ -31,11 +31,14 @@ export default async function PpdbSegmenPage({
 }) {
   const { segmen } = await params;
   const sp = await searchParams;
-  const session = await getSession();
+  const mentah = await getSession();
+  const hasilTenant = mentah?.madrasahId ? await validasiTenant(mentah) : null;
+  const session = hasilTenant?.session;
 
   if (
-    session?.madrasahId &&
-    session.role &&
+    session &&
+    hasilTenant.statusLangganan !== "NONAKTIF" &&
+    !hasilTenant.penghapusanDiminta &&
     ["ADMIN_MADRASAH", "KEPALA_MADRASAH", "TATA_USAHA"].includes(session.role)
   ) {
     const pendaftar = await prisma.pendaftarPPDB.findFirst({
@@ -190,7 +193,7 @@ export default async function PpdbSegmenPage({
 
   // --- Halaman publik berdasarkan slug madrasah ---
   const madrasah = await prisma.madrasah.findFirst({
-    where: { slug: segmen, isAktif: true, deletedAt: null },
+    where: { slug: segmen, deletedAt: null, statusLangganan: { not: "NONAKTIF" }, hapusDimintaAt: null },
     select: { id: true, nama: true, slug: true, alamat: true, telepon: true },
   });
   if (!madrasah) notFound();

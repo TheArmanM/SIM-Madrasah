@@ -50,26 +50,38 @@ export async function gantiKataSandi(formData: FormData): Promise<void> {
 /** Pindah konteks tenant ke membership aktif milik pengguna sendiri. */
 export async function gantiMadrasah(formData: FormData): Promise<void> {
   const session = await requireSession();
+  if (session.aksesBantuanId) redirect("/dashboard?error=akses-ditolak");
   const membershipId = String(formData.get("membershipId") ?? "");
   const membership = await prisma.membership.findFirst({
     where: {
       id: membershipId,
       userId: session.userId,
       isAktif: true,
-      madrasah: { deletedAt: null, isAktif: true },
+      madrasah: { deletedAt: null },
     },
-    include: { madrasah: { select: { nama: true } } },
+    include: { madrasah: { select: { nama: true, statusLangganan: true, hapusDimintaAt: true } } },
   });
   if (!membership) redirect("/dashboard?error=akses-ditolak");
+  const tenantNonaktif =
+    membership.madrasah.statusLangganan === "NONAKTIF" ||
+    Boolean(membership.madrasah.hapusDimintaAt);
+  if (
+    tenantNonaktif &&
+    membership.role !== "ADMIN_MADRASAH" &&
+    membership.role !== "KEPALA_MADRASAH"
+  ) {
+    redirect("/langganan-nonaktif");
+  }
 
   await createSession({
     userId: session.userId,
     email: session.email,
     nama: session.nama,
-    isSuperAdmin: session.isSuperAdmin,
+    isOperator: session.isOperator,
     madrasahId: membership.madrasahId,
     madrasahNama: membership.madrasah.nama,
     role: membership.role,
+    statusLangganan: membership.madrasah.statusLangganan,
   });
   await catatAudit({
     madrasahId: membership.madrasahId,

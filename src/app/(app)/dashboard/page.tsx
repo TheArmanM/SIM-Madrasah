@@ -10,16 +10,11 @@ import {
   tanggalHariIni,
 } from "@/lib/kegiatan";
 import { redirect } from "next/navigation";
-import { requireSession, ROLE_LABEL } from "@/lib/auth";
+import { getSession, requireTenant, ROLE_LABEL } from "@/lib/auth";
 import { getSemesterAktif, getTahunAjaranAktif } from "@/lib/konteks";
 import {
   Card,
-  EmptyRow,
   ErrorBanner,
-  StatusBadge,
-  tableClass,
-  tdClass,
-  thClass,
 } from "@/components/ui";
 
 const IKON_KARTU: Record<string, string[]> = {
@@ -156,7 +151,14 @@ export default async function DashboardPage({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
-  const session = await requireSession();
+  const mentah = await getSession();
+  if (!mentah) redirect("/login");
+  if (!mentah.madrasahId) {
+    // Operator tanpa izin bantuan hanya ke konsol operator; akun tanpa
+    // keanggotaan aktif tidak melihat data tenant apa pun.
+    redirect(mentah.isOperator ? "/operator" : "/langganan-nonaktif");
+  }
+  const session = await requireTenant();
   if (session.role === "SISWA" || session.role === "WALI_MURID") {
     redirect("/portal");
   }
@@ -166,78 +168,7 @@ export default async function DashboardPage({
       ? "Anda tidak memiliki akses ke halaman tersebut."
       : error;
 
-  // Super admin tanpa membership: dashboard platform.
-  if (!session.madrasahId) {
-    const [madrasahList, totalPengguna] = await Promise.all([
-      prisma.madrasah.findMany({
-        where: { deletedAt: null },
-        orderBy: { createdAt: "desc" },
-        include: {
-          _count: { select: { memberships: true, siswa: true, guru: true } },
-        },
-      }),
-      prisma.user.count({ where: { deletedAt: null } }),
-    ]);
-    const totalSiswa = madrasahList.reduce((n, m) => n + m._count.siswa, 0);
-    const totalGuru = madrasahList.reduce((n, m) => n + m._count.guru, 0);
-    return (
-      <>
-        <Sapaan
-          lencana="Platform SIM Madrasah"
-          judul={`Selamat datang, ${session.nama}`}
-          teks="Pantau seluruh madrasah yang terdaftar di platform dari satu tempat."
-        />
-        <ErrorBanner message={banner} />
-        <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <KartuStatistik label="Madrasah Terdaftar" nilai={madrasahList.length} jenis="madrasah" jeda={0} />
-          <KartuStatistik label="Total Pengguna" nilai={totalPengguna} jenis="pengguna" jeda={80} />
-          <KartuStatistik label="Total Guru" nilai={totalGuru} jenis="guru" jeda={160} />
-          <KartuStatistik label="Total Siswa" nilai={totalSiswa} jenis="siswa" jeda={240} />
-        </div>
-        <div className="animate-naik" style={{ animationDelay: "300ms" }}>
-          <Card>
-            <h2 className="mb-3 font-serif text-lg font-bold text-emerald-950">
-              Madrasah Terdaftar
-            </h2>
-            <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-              <table className={tableClass}>
-                <thead>
-                  <tr>
-                    <th className={thClass}>Nama</th>
-                    <th className={thClass}>Slug</th>
-                    <th className={thClass}>Pengguna</th>
-                    <th className={thClass}>Guru</th>
-                    <th className={thClass}>Siswa</th>
-                    <th className={thClass}>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {madrasahList.length === 0 ? (
-                    <EmptyRow colSpan={6} text="Belum ada madrasah terdaftar." />
-                  ) : (
-                    madrasahList.map((m) => (
-                      <tr key={m.id}>
-                        <td className={`${tdClass} font-medium`}>{m.nama}</td>
-                        <td className={tdClass}>{m.slug}</td>
-                        <td className={tdClass}>{m._count.memberships}</td>
-                        <td className={tdClass}>{m._count.guru}</td>
-                        <td className={tdClass}>{m._count.siswa}</td>
-                        <td className={tdClass}>
-                          <StatusBadge>{m.isAktif ? "Aktif" : "Nonaktif"}</StatusBadge>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-        </div>
-      </>
-    );
-  }
-
-  // Dashboard tenant: semua hitungan terfilter madrasahId dari sesi.
+  // Dashboard tenant: semua hitungan terfilter madrasahId dari sesi tervalidasi.
   const madrasahId = session.madrasahId;
   const tanggalStr = tanggalHariIni();
   const tanggal = parseTanggal(tanggalStr)!;

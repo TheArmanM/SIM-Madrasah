@@ -126,7 +126,7 @@ async function sinkronTautan(
 }
 
 export async function buatPengguna(formData: FormData): Promise<void> {
-  const session = await requireRole(["ADMIN_MADRASAH"]);
+  const session = await requireRole(["ADMIN_MADRASAH"], { larangBantuan: true });
   const madrasahId = session.madrasahId;
   const nama = teks(formData, "nama");
   const email = teks(formData, "email").toLowerCase();
@@ -191,7 +191,7 @@ export async function buatPengguna(formData: FormData): Promise<void> {
 }
 
 export async function ubahPengguna(formData: FormData): Promise<void> {
-  const session = await requireRole(["ADMIN_MADRASAH"]);
+  const session = await requireRole(["ADMIN_MADRASAH"], { larangBantuan: true });
   const madrasahId = session.madrasahId;
   const membershipId = teks(formData, "membershipId");
   const role = teks(formData, "role") as Role;
@@ -252,7 +252,7 @@ export async function ubahPengguna(formData: FormData): Promise<void> {
 }
 
 export async function toggleAktifPengguna(formData: FormData): Promise<void> {
-  const session = await requireRole(["ADMIN_MADRASAH"]);
+  const session = await requireRole(["ADMIN_MADRASAH"], { larangBantuan: true });
   const madrasahId = session.madrasahId;
   const membershipId = teks(formData, "membershipId");
 
@@ -288,7 +288,7 @@ export async function toggleAktifPengguna(formData: FormData): Promise<void> {
  * anak: satu WaliMurid per anak, semuanya menunjuk user yang sama).
  */
 export async function tautkanAnakWali(formData: FormData): Promise<void> {
-  const session = await requireRole(["ADMIN_MADRASAH"]);
+  const session = await requireRole(["ADMIN_MADRASAH"], { larangBantuan: true });
   const madrasahId = session.madrasahId;
   const membershipId = teks(formData, "membershipId");
   const waliMuridId = teks(formData, "waliMuridId");
@@ -330,7 +330,7 @@ export async function tautkanAnakWali(formData: FormData): Promise<void> {
 
 /** Admin mereset kata sandi pengguna lain (bukan diri sendiri). */
 export async function resetKataSandiPengguna(formData: FormData): Promise<void> {
-  const session = await requireRole(["ADMIN_MADRASAH"]);
+  const session = await requireRole(["ADMIN_MADRASAH"], { larangBantuan: true });
   const membershipId = teks(formData, "membershipId");
   const password = String(formData.get("password") ?? "");
   if (password.length < 8) gagal("Kata sandi baru minimal 8 karakter.");

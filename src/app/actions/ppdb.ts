@@ -146,7 +146,7 @@ export async function daftarPPDBPublik(
   if (teks(formData, "website")) gagal(path, "Pendaftaran tidak dapat diproses.");
 
   const madrasah = await prisma.madrasah.findFirst({
-    where: { slug, isAktif: true, deletedAt: null },
+    where: { slug, deletedAt: null, statusLangganan: { not: "NONAKTIF" }, hapusDimintaAt: null },
   });
   if (!madrasah) gagal("/", "Madrasah tidak ditemukan.");
 

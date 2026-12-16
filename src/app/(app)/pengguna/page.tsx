@@ -29,7 +29,7 @@ export default async function PenggunaPage({
 }: {
   searchParams: Promise<{ error?: string; sukses?: string }>;
 }) {
-  const session = await requireRole(["ADMIN_MADRASAH"]);
+  const session = await requireRole(["ADMIN_MADRASAH"], { larangBantuan: true });
   const madrasahId = session.madrasahId;
   const { error, sukses } = await searchParams;
 

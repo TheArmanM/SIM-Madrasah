@@ -140,16 +140,21 @@ const FITUR_STRIP = [
   },
   {
     ikon: "buku",
-    judul: "Perpustakaan",
-    teks: "Katalog buku, peminjaman, pengembalian, dan denda",
+    judul: "Portal Wali",
+    teks: "Wali murid memantau jadwal, kehadiran, nilai, dan tagihan anak",
   },
 ];
 
 const MODUL = [
   {
+    ikon: "arsip",
+    judul: "PPDB → Data Siswa & Guru",
+    teks: "Pendaftar PPDB terverifikasi menjadi data siswa dan wali, lengkap dengan data guru, rombel, dan mata pelajaran.",
+  },
+  {
     ikon: "toga",
-    judul: "Akademik & Jadwal",
-    teks: "Data siswa dan guru, rombel, mata pelajaran, jadwal tanpa bentrok, absensi, jurnal mengajar, dan kalender madrasah.",
+    judul: "Absensi & Jadwal",
+    teks: "Jadwal pelajaran tanpa bentrok, absensi siswa dan guru, jurnal mengajar, serta kalender madrasah.",
   },
   {
     ikon: "kitab",
@@ -162,9 +167,9 @@ const MODUL = [
     teks: "Jenis tagihan, tagihan massal per rombel, pembayaran sebagian atau lunas, kwitansi berterbilang, tunggakan, dan laporan kas.",
   },
   {
-    ikon: "arsip",
-    judul: "PPDB & Persuratan",
-    teks: "Gelombang dan seleksi PPDB, verifikasi berkas, penerimaan menjadi data siswa, inventaris aset, dan surat masuk/keluar bernomor otomatis.",
+    ikon: "buku",
+    judul: "Portal Siswa & Wali",
+    teks: "Siswa dan wali murid melihat jadwal, kehadiran, nilai, tagihan SPP, pengumuman, dan notifikasi dari akunnya sendiri.",
   },
 ];
 
@@ -325,8 +330,9 @@ export default function Beranda() {
                   </h1>
                   <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-emerald-50/95 sm:mt-5 sm:text-lg">
                     Satu platform untuk semua jenjang RA, MI, MTs, dan MA/MAK.
-                    Setiap madrasah memiliki akun dan datanya sendiri yang
-                    terisolasi — dari PPDB, akademik, nilai, hingga keuangan.
+                    Alur intinya jelas: PPDB, data siswa dan guru, absensi,
+                    SPP, nilai dan rapor, sampai portal wali. Setiap madrasah
+                    memiliki ruang datanya sendiri yang terisolasi.
                   </p>
                   <div className="mt-7 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap sm:mt-8">
                     <Link
@@ -344,8 +350,9 @@ export default function Beranda() {
                   </div>
                   <p className="mt-6 inline-flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-1 rounded-2xl px-4 py-2 text-xs sm:mt-8 sm:gap-x-3 sm:rounded-full bg-emerald-950/35 px-4 py-2 text-xs font-semibold text-emerald-50 ring-1 ring-white/20 backdrop-blur-md sm:text-sm">
                     PPDB <span aria-hidden="true" className="text-amber-400">✦</span>
-                    Akademik <span aria-hidden="true" className="text-amber-400">✦</span>
-                    Keuangan <span aria-hidden="true" className="text-amber-400">✦</span>
+                    Absensi <span aria-hidden="true" className="text-amber-400">✦</span>
+                    SPP <span aria-hidden="true" className="text-amber-400">✦</span>
+                    Rapor <span aria-hidden="true" className="text-amber-400">✦</span>
                     Portal Wali
                   </p>
                 </div>
@@ -387,14 +394,14 @@ export default function Beranda() {
           <MarqueeModul
             items={[
               "PPDB Online",
+              "Data Siswa & Guru",
               "Absensi",
-              "Jadwal Pelajaran",
-              "Nilai & Rapor",
               "Keuangan / SPP",
-              "Perpustakaan",
-              "Inventaris",
-              "Persuratan",
+              "Nilai & Rapor",
               "Portal Wali",
+              "Modul Tambahan: Perpustakaan",
+              "Modul Tambahan: Inventaris",
+              "Modul Tambahan: Persuratan",
               "Pengumuman",
             ]}
           />
@@ -437,14 +444,14 @@ export default function Beranda() {
                 pustakawan.
               </p>
               <p className="mt-4 leading-relaxed">
-                Mulai dari pendaftaran peserta didik baru, jadwal dan
-                absensi, penilaian dan rapor, keuangan SPP, perpustakaan,
-                inventaris, sampai persuratan — semuanya dalam satu platform
-                berbahasa Indonesia yang dapat diakses kapan saja.
+                Alur inti yang dipakai setiap hari: PPDB menjadi data siswa,
+                absensi dan jadwal, tagihan SPP, penilaian dan rapor, lalu
+                portal wali. Perpustakaan, inventaris, dan persuratan tersedia
+                sebagai modul tambahan bila madrasah membutuhkannya.
               </p>
               <dl className="mt-8 grid grid-cols-4 gap-3 sm:gap-6">
                 <Counter target={5} label="Jenjang" />
-                <Counter target={8} suffix="+" label="Modul" />
+                <Counter target={6} label="Alur Inti" />
                 <Counter target={1} label="Platform" />
                 <Counter target={24} suffix="/7" label="Akses" />
               </dl>
@@ -656,7 +663,17 @@ export default function Beranda() {
                   {
                     tanya: "Apakah data antar madrasah terpisah?",
                     jawab:
-                      "Ya. Platform ini multi-tenant: setiap madrasah memiliki akun dan datanya sendiri yang terisolasi. Pengguna hanya dapat mengakses data madrasah tempat ia menjadi anggota, sesuai perannya.",
+                      "Ya. Setiap madrasah memiliki ruang datanya sendiri yang terisolasi, dan Kepala Madrasah adalah otoritas tertinggi di dalam madrasahnya. Operator platform hanya mengurus pendaftaran dan status langganan; operator tidak dapat membuka data siswa, nilai, absensi, atau keuangan tanpa izin bantuan sementara dari Admin/Kepala Madrasah. Izin itu berbatas waktu, dapat dicabut, dan pemakaiannya tercatat di audit log.",
+                  },
+                  {
+                    tanya: "Apakah madrasah dapat membawa pulang datanya?",
+                    jawab:
+                      "Bisa. Admin/Kepala Madrasah dapat mengekspor seluruh data tenant dalam satu berkas JSON, termasuk saat langganan nonaktif. Penghapusan tenant hanya dapat diminta madrasah sendiri dengan konfirmasi kata sandi dan slug, melewati masa tenggang 30 hari yang masih dapat dibatalkan; operator tidak dapat menghapus data madrasah sepihak.",
+                  },
+                  {
+                    tanya: "Apa alamat resmi SIM Madrasah?",
+                    jawab:
+                      "Domain sim-madrasah.my.id sudah dimiliki dan sedang disiapkan sebagai alamat resmi platform, dengan aplikasi di app.sim-madrasah.my.id. Selama penyambungan domain berlangsung, aplikasi demo masih dapat diakses lewat alamat yang sedang Anda buka ini.",
                   },
                 ]}
               />
@@ -714,10 +731,11 @@ export default function Beranda() {
               </span>
             </span>
             <p className="mt-4 text-sm leading-relaxed text-emerald-100/80">
-              Platform Sistem Informasi Manajemen Madrasah multi-tenant untuk
-              semua jenjang RA, MI, MTs, dan MA/MAK — akademik, PPDB,
-              keuangan, perpustakaan, inventaris, dan persuratan dalam satu
-              tempat.
+              Platform Sistem Informasi Manajemen Madrasah untuk semua
+              jenjang RA, MI, MTs, dan MA/MAK — alur inti PPDB, data siswa
+              dan guru, absensi, SPP, nilai dan rapor, serta portal wali,
+              dengan data tiap madrasah terpisah. Domain resmi
+              sim-madrasah.my.id sedang disiapkan.
             </p>
           </div>
           <nav aria-label="Tautan cepat">

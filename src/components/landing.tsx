@@ -530,7 +530,7 @@ export function PreviewModul() {
             <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
             <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
             <span className="ml-3 hidden rounded-md bg-white px-3 py-1 font-mono text-xs text-slate-400 ring-1 ring-slate-200 sm:block">
-              si-madrasah.vercel.app/{tab.id}
+              app.sim-madrasah.my.id/{tab.id}
             </span>
           </div>
           <div key={tab.id} className="animate-tab-masuk grid sm:grid-cols-[180px_1fr]">

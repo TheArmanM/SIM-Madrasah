@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
+import { requireFitur } from "@/lib/fitur";
 import { formatTanggal, parseTanggal, tanggalHariIni, tanggalKeInput } from "@/lib/kegiatan";
 import { formatRupiah } from "@/lib/keuangan";
 import {
@@ -19,6 +20,7 @@ export default async function PeminjamanBukuPage({
   searchParams: Promise<{ error?: string; sukses?: string }>;
 }) {
   const session = await requireRole(ROLE_LIHAT_FASILITAS);
+  await requireFitur(session.madrasahId, "PERPUSTAKAAN");
   const madrasahId = session.madrasahId;
   const { error, sukses } = await searchParams;
   const bolehTulis = ROLE_TULIS_PERPUSTAKAAN.includes(session.role);

@@ -6,14 +6,14 @@ Sistem Informasi Manajemen Madrasah multi-tenant untuk semua jenjang (RA, MI, MT
 
 - **Repository:** publik, `TheArmanM/SIM-Madrasah`
 - **Stack:** Next.js (App Router, TypeScript) + PostgreSQL + Prisma ORM
-- **Model:** multi-tenant — banyak madrasah, masing-masing akun dan data sendiri, terisolasi penuh
+- **Model:** hybrid — satu platform, data tiap madrasah terpisah dan terisolasi penuh; Kepala Madrasah otoritas tertinggi di madrasahnya, operator platform terbatas
 - **Bahasa antarmuka:** Bahasa Indonesia
 
 ## Peran pengguna (RBAC)
 
 | Peran | Lingkup |
 |---|---|
-| Super Admin | Pengelola platform: daftar madrasah, paket/langganan, pemantauan |
+| Operator Platform | Pendaftaran tenant, status langganan, agregat operasional; tidak membuka isi data tenant tanpa izin bantuan sementara dari Admin/Kepala Madrasah |
 | Admin Madrasah | Pengelola satu madrasah: master data, pengguna, pengaturan |
 | Kepala Madrasah | Dashboard, persetujuan, laporan |
 | Guru / Wali Kelas | Jadwal, absensi, nilai, rapor kelasnya |
@@ -75,7 +75,7 @@ Satu pengguna bisa punya peran berbeda di madrasah berbeda (mis. guru di dua mad
 ### Tahap 7 — Portal & notifikasi
 - Portal siswa dan wali murid (nilai, absensi, tagihan)
 - Notifikasi dalam aplikasi; email/WhatsApp bila gateway dipilih
-- Laporan eksekutif kepala madrasah & super admin
+- Laporan eksekutif kepala madrasah; konsol operator hanya agregat tenant
 
 ## Entitas inti (awal)
 
@@ -83,7 +83,31 @@ Satu pengguna bisa punya peran berbeda di madrasah berbeda (mis. guru di dua mad
 
 Relasi kunci: siswa terdaftar di satu madrasah, ditempatkan ke rombel per tahun ajaran; nilai terikat siswa × mapel × semester; tagihan terikat siswa × jenis tagihan × periode. Semua entitas operasional membawa `madrasah_id`.
 
+## Alur inti & modul tambahan
+
+Alur inti demo/penjualan: PPDB → data siswa/guru → absensi → SPP →
+nilai/rapor → portal wali. Perpustakaan, inventaris, dan persuratan
+adalah modul tambahan.
+
 ## Keamanan & privasi
+
+- Status langganan per tenant (`UJI_COBA`/`AKTIF`/`NONAKTIF`) diatur
+  operator; tenant nonaktif tidak memakai modul operasional/PPDB publik,
+  data tidak dihapus, dan Admin/Kepala tetap dapat mengekspor data.
+- Izin akses bantuan operator: diberikan Admin/Kepala Madrasah, berbatas
+  waktu, dapat dicabut, tercatat audit; operator bantuan tidak mengelola
+  pengguna, tidak mengekspor, dan tidak meminta penghapusan tenant.
+- Ekspor seluruh data tenant (JSON) oleh Admin/Kepala Madrasah.
+- Penghapusan tenant hanya atas permintaan madrasah (kata sandi + slug),
+  masa tenggang 30 hari yang dapat dibatalkan; penghapusan permanen oleh
+  operator hanya sesudah tenggang lewat berdasarkan permintaan itu.
+- Domain resmi `sim-madrasah.my.id` dimiliki pemilik platform dan sedang
+  disiapkan; aplikasi direncanakan di `app.sim-madrasah.my.id`.
+- Operator dapat menambahkan madrasah baru (tenant + admin awal lewat
+  undangan sekali pakai). Semua madrasah mendapat fitur inti yang sama;
+  fitur tambahan berbayar diaktifkan per madrasah lewat entitlement
+  (`MadrasahFitur`) dalam satu codebase — konfigurasi khusus tenant
+  disimpan sebagai data, bukan cabang/fork kode per pelanggan.
 
 - Password di-hash (argon2/bcrypt), sesi aman, rate limit login.
 - Otorisasi dicek di server pada setiap aksi, bukan hanya menyembunyikan menu.

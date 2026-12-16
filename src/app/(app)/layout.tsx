@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import type { Role } from "@prisma/client";
-import { requireSession, ROLE_LABEL } from "@/lib/auth";
+import { requireSession, validasiTenant, ROLE_LABEL } from "@/lib/auth";
+import { keluarTenantBantuan } from "@/app/actions/hybrid";
+import { fiturAktifTenant } from "@/lib/fitur";
 import { jumlahNotifikasiBelumDibaca } from "@/lib/notifikasi";
 import { logoutAction } from "@/app/actions/auth";
 import { gantiMadrasah } from "@/app/actions/akun";
@@ -14,6 +16,7 @@ import {
 
 interface MenuItem extends MenuItemShell {
   roles?: Role[]; // kosong = semua role tenant
+  fitur?: string; // kode fitur tambahan yang harus aktif
 }
 
 const GRUP_STAF: { judul: string; items: MenuItem[] }[] = [
@@ -47,9 +50,9 @@ const GRUP_STAF: { judul: string; items: MenuItem[] }[] = [
     items: [
       { href: "/ppdb", label: "PPDB" },
       { href: "/keuangan", label: "Keuangan" },
-      { href: "/perpustakaan", label: "Perpustakaan" },
-      { href: "/inventaris", label: "Inventaris" },
-      { href: "/persuratan", label: "Persuratan" },
+      { href: "/perpustakaan", label: "Perpustakaan", fitur: "PERPUSTAKAAN" },
+      { href: "/inventaris", label: "Inventaris", fitur: "INVENTARIS" },
+      { href: "/persuratan", label: "Persuratan", fitur: "PERSURATAN" },
     ],
   },
   {
@@ -61,6 +64,11 @@ const GRUP_STAF: { judul: string; items: MenuItem[] }[] = [
         roles: ["ADMIN_MADRASAH", "KEPALA_MADRASAH"],
       },
       { href: "/pengguna", label: "Pengguna", roles: ["ADMIN_MADRASAH"] },
+      {
+        href: "/privasi-data",
+        label: "Privasi & Data",
+        roles: ["ADMIN_MADRASAH", "KEPALA_MADRASAH"],
+      },
       {
         href: "/audit",
         label: "Audit Log",
@@ -88,19 +96,26 @@ const GRUP_PLATFORM: MenuGrupShell[] = [
   {
     judul: "Utama",
     items: [
-      { href: "/dashboard", label: "Dashboard Platform" },
-      { href: "/admin-platform", label: "Semua Madrasah" },
+      { href: "/operator", label: "Konsol Operator" },
+      { href: "/operator", label: "Operator Platform" },
     ],
   },
   { judul: "Sistem", items: [{ href: "/akun", label: "Akun Saya" }] },
 ];
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
-  const session = await requireSession();
-  const isPlatform = !session.madrasahId;
+  const mentah = await requireSession();
+  // Validasi konteks tenant; bila tidak sah, menu platform/akun saja yang
+  // tampil dan halaman tujuan akan mengarahkan keluar konteks.
+  const hasilTenant = mentah.madrasahId ? await validasiTenant(mentah) : null;
+  const session = hasilTenant?.session ?? mentah;
+  const isPlatform = !session.madrasahId || !hasilTenant;
   const isPortal =
     session.role === "SISWA" || session.role === "WALI_MURID";
 
+  const fiturAktif = hasilTenant
+    ? await fiturAktifTenant(session.madrasahId!)
+    : new Set<string>();
   let grupMenu: MenuGrupShell[];
   if (isPlatform) {
     grupMenu = GRUP_PLATFORM;
@@ -112,18 +127,19 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       items: grup.items
         .filter(
           (item) =>
-            !item.roles ||
-            (session.role && item.roles.includes(session.role)),
+            (!item.roles ||
+              (session.role && item.roles.includes(session.role))) &&
+            (!item.fitur || fiturAktif.has(item.fitur)),
         )
         .map(({ href, label }) => ({ href, label })),
     })).filter((grup) => grup.items.length > 0);
-    if (session.isSuperAdmin) {
+    if (session.isOperator && !session.aksesBantuanId) {
       grupMenu = grupMenu.map((grup) =>
         grup.judul === "Sistem"
           ? {
               ...grup,
               items: [
-                { href: "/admin-platform", label: "Semua Madrasah (Platform)" },
+                { href: "/operator", label: "Operator Platform" },
                 ...grup.items,
               ],
             }
@@ -137,16 +153,16 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       where: {
         userId: session.userId,
         isAktif: true,
-        madrasah: { deletedAt: null, isAktif: true },
+        madrasah: { deletedAt: null },
       },
       include: { madrasah: { select: { nama: true } } },
       orderBy: { createdAt: "asc" },
     }),
-    session.madrasahId
-      ? jumlahNotifikasiBelumDibaca(session.madrasahId, session.userId)
+    hasilTenant
+      ? jumlahNotifikasiBelumDibaca(session.madrasahId!, session.userId)
       : Promise.resolve(0),
-    session.madrasahId
-      ? getTahunAjaranAktif(session.madrasahId)
+    hasilTenant
+      ? getTahunAjaranAktif(session.madrasahId!)
       : Promise.resolve(null),
   ]);
 
@@ -155,18 +171,20 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       grupMenu={grupMenu}
       madrasahNama={
         isPlatform
-          ? "Platform (Super Admin)"
+          ? "Operator Platform"
           : (session.madrasahNama ?? "Madrasah")
       }
       tahunAjaran={tahunAktif?.nama ?? null}
       nama={session.nama}
       email={session.email}
       peran={
-        session.isSuperAdmin && isPlatform
-          ? "Super Admin"
-          : session.role
-            ? ROLE_LABEL[session.role]
-            : ""
+        session.aksesBantuanId
+          ? "Operator (Izin Bantuan)"
+          : session.isOperator && isPlatform
+            ? "Operator Platform"
+            : session.role
+              ? ROLE_LABEL[session.role]
+              : ""
       }
       belumDibaca={belumDibaca}
       memberships={memberships.map((m) => ({
@@ -181,6 +199,23 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       gantiMadrasahAction={gantiMadrasah}
       logoutAction={logoutAction}
     >
+      {session.aksesBantuanId ? (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+          <p>
+            Anda masuk sebagai <strong>Operator Platform</strong> dengan izin
+            bantuan sementara dari madrasah ini. Pemakaian akses tercatat di
+            audit log dan berakhir otomatis saat izin dicabut/kedaluwarsa.
+          </p>
+          <form action={keluarTenantBantuan}>
+            <button
+              type="submit"
+              className="min-h-10 rounded-lg bg-amber-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-amber-500"
+            >
+              Keluar dari Tenant
+            </button>
+          </form>
+        </div>
+      ) : null}
       {children}
     </AppShell>
   );

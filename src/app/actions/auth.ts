@@ -25,15 +25,15 @@ async function buildSessionPayload(user: {
   id: string;
   email: string;
   nama: string;
-  isSuperAdmin: boolean;
+  isOperator: boolean;
 }): Promise<SessionPayload> {
   const memberships = await prisma.membership.findMany({
     where: {
       userId: user.id,
       isAktif: true,
-      madrasah: { deletedAt: null, isAktif: true },
+      madrasah: { deletedAt: null },
     },
-    include: { madrasah: { select: { id: true, nama: true } } },
+    include: { madrasah: { select: { id: true, nama: true, statusLangganan: true, hapusDimintaAt: true } } },
     orderBy: { createdAt: "asc" },
   });
   // Pilih membership dengan role prioritas tertinggi sebagai konteks aktif.
@@ -41,15 +41,25 @@ async function buildSessionPayload(user: {
   memberships.sort(
     (a, b) => ROLE_PRIORITY.indexOf(a.role) - ROLE_PRIORITY.indexOf(b.role),
   );
-  const aktif = memberships[0];
+  // Tenant nonaktif/minta hapus hanya dapat dimasuki Admin/Kepala untuk
+  // halaman privasi, ekspor, dan pembatalan penghapusan.
+  const dapatDimasuki = memberships.filter(
+    (m) =>
+      (m.madrasah.statusLangganan !== "NONAKTIF" &&
+        !m.madrasah.hapusDimintaAt) ||
+      m.role === "ADMIN_MADRASAH" ||
+      m.role === "KEPALA_MADRASAH",
+  );
+  const aktif = dapatDimasuki[0];
   return {
     userId: user.id,
     email: user.email,
     nama: user.nama,
-    isSuperAdmin: user.isSuperAdmin,
+    isOperator: user.isOperator,
     madrasahId: aktif?.madrasahId,
     madrasahNama: aktif?.madrasah.nama,
     role: aktif?.role,
+    statusLangganan: aktif?.madrasah.statusLangganan,
   };
 }
 
@@ -80,7 +90,13 @@ export async function loginAction(formData: FormData): Promise<void> {
   redirect(
     payload.role === "SISWA" || payload.role === "WALI_MURID"
       ? "/portal"
-      : "/dashboard",
+      : payload.madrasahId
+        ? payload.statusLangganan === "NONAKTIF"
+          ? "/privasi-data"
+          : "/dashboard"
+        : payload.isOperator
+          ? "/operator"
+          : "/langganan-nonaktif",
   );
 }
 
@@ -112,7 +128,7 @@ export async function daftarAction(formData: FormData): Promise<void> {
   const passwordHash = await bcrypt.hash(password, 10);
   const { user, madrasah } = await prisma.$transaction(async (tx) => {
     const madrasahBaru = await tx.madrasah.create({
-      data: { nama: namaMadrasah, slug },
+      data: { nama: namaMadrasah, slug, statusLangganan: "UJI_COBA" },
     });
     const userBaru = await tx.user.create({
       data: { email, nama: namaAdmin, passwordHash },
@@ -141,10 +157,11 @@ export async function daftarAction(formData: FormData): Promise<void> {
     userId: user.id,
     email: user.email,
     nama: user.nama,
-    isSuperAdmin: false,
+    isOperator: false,
     madrasahId: madrasah.id,
     madrasahNama: madrasah.nama,
     role: "ADMIN_MADRASAH",
+    statusLangganan: "UJI_COBA",
   });
   await catatAudit({
     madrasahId: madrasah.id,

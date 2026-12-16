@@ -50,87 +50,171 @@ model User {
   email        String    @unique
   passwordHash String
   nama         String
-  isSuperAdmin Boolean   @default(false)
+  isOperator   Boolean   @default(false)
   isAktif      Boolean   @default(true)
   deletedAt    DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  memberships  Membership[]
-  guru         Guru[]
-  absensiSiswa AbsensiSiswa[] @relation("AbsensiSiswaDicatatOleh")
-  siswa        Siswa[]
-  waliMurid    WaliMurid[]
-  pembayaran   Pembayaran[]   @relation("PembayaranDicatatOleh")
-  suratDicatat Surat[]        @relation("SuratDicatatOleh")
-  notifikasi   Notifikasi[]
-  pengumuman   Pengumuman[]   @relation("PengumumanDibuatOleh")
-  auditLogs    AuditLog[]
+  memberships                Membership[]
+  guru                       Guru[]
+  absensiSiswa               AbsensiSiswa[]     @relation("AbsensiSiswaDicatatOleh")
+  siswa                      Siswa[]
+  waliMurid                  WaliMurid[]
+  pembayaran                 Pembayaran[]       @relation("PembayaranDicatatOleh")
+  suratDicatat               Surat[]            @relation("SuratDicatatOleh")
+  notifikasi                 Notifikasi[]
+  pengumuman                 Pengumuman[]       @relation("PengumumanDibuatOleh")
+  auditLogs                  AuditLog[]
+  izinBantuanSebagaiOperator IzinAksesBantuan[] @relation("IzinBantuanOperator")
+  izinBantuanDiberikan       IzinAksesBantuan[] @relation("IzinBantuanPemberi")
+  izinBantuanDicabut         IzinAksesBantuan[] @relation("IzinBantuanPencabut")
+  penghapusanDiminta         Madrasah[]         @relation("PenghapusanMadrasahDimintaOleh")
+  fiturDiaktifkan            MadrasahFitur[]    @relation("FiturDiaktifkanOleh")
+  undanganAdmin              UndanganAdmin[]
+}
+
+enum StatusLangganan {
+  UJI_COBA
+  AKTIF
+  NONAKTIF
 }
 
 model Madrasah {
-  id        String    @id @default(cuid())
-  nama      String
-  slug      String    @unique
-  npsn      String?   @unique
-  alamat    String?
-  telepon   String?
-  email     String?
-  isAktif   Boolean   @default(true)
-  deletedAt DateTime?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  id                       String           @id @default(cuid())
+  nama                     String
+  slug                     String           @unique
+  npsn                     String?          @unique
+  alamat                   String?
+  telepon                  String?
+  email                    String?
+  isAktif                  Boolean          @default(true)
+  statusLangganan          StatusLangganan  @default(UJI_COBA)
+  hapusDimintaAt           DateTime?
+  hapusTerjadwalAt         DateTime?
+  hapusDimintaOlehId       String?
+  statusSebelumPenghapusan StatusLangganan?
+  deletedAt                DateTime?
+  createdAt                DateTime         @default(now())
+  updatedAt                DateTime         @updatedAt
 
-  memberships     Membership[]
-  tahunAjaran     TahunAjaran[]
-  semester        Semester[]
-  jenjang         Jenjang[]
-  tingkat         Tingkat[]
-  rombel          Rombel[]
-  mataPelajaran   MataPelajaran[]
-  guru            Guru[]
-  siswa           Siswa[]
-  waliMurid       WaliMurid[]
-  penempatanSiswa PenempatanSiswa[]
-  pengampuMapel   PengampuMapel[]
-  ruang           Ruang[]
-  jadwalPelajaran JadwalPelajaran[]
-  absensiSiswa    AbsensiSiswa[]
-  absensiGuru     AbsensiGuru[]
-  jurnalMengajar  JurnalMengajar[]
-  agendaMadrasah  AgendaMadrasah[]
-  kkmMapel        KkmMapel[]
-  komponenNilai   KomponenNilai[]
-  nilaiSiswa      NilaiSiswa[]
-  sikapRapor      SikapRapor[]
-  gelombangPPDB   GelombangPPDB[]
-  pendaftarPPDB   PendaftarPPDB[]
-  jenisTagihan    JenisTagihan[]
-  tagihan         Tagihan[]
-  pembayaran      Pembayaran[]
-  kasTransaksi    KasTransaksi[]
-  buku            Buku[]
-  peminjamanBuku  PeminjamanBuku[]
-  aset            Aset[]
-  peminjamanAset  PeminjamanAset[]
-  surat           Surat[]
-  notifikasi      Notifikasi[]
-  pengumuman      Pengumuman[]
-  auditLogs       AuditLog[]
+  memberships      Membership[]
+  tahunAjaran      TahunAjaran[]
+  semester         Semester[]
+  jenjang          Jenjang[]
+  tingkat          Tingkat[]
+  rombel           Rombel[]
+  mataPelajaran    MataPelajaran[]
+  guru             Guru[]
+  siswa            Siswa[]
+  waliMurid        WaliMurid[]
+  penempatanSiswa  PenempatanSiswa[]
+  pengampuMapel    PengampuMapel[]
+  ruang            Ruang[]
+  jadwalPelajaran  JadwalPelajaran[]
+  absensiSiswa     AbsensiSiswa[]
+  absensiGuru      AbsensiGuru[]
+  jurnalMengajar   JurnalMengajar[]
+  agendaMadrasah   AgendaMadrasah[]
+  kkmMapel         KkmMapel[]
+  komponenNilai    KomponenNilai[]
+  nilaiSiswa       NilaiSiswa[]
+  sikapRapor       SikapRapor[]
+  gelombangPPDB    GelombangPPDB[]
+  pendaftarPPDB    PendaftarPPDB[]
+  jenisTagihan     JenisTagihan[]
+  tagihan          Tagihan[]
+  pembayaran       Pembayaran[]
+  kasTransaksi     KasTransaksi[]
+  buku             Buku[]
+  peminjamanBuku   PeminjamanBuku[]
+  aset             Aset[]
+  peminjamanAset   PeminjamanAset[]
+  surat            Surat[]
+  notifikasi       Notifikasi[]
+  pengumuman       Pengumuman[]
+  auditLogs        AuditLog[]
+  izinAksesBantuan IzinAksesBantuan[]
+  fiturTambahan    MadrasahFitur[]
+  undanganAdmin    UndanganAdmin[]
+  hapusDimintaOleh User?              @relation("PenghapusanMadrasahDimintaOleh", fields: [hapusDimintaOlehId], references: [id], onDelete: SetNull)
+}
+
+model IzinAksesBantuan {
+  id                String    @id @default(cuid())
+  madrasahId        String
+  operatorUserId    String
+  diberikanOlehId   String
+  alasan            String
+  mulaiAt           DateTime  @default(now())
+  berakhirAt        DateTime
+  dicabutAt         DateTime?
+  dicabutOlehId     String?
+  terakhirDipakaiAt DateTime?
+  jumlahPemakaian   Int       @default(0)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  madrasah      Madrasah @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  operator      User     @relation("IzinBantuanOperator", fields: [operatorUserId], references: [id], onDelete: Cascade)
+  diberikanOleh User     @relation("IzinBantuanPemberi", fields: [diberikanOlehId], references: [id], onDelete: Restrict)
+  dicabutOleh   User?    @relation("IzinBantuanPencabut", fields: [dicabutOlehId], references: [id], onDelete: SetNull)
+
+  @@index([madrasahId, berakhirAt, dicabutAt])
+  @@index([operatorUserId, berakhirAt, dicabutAt])
+}
+
+// Entitlement fitur tambahan berbayar per tenant. Katalog fitur ada di
+// src/lib/fitur.ts; satu codebase untuk semua madrasah, perbedaan paket
+// disimpan sebagai data entitlement, bukan cabang kode per pelanggan.
+model MadrasahFitur {
+  id               String    @id @default(cuid())
+  madrasahId       String
+  kode             String
+  isAktif          Boolean   @default(false)
+  diaktifkanOlehId String?
+  diaktifkanAt     DateTime?
+  dinonaktifkanAt  DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  madrasah       Madrasah @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  diaktifkanOleh User?    @relation("FiturDiaktifkanOleh", fields: [diaktifkanOlehId], references: [id], onDelete: SetNull)
+
+  @@unique([madrasahId, kode])
+  @@index([madrasahId, isAktif])
+}
+
+// Undangan admin awal saat operator menambahkan madrasah baru.
+// Token mentah hanya ditampilkan sekali ke operator; database menyimpan hash.
+model UndanganAdmin {
+  id         String    @id @default(cuid())
+  madrasahId String
+  userId     String
+  tokenHash  String    @unique
+  berakhirAt DateTime
+  dipakaiAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  madrasah Madrasah @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([madrasahId])
+  @@index([userId])
 }
 
 model Membership {
-  id           String   @id @default(cuid())
-  userId       String
-  madrasahId   String
-  role         Role
+  id          String   @id @default(cuid())
+  userId      String
+  madrasahId  String
+  role        Role
   // Tautan akun portal: role SISWA menaut ke satu Siswa, role WALI_MURID
   // menaut ke satu WaliMurid (anak lain ditautkan lewat WaliMurid.userId).
-  siswaId      String?  @unique
-  waliMuridId  String?  @unique
-  isAktif      Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  siswaId     String?  @unique
+  waliMuridId String?  @unique
+  isAktif     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   madrasah  Madrasah   @relation(fields: [madrasahId], references: [id], onDelete: Cascade)

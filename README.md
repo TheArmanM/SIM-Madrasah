@@ -1,8 +1,11 @@
 # SIM Madrasah
 
-Sistem Informasi Manajemen Madrasah multi-tenant untuk semua jenjang (RA, MI, MTs, MA/MAK). Banyak madrasah dapat memakai satu platform, masing-masing dengan akun dan data yang terisolasi.
+Sistem Informasi Manajemen Madrasah model hybrid untuk semua jenjang (RA, MI, MTs, MA/MAK). Banyak madrasah memakai satu platform, tetapi setiap madrasah memiliki ruang datanya sendiri yang terisolasi dan Kepala Madrasah adalah otoritas tertinggi di dalam madrasahnya.
 
-**Aplikasi live:** https://si-madrasah.vercel.app/
+**Aplikasi live (demo):** https://si-madrasah.vercel.app/
+**Domain resmi:** `sim-madrasah.my.id` sudah dimiliki dan sedang disiapkan (aplikasi direncanakan di `app.sim-madrasah.my.id`); DNS belum disambungkan.
+
+Alur inti produk: **PPDB → data siswa/guru → absensi → SPP → nilai/rapor → portal wali**. Perpustakaan, inventaris, dan persuratan adalah modul tambahan.
 
 Landing page modern dan dinamis (hero slideshow foto siswa Indonesia,
 animasi scroll, preview modul interaktif, FAQ), halaman admin dengan
@@ -37,7 +40,7 @@ Rancangan lengkapnya ada di [docs/blueprint.md](docs/blueprint.md).
 - Registrasi madrasah baru + akun admin (`/daftar`), login email/kata sandi
   dengan sesi cookie httpOnly (`/login`)
 - RBAC per madrasah (admin, kepala madrasah, guru, tata usaha, bendahara,
-  pustakawan, siswa, wali murid) dan dashboard platform untuk super admin
+  pustakawan, siswa, wali murid) dan konsol operator platform terbatas (`/operator`)
 - Master data: tahun ajaran & semester, jenjang/tingkat/rombel, mata
   pelajaran, guru, siswa (termasuk penempatan ke rombel)
 - Skema database multi-tenant: semua entitas operasional terfilter
@@ -125,8 +128,39 @@ Rancangan lengkapnya ada di [docs/blueprint.md](docs/blueprint.md).
   dan pendaftar PPDB diterima (ke admin/tata usaha)
 - Laporan eksekutif kepala madrasah/admin: siswa, guru, rombel,
   kehadiran hari ini, tunggakan, kas bulan berjalan, PPDB per status,
-  peminjaman aktif, siap cetak (`/laporan`); ringkasan semua madrasah
-  untuk super admin platform (`/admin-platform`)
+  peminjaman aktif, siap cetak (`/laporan`)
+
+**Penyesuaian hybrid (operator terbatas & privasi tenant):**
+
+- Operator platform (`/operator`, rute lama `/admin-platform` dialihkan)
+  hanya melihat daftar tenant, agregat operasional, mengatur status
+  langganan (`UJI_COBA`/`AKTIF`/`NONAKTIF`), dan menambahkan madrasah
+  baru (tenant + jenjang standar + admin awal lewat tautan undangan
+  sekali pakai; admin mengatur kata sandinya sendiri). Operator tanpa membership
+  tidak dapat membuka isi data tenant; sesi divalidasi ulang ke database
+  pada setiap request sehingga pencabutan akses langsung berlaku.
+- Akses bantuan operator hanya lewat izin sementara dari Admin/Kepala
+  Madrasah (`/privasi-data`): berbatas waktu (1 jam–3 hari), dapat
+  dicabut, dan pemberian/pencabutan/pemakaiannya tercatat di audit log.
+  Operator bantuan tidak dapat mengelola pengguna, mengekspor data, atau
+  meminta penghapusan tenant.
+- Tenant nonaktif tidak dapat memakai modul operasional dan PPDB publik
+  ditutup, tetapi data tidak dihapus; Admin/Kepala tetap dapat masuk ke
+  halaman privasi untuk ekspor dan pembatalan penghapusan.
+- Fitur inti sama untuk semua madrasah. Fitur tambahan berbayar
+  (perpustakaan, inventaris, persuratan; katalog lanjutan: landing page
+  madrasah, domain khusus, upload berkas, notifikasi WhatsApp, payment
+  gateway SPP) diaktifkan per tenant lewat entitlement `MadrasahFitur`
+  yang diatur operator — satu codebase, tanpa fork per pelanggan.
+  Modul tambahan yang entitlement-nya nonaktif tidak tampil di menu dan
+  ditolak di server. Tenant lama mempertahankan tiga modul tambahan
+  yang sudah dipakai; tenant baru mulai dari fitur inti.
+- Ekspor seluruh data tenant dalam satu JSON portabel tanpa kata sandi
+  (`/api/ekspor/tenant`), hanya Admin/Kepala Madrasah.
+- Penghapusan tenant hanya atas permintaan Admin/Kepala Madrasah dengan
+  konfirmasi kata sandi + slug, masa tenggang 30 hari yang dapat
+  dibatalkan, dan penghapusan permanen oleh operator hanya sesudah
+  tenggang lewat berdasarkan permintaan tersebut.
 
 **Tahap akhir (penyempurnaan) selesai:**
 
@@ -202,16 +236,18 @@ dengan string langsung tanpa `-pooler` (untuk migrasi Prisma).
 npm install
 cp .env.example .env   # sesuaikan DATABASE_URL dan AUTH_SECRET
 npm run db:migrate     # buat tabel dari prisma/schema.prisma
-npm run db:seed        # super admin + madrasah demo (password dari env SEED_*)
+npm run db:seed        # operator platform + tenant demo bersih (password dari env SEED_*)
 npm run dev            # http://localhost:3000
 ```
 
 Perintah lain: `npm run lint`, `npm run build`, `npm run db:studio`.
 
 Akun hasil seed (password wajib diset sendiri lewat env
-`SEED_SUPERADMIN_PASSWORD` / `SEED_ADMIN_PASSWORD`, tidak ada password bawaan):
+`SEED_OPERATOR_PASSWORD` / `SEED_ADMIN_PASSWORD`, tidak ada password bawaan;
+nama env lama `SEED_SUPERADMIN_*` masih diterima):
 
-- Super admin: `superadmin@sim-madrasah.local`
+- Operator platform: `operator@sim-madrasah.local` (bukan anggota tenant
+  mana pun; masuk tenant hanya dengan izin bantuan madrasah)
 - Admin madrasah demo: `admin@demo.sim-madrasah.local`
 - Portal siswa demo: `siswa@demo.sim-madrasah.local` dan portal wali
   demo: `wali@demo.sim-madrasah.local` (password sama dengan

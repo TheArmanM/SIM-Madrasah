@@ -33,8 +33,8 @@ export default async function AkunPage({
               <dt className="text-slate-500">Madrasah &amp; Peran Aktif</dt>
               <dd className="font-medium">
                 {session.madrasahNama && session.role
-                  ? `${session.madrasahNama} — ${ROLE_LABEL[session.role]}`
-                  : session.isSuperAdmin ? "Super Admin Platform" : "—"}
+                  ? `${session.madrasahNama} — ${session.aksesBantuanId ? "Operator Platform (izin bantuan sementara)" : ROLE_LABEL[session.role]}`
+                  : session.isOperator ? "Operator Platform" : "—"}
               </dd>
             </div>
             {memberships.length > 1 ? (

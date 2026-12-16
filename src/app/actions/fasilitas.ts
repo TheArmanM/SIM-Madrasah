@@ -6,6 +6,7 @@ import { Prisma } from "@prisma/client";
 import type { JenisSurat, KondisiAset, SifatSurat } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
+import { requireFitur } from "@/lib/fitur";
 import { catatAudit } from "@/lib/audit";
 import { parseTanggal, tanggalHariIni } from "@/lib/kegiatan";
 import {
@@ -57,6 +58,7 @@ const unik = (e: unknown) =>
 
 export async function tambahBuku(formData: FormData): Promise<void> {
   const session = await requireRole(ROLE_TULIS_PERPUSTAKAAN);
+  await requireFitur(session.madrasahId, "PERPUSTAKAAN");
   const path = "/perpustakaan";
   const judul = teks(formData, "judul");
   const jumlah = intOpsional(formData, "jumlahEksemplar") ?? 1;
@@ -90,6 +92,7 @@ export async function tambahBuku(formData: FormData): Promise<void> {
 
 export async function pinjamBuku(formData: FormData): Promise<void> {
   const session = await requireRole(ROLE_TULIS_PERPUSTAKAAN);
+  await requireFitur(session.madrasahId, "PERPUSTAKAAN");
   const madrasahId = session.madrasahId;
   const path = "/perpustakaan/peminjaman";
   const bukuId = teks(formData, "bukuId");
@@ -132,6 +135,7 @@ export async function pinjamBuku(formData: FormData): Promise<void> {
 
 export async function kembalikanBuku(formData: FormData): Promise<void> {
   const session = await requireRole(ROLE_TULIS_PERPUSTAKAAN);
+  await requireFitur(session.madrasahId, "PERPUSTAKAAN");
   const madrasahId = session.madrasahId;
   const path = "/perpustakaan/peminjaman";
   const id = teks(formData, "id");
@@ -157,6 +161,7 @@ export async function kembalikanBuku(formData: FormData): Promise<void> {
 
 export async function tambahAset(formData: FormData): Promise<void> {
   const session = await requireRole(ROLE_TULIS_INVENTARIS_SURAT);
+  await requireFitur(session.madrasahId, "INVENTARIS");
   const path = "/inventaris";
   const kode = teks(formData, "kode");
   const nama = teks(formData, "nama");
@@ -190,6 +195,7 @@ export async function tambahAset(formData: FormData): Promise<void> {
 
 export async function pinjamAset(formData: FormData): Promise<void> {
   const session = await requireRole(ROLE_TULIS_INVENTARIS_SURAT);
+  await requireFitur(session.madrasahId, "INVENTARIS");
   const madrasahId = session.madrasahId;
   const path = "/inventaris/peminjaman";
   const asetId = teks(formData, "asetId");
@@ -230,6 +236,7 @@ export async function pinjamAset(formData: FormData): Promise<void> {
 
 export async function kembalikanAset(formData: FormData): Promise<void> {
   const session = await requireRole(ROLE_TULIS_INVENTARIS_SURAT);
+  await requireFitur(session.madrasahId, "INVENTARIS");
   const madrasahId = session.madrasahId;
   const path = "/inventaris/peminjaman";
   const id = teks(formData, "id");
@@ -256,6 +263,7 @@ export async function kembalikanAset(formData: FormData): Promise<void> {
 
 export async function catatSurat(formData: FormData): Promise<void> {
   const session = await requireRole(ROLE_TULIS_INVENTARIS_SURAT);
+  await requireFitur(session.madrasahId, "PERSURATAN");
   const madrasahId = session.madrasahId;
   const path = "/persuratan";
   const jenis = teks(formData, "jenis") as JenisSurat;
@@ -319,6 +327,7 @@ function konfirmasiHapusFasilitas(fd: FormData, path: string): void {
 
 export async function ubahBuku(formData: FormData): Promise<void> {
   const session = await requireRole(ROLE_TULIS_PERPUSTAKAAN);
+  await requireFitur(session.madrasahId, "PERPUSTAKAAN");
   const path = "/perpustakaan";
   const judul = teks(formData, "judul");
   const jumlah = intOpsional(formData, "jumlahEksemplar") ?? 1;
@@ -362,6 +371,7 @@ export async function ubahBuku(formData: FormData): Promise<void> {
 
 export async function hapusBuku(formData: FormData): Promise<void> {
   const session = await requireRole(ROLE_TULIS_PERPUSTAKAAN);
+  await requireFitur(session.madrasahId, "PERPUSTAKAAN");
   const path = "/perpustakaan";
   konfirmasiHapusFasilitas(formData, path);
   const buku = await prisma.buku.findFirst({
@@ -381,6 +391,7 @@ export async function hapusBuku(formData: FormData): Promise<void> {
 
 export async function ubahAset(formData: FormData): Promise<void> {
   const session = await requireRole(ROLE_TULIS_INVENTARIS_SURAT);
+  await requireFitur(session.madrasahId, "INVENTARIS");
   const path = "/inventaris";
   const kode = teks(formData, "kode");
   const nama = teks(formData, "nama");
@@ -424,6 +435,7 @@ export async function ubahAset(formData: FormData): Promise<void> {
 
 export async function hapusAset(formData: FormData): Promise<void> {
   const session = await requireRole(ROLE_TULIS_INVENTARIS_SURAT);
+  await requireFitur(session.madrasahId, "INVENTARIS");
   const path = "/inventaris";
   konfirmasiHapusFasilitas(formData, path);
   const aset = await prisma.aset.findFirst({

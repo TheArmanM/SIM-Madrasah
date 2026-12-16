@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
+import { requireFitur } from "@/lib/fitur";
 import { formatTanggal, tanggalHariIni } from "@/lib/kegiatan";
 import {
   JENIS_SURAT_LABEL, JENIS_SURAT_LIST, ROLE_LIHAT_FASILITAS,
@@ -17,6 +18,7 @@ export default async function PersuratanPage({
   searchParams: Promise<{ jenis?: string; q?: string; error?: string; sukses?: string }>;
 }) {
   const session = await requireRole(ROLE_LIHAT_FASILITAS);
+  await requireFitur(session.madrasahId, "PERSURATAN");
   const madrasahId = session.madrasahId;
   const { jenis, q, error, sukses } = await searchParams;
   const bolehTulis = ROLE_TULIS_INVENTARIS_SURAT.includes(session.role);

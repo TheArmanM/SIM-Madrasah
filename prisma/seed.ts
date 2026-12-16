@@ -13,30 +13,48 @@ function requiredPassword(name: string): string {
   return value;
 }
 
-const superAdminEmail =
-  process.env.SEED_SUPERADMIN_EMAIL ?? "superadmin@sim-madrasah.local";
-const superAdminPassword = requiredPassword("SEED_SUPERADMIN_PASSWORD");
+const operatorEmail =
+  process.env.SEED_OPERATOR_EMAIL ??
+  process.env.SEED_SUPERADMIN_EMAIL ??
+  "operator@sim-madrasah.local";
+const operatorPassword = requiredPassword(
+  process.env.SEED_OPERATOR_PASSWORD
+    ? "SEED_OPERATOR_PASSWORD"
+    : "SEED_SUPERADMIN_PASSWORD",
+);
 const adminEmail =
   process.env.SEED_ADMIN_EMAIL ?? "admin@demo.sim-madrasah.local";
 const adminPassword = requiredPassword("SEED_ADMIN_PASSWORD");
 
 async function main() {
-  const superAdmin = await prisma.user.upsert({
-    where: { email: superAdminEmail },
-    update: { isSuperAdmin: true },
+  // Operator platform: tidak menjadi anggota tenant mana pun dan tidak
+  // dapat membuka isi data madrasah tanpa izin bantuan sementara.
+  const operator = await prisma.user.upsert({
+    where: { email: operatorEmail },
+    update: { isOperator: true, nama: "Operator Platform" },
     create: {
-      email: superAdminEmail,
-      nama: "Super Admin",
-      passwordHash: await bcrypt.hash(superAdminPassword, 10),
-      isSuperAdmin: true,
+      email: operatorEmail,
+      nama: "Operator Platform",
+      passwordHash: await bcrypt.hash(operatorPassword, 10),
+      isOperator: true,
     },
   });
+  void operator;
 
   const madrasah = await prisma.madrasah.upsert({
     where: { slug: "madrasah-demo" },
     update: {},
-    create: { nama: "Madrasah Demo", slug: "madrasah-demo" },
+    create: { nama: "Madrasah Demo", slug: "madrasah-demo", statusLangganan: "AKTIF" },
   });
+
+  // Tenant demo: modul tambahan aktif agar dapat didemokan.
+  for (const kode of ["PERPUSTAKAAN", "INVENTARIS", "PERSURATAN"]) {
+    await prisma.madrasahFitur.upsert({
+      where: { madrasahId_kode: { madrasahId: madrasah.id, kode } },
+      update: { isAktif: true },
+      create: { madrasahId: madrasah.id, kode, isAktif: true },
+    });
+  }
 
   const admin = await prisma.user.upsert({
     where: { email: adminEmail },
@@ -573,7 +591,7 @@ async function main() {
   }
 
   console.log("Seed selesai.");
-  console.log(`Super admin : ${superAdmin.email}`);
+  console.log(`Operator    : ${operator.email}`);
   console.log(`Admin demo  : ${admin.email} (Madrasah Demo)`);
   console.log("Portal demo : siswa@demo.sim-madrasah.local & wali@demo.sim-madrasah.local (password SEED_ADMIN_PASSWORD)");
   console.log("Password dari env SEED_*_PASSWORD (default dev wajib diganti).");

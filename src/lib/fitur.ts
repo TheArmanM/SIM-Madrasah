@@ -1,0 +1,118 @@
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+
+// Katalog fitur: fitur inti sama untuk semua madrasah. Fitur tambahan
+// berbayar diaktifkan per tenant lewat entitlement MadrasahFitur.
+// Satu codebase untuk semua pelanggan — tidak ada fork per madrasah.
+
+export const FITUR_INTI = [
+  "PPDB",
+  "Data siswa & guru",
+  "Absensi & jadwal",
+  "Keuangan/SPP",
+  "Nilai & rapor",
+  "Portal siswa & wali",
+] as const;
+
+export interface FiturTambahan {
+  kode: string;
+  nama: string;
+  deskripsi: string;
+  /** Modulnya sudah dapat dipakai; false = fondasi entitlement saja. */
+  tersedia: boolean;
+  href?: string;
+}
+
+export const KATALOG_FITUR_TAMBAHAN: FiturTambahan[] = [
+  {
+    kode: "PERPUSTAKAAN",
+    nama: "Perpustakaan",
+    deskripsi: "Katalog buku, peminjaman, pengembalian, dan denda.",
+    tersedia: true,
+    href: "/perpustakaan",
+  },
+  {
+    kode: "INVENTARIS",
+    nama: "Inventaris",
+    deskripsi: "Aset madrasah dan peminjaman barang.",
+    tersedia: true,
+    href: "/inventaris",
+  },
+  {
+    kode: "PERSURATAN",
+    nama: "Persuratan",
+    deskripsi: "Surat masuk/keluar bernomor otomatis.",
+    tersedia: true,
+    href: "/persuratan",
+  },
+  {
+    kode: "LANDING_PAGE_MADRASAH",
+    nama: "Landing Page Madrasah",
+    deskripsi: "Halaman publik profil madrasah dengan tombol PPDB.",
+    tersedia: false,
+  },
+  {
+    kode: "DOMAIN_KHUSUS",
+    nama: "Domain Khusus",
+    deskripsi: "Alamat domain milik madrasah sendiri (mis. .sch.id).",
+    tersedia: false,
+  },
+  {
+    kode: "UPLOAD_BERKAS",
+    nama: "Upload Berkas & Foto",
+    deskripsi: "Unggah berkas PPDB, foto, dan arsip surat.",
+    tersedia: false,
+  },
+  {
+    kode: "NOTIFIKASI_WHATSAPP",
+    nama: "Notifikasi WhatsApp",
+    deskripsi: "Pengingat SPP dan pengumuman lewat WhatsApp.",
+    tersedia: false,
+  },
+  {
+    kode: "PAYMENT_GATEWAY_SPP",
+    nama: "Payment Gateway SPP",
+    deskripsi: "Pembayaran SPP online otomatis untuk wali murid.",
+    tersedia: false,
+  },
+];
+
+export function fiturDariKode(kode: string): FiturTambahan | undefined {
+  return KATALOG_FITUR_TAMBAHAN.find((f) => f.kode === kode);
+}
+
+export async function fiturAktifTenant(
+  madrasahId: string,
+): Promise<Set<string>> {
+  const rows = await prisma.madrasahFitur.findMany({
+    where: { madrasahId, isAktif: true },
+    select: { kode: true },
+  });
+  return new Set(rows.map((r) => r.kode));
+}
+
+export async function tenantPunyaFitur(
+  madrasahId: string,
+  kode: string,
+): Promise<boolean> {
+  const row = await prisma.madrasahFitur.findUnique({
+    where: { madrasahId_kode: { madrasahId, kode } },
+    select: { isAktif: true },
+  });
+  return Boolean(row?.isAktif);
+}
+
+/** Tolak akses modul tambahan yang entitlement-nya tidak aktif. */
+export async function requireFitur(
+  madrasahId: string,
+  kode: string,
+): Promise<void> {
+  if (!(await tenantPunyaFitur(madrasahId, kode))) {
+    redirect(
+      "/dashboard?error=" +
+        encodeURIComponent(
+          `Fitur tambahan ${fiturDariKode(kode)?.nama ?? kode} belum aktif untuk madrasah ini. Hubungi operator platform untuk mengaktifkannya.`,
+        ),
+    );
+  }
+}

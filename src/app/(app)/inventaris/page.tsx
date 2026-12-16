@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
+import { requireFitur } from "@/lib/fitur";
 import {
   KONDISI_LABEL, KONDISI_LIST, ROLE_LIHAT_FASILITAS,
   ROLE_TULIS_INVENTARIS_SURAT,
@@ -17,6 +18,7 @@ export default async function InventarisPage({
   searchParams: Promise<{ q?: string; error?: string; sukses?: string }>;
 }) {
   const session = await requireRole(ROLE_LIHAT_FASILITAS);
+  await requireFitur(session.madrasahId, "INVENTARIS");
   const madrasahId = session.madrasahId;
   const { q, error, sukses } = await searchParams;
   const bolehTulis = ROLE_TULIS_INVENTARIS_SURAT.includes(session.role);

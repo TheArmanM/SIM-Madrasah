@@ -73,7 +73,8 @@ const IKON: Record<string, string[]> = {
   ],
   "/audit": ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z", "M12 8v4l3 3"],
   "/akun": ["M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2", "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"],
-  "/admin-platform": ["M3 21h18", "M5 21V7l7-4 7 4v14", "M9 21v-6h6v6"],
+  "/privasi-data": ["M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3Z", "M9.5 12l2 2 3.5-4"],
+  "/operator": ["M3 21h18", "M5 21V7l7-4 7 4v14", "M9 21v-6h6v6"],
 };
 
 function Ikon({ href, className = "h-[18px] w-[18px]" }: { href: string; className?: string }) {
