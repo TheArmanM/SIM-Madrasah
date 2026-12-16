@@ -73,6 +73,9 @@ model User {
   fiturDiaktifkan            MadrasahFitur[]    @relation("FiturDiaktifkanOleh")
   undanganAdmin              UndanganAdmin[]
   kodeSetupAwal              KodeSetupAwal[]
+  berkasDiunggah             Berkas[]           @relation("BerkasDiunggahOleh")
+  landingDiajukan            LandingMadrasah[]  @relation("LandingDiajukanOleh")
+  landingDisetujui           LandingMadrasah[]  @relation("LandingDisetujuiOleh")
 }
 
 enum StatusLangganan {
@@ -140,6 +143,9 @@ model Madrasah {
   izinAksesBantuan IzinAksesBantuan[]
   fiturTambahan    MadrasahFitur[]
   undanganAdmin    UndanganAdmin[]
+  berkas           Berkas[]
+  berkasIsi        BerkasIsi[]
+  landingMadrasah  LandingMadrasah?
   hapusDimintaOleh User?              @relation("PenghapusanMadrasahDimintaOleh", fields: [hapusDimintaOlehId], references: [id], onDelete: SetNull)
 }
 
@@ -384,6 +390,7 @@ model Guru {
   komponenNilai   KomponenNilai[]
   peminjamanBuku  PeminjamanBuku[]
   peminjamanAset  PeminjamanAset[]
+  berkas          Berkas[]
 
   @@unique([madrasahId, nip])
   @@index([madrasahId])
@@ -417,6 +424,7 @@ model Siswa {
   pendaftarPPDB   PendaftarPPDB?
   tagihan         Tagihan[]
   peminjamanBuku  PeminjamanBuku[]
+  berkas          Berkas[]
 
   @@unique([madrasahId, nis])
   @@unique([madrasahId, nisn])
@@ -801,6 +809,7 @@ model PendaftarPPDB {
   madrasah  Madrasah      @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
   gelombang GelombangPPDB @relation(fields: [gelombangId], references: [id], onDelete: Restrict)
   siswa     Siswa?        @relation(fields: [siswaId], references: [id], onDelete: SetNull)
+  berkas    Berkas[]
 
   @@unique([madrasahId, nomorPendaftaran])
   @@index([madrasahId, status])
@@ -1064,6 +1073,7 @@ model Surat {
 
   madrasah    Madrasah @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
   dicatatOleh User     @relation("SuratDicatatOleh", fields: [dicatatOlehId], references: [id], onDelete: Restrict)
+  berkas      Berkas[]
 
   @@unique([madrasahId, jenis, nomorSurat])
   @@index([madrasahId, jenis, tanggal])
@@ -1129,4 +1139,153 @@ model KodeSetupAwal {
 
   @@index([berakhirAt, dipakaiAt])
   @@index([dibuatOlehId])
+}
+
+// --- Add-on Tahap 1: Upload Berkas & Foto + Landing Page Madrasah ---
+//
+// Penyimpanan berkas mode database terbatas: metadata di Berkas, isi
+// biner terpisah di BerkasIsi (satu baris per berkas) agar daftar berkas
+// tidak pernah menarik biner. Batas ketat ditegakkan di server
+// (src/lib/berkas.ts): maks 2 MiB per berkas, hanya JPEG/PNG/WebP/PDF
+// yang lolos cek magic bytes, kuota per tenant. Jalur naik kelas:
+// implementasi adapter object storage (S3/R2/Vercel Blob) di
+// src/lib/storage-berkas.ts tanpa mengubah model metadata ini.
+
+enum KategoriBerkas {
+  PPDB
+  FOTO_SISWA
+  FOTO_GURU
+  ARSIP_SURAT
+  LOGO
+  HERO
+  GALERI
+  // Disiapkan untuk tahap payment gateway SPP; belum ada UI unggahnya.
+  BUKTI_BAYAR
+}
+
+enum VisibilitasBerkas {
+  PRIVAT
+  // Hanya kategori LOGO/HERO/GALERI yang boleh PUBLIK, dan hanya
+  // benar-benar dapat diakses publik saat landing tenant TERBIT.
+  PUBLIK
+}
+
+model Berkas {
+  id              String            @id @default(cuid())
+  madrasahId      String
+  kategori        KategoriBerkas
+  namaAsli        String
+  namaAman        String
+  mimeType        String
+  ukuranBytes     Int
+  visibilitas     VisibilitasBerkas @default(PRIVAT)
+  keterangan      String?
+  pendaftarPPDBId String?
+  siswaId         String?
+  guruId          String?
+  suratId         String?
+  diunggahOlehId  String
+  deletedAt       DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  madrasah      Madrasah          @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  pendaftarPPDB PendaftarPPDB?    @relation(fields: [pendaftarPPDBId], references: [id], onDelete: SetNull)
+  siswa         Siswa?            @relation(fields: [siswaId], references: [id], onDelete: SetNull)
+  guru          Guru?             @relation(fields: [guruId], references: [id], onDelete: SetNull)
+  surat         Surat?            @relation(fields: [suratId], references: [id], onDelete: SetNull)
+  diunggahOleh  User              @relation("BerkasDiunggahOleh", fields: [diunggahOlehId], references: [id], onDelete: Restrict)
+  isi           BerkasIsi?
+  landingLogo   LandingMadrasah[] @relation("LandingLogo")
+  landingHero   LandingMadrasah[] @relation("LandingHero")
+  landingGaleri LandingGaleri[]
+
+  @@index([madrasahId, kategori, createdAt])
+  @@index([madrasahId, visibilitas])
+  @@index([pendaftarPPDBId])
+  @@index([siswaId])
+  @@index([guruId])
+  @@index([suratId])
+}
+
+// Isi biner berkas, terpisah dari metadata. Dihapus permanen saat
+// berkas dihapus (metadata soft-delete) agar kuota tenant kembali.
+model BerkasIsi {
+  berkasId       String   @id
+  madrasahId     String
+  data           Bytes
+  checksumSha256 String
+  createdAt      DateTime @default(now())
+
+  berkas   Berkas   @relation(fields: [berkasId], references: [id], onDelete: Cascade)
+  madrasah Madrasah @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+
+  @@index([madrasahId])
+}
+
+enum StatusLandingMadrasah {
+  DRAF
+  MENUNGGU_PERSETUJUAN
+  TERBIT
+}
+
+// Landing page publik per madrasah. Admin mengedit draf dan mengajukan,
+// Kepala Madrasah menyetujui/menolak publikasi; operator platform tidak
+// mengubah isi. Publik hanya tampil bila entitlement
+// LANDING_PAGE_MADRASAH aktif dan status TERBIT.
+model LandingMadrasah {
+  id               String                @id @default(cuid())
+  madrasahId       String                @unique
+  status           StatusLandingMadrasah @default(DRAF)
+  // Pilihan terbatas dari katalog di src/lib/landing-madrasah.ts,
+  // bukan warna bebas dari input pengguna.
+  warnaAksen       String                @default("EMERALD")
+  logoBerkasId     String?
+  heroBerkasId     String?
+  sambutanKepala   String?
+  namaKepala       String?
+  profil           String?
+  visi             String?
+  misi             String?
+  // Program dan fasilitas: satu butir per baris.
+  program          String?
+  fasilitas        String?
+  kontak           String?
+  alamat           String?
+  tautanPeta       String?
+  beritaJudul      String?
+  beritaIsi        String?
+  diajukanAt       DateTime?
+  diajukanOlehId   String?
+  disetujuiAt      DateTime?
+  disetujuiOlehId  String?
+  catatanPenolakan String?
+  diterbitkanAt    DateTime?
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+
+  madrasah      Madrasah        @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  logoBerkas    Berkas?         @relation("LandingLogo", fields: [logoBerkasId], references: [id], onDelete: SetNull)
+  heroBerkas    Berkas?         @relation("LandingHero", fields: [heroBerkasId], references: [id], onDelete: SetNull)
+  diajukanOleh  User?           @relation("LandingDiajukanOleh", fields: [diajukanOlehId], references: [id], onDelete: SetNull)
+  disetujuiOleh User?           @relation("LandingDisetujuiOleh", fields: [disetujuiOlehId], references: [id], onDelete: SetNull)
+  galeri        LandingGaleri[]
+
+  @@index([status])
+}
+
+model LandingGaleri {
+  id                String   @id @default(cuid())
+  landingMadrasahId String
+  berkasId          String
+  urutan            Int      @default(0)
+  keterangan        String?
+  createdAt         DateTime @default(now())
+
+  landingMadrasah LandingMadrasah @relation(fields: [landingMadrasahId], references: [id], onDelete: Cascade)
+  berkas          Berkas          @relation(fields: [berkasId], references: [id], onDelete: Cascade)
+
+  @@unique([landingMadrasahId, berkasId])
+  @@index([landingMadrasahId, urutan])
+  @@index([berkasId])
 }

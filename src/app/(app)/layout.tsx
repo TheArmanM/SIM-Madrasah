@@ -53,6 +53,18 @@ const GRUP_STAF: { judul: string; items: MenuItem[] }[] = [
       { href: "/perpustakaan", label: "Perpustakaan", fitur: "PERPUSTAKAAN" },
       { href: "/inventaris", label: "Inventaris", fitur: "INVENTARIS" },
       { href: "/persuratan", label: "Persuratan", fitur: "PERSURATAN" },
+      {
+        href: "/berkas",
+        label: "Berkas & Foto",
+        fitur: "UPLOAD_BERKAS",
+        roles: ["ADMIN_MADRASAH", "KEPALA_MADRASAH", "TATA_USAHA"],
+      },
+      {
+        href: "/landing",
+        label: "Landing Page",
+        fitur: "LANDING_PAGE_MADRASAH",
+        roles: ["ADMIN_MADRASAH", "KEPALA_MADRASAH"],
+      },
     ],
   },
   {

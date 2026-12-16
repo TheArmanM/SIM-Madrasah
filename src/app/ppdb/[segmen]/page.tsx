@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSession, validasiTenant } from "@/lib/auth";
 import { daftarPPDBPublik, perbaruiPendaftarPPDB } from "@/app/actions/ppdb";
+import { tenantPunyaFitur } from "@/lib/fitur";
+import { DaftarBerkas, FormUnggahBerkas } from "@/components/berkas-ui";
 import { formatTanggal, parseTanggal, tanggalHariIni } from "@/lib/kegiatan";
 import {
   STATUS_PENDAFTAR_LABEL,
@@ -69,6 +71,20 @@ export default async function PpdbSegmenPage({
             },
             orderBy: { nama: "asc" },
             include: { tingkat: { include: { jenjang: true } } },
+          })
+        : [];
+      const uploadAktif = await tenantPunyaFitur(
+        session.madrasahId,
+        "UPLOAD_BERKAS",
+      );
+      const berkasTerunggah = uploadAktif
+        ? await prisma.berkas.findMany({
+            where: {
+              madrasahId: session.madrasahId,
+              pendaftarPPDBId: pendaftar.id,
+              deletedAt: null,
+            },
+            orderBy: { createdAt: "desc" },
           })
         : [];
       const berkas: Array<[string, string, boolean]> = [
@@ -187,6 +203,38 @@ export default async function PpdbSegmenPage({
               {pendaftar.catatan ? ` · Catatan: ${pendaftar.catatan}` : ""}
             </p>
           )}
+
+          {uploadAktif ? (
+            <div className="mt-6">
+              <Card>
+                <h2 className="mb-1 font-semibold text-emerald-950">
+                  Berkas Terunggah
+                </h2>
+                <p className="mb-4 text-sm text-slate-600">
+                  Scan/foto KK, akta, ijazah, dan pas foto pendaftar ini.
+                  Berkas privat: hanya Admin, Kepala, dan Tata Usaha madrasah
+                  ini yang dapat membukanya.
+                </p>
+                <DaftarBerkas
+                  daftar={berkasTerunggah}
+                  kembaliKe={`/ppdb/${pendaftar.id}`}
+                  bolehHapus={bisaTulis && !session.aksesBantuanId}
+                  kosong="Belum ada berkas terunggah untuk pendaftar ini."
+                />
+                {bisaTulis && !session.aksesBantuanId ? (
+                  <div className="mt-5 border-t border-emerald-900/[0.07] pt-5">
+                    <FormUnggahBerkas
+                      kategori="PPDB"
+                      kembaliKe={`/ppdb/${pendaftar.id}`}
+                      pendaftarPPDBId={pendaftar.id}
+                      denganJenisPPDB
+                      labelTombol="Unggah Berkas PPDB"
+                    />
+                  </div>
+                ) : null}
+              </Card>
+            </div>
+          ) : null}
         </main>
       );
     }

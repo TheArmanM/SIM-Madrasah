@@ -54,6 +54,8 @@ export async function GET(): Promise<Response> {
     pengumuman,
     izinAksesBantuan,
     fiturTambahan,
+    berkas,
+    landingMadrasah,
     auditLogs,
   ] = await Promise.all([
     prisma.madrasah.findUnique({ where: { id: madrasahId } }),
@@ -104,6 +106,13 @@ export async function GET(): Promise<Response> {
       },
     }),
     prisma.madrasahFitur.findMany({ where }),
+    // Metadata berkas saja; isi biner diunduh terpisah per berkas dari
+    // menu Berkas & Foto agar JSON ekspor tetap ringan dan portabel.
+    prisma.berkas.findMany({ where: { ...where, deletedAt: null } }),
+    prisma.landingMadrasah.findUnique({
+      where: { madrasahId },
+      include: { galeri: true },
+    }),
     prisma.auditLog.findMany({ where, orderBy: { createdAt: "asc" } }),
   ]);
 
@@ -150,6 +159,8 @@ export async function GET(): Promise<Response> {
     pengumuman,
     izinAksesBantuan,
     fiturTambahan,
+    berkas,
+    landingMadrasah,
     auditLogs,
   };
 

@@ -49,7 +49,8 @@ export const KATALOG_FITUR_TAMBAHAN: FiturTambahan[] = [
     kode: "LANDING_PAGE_MADRASAH",
     nama: "Landing Page Madrasah",
     deskripsi: "Halaman publik profil madrasah dengan tombol PPDB.",
-    tersedia: false,
+    tersedia: true,
+    href: "/landing",
   },
   {
     kode: "DOMAIN_KHUSUS",
@@ -61,7 +62,8 @@ export const KATALOG_FITUR_TAMBAHAN: FiturTambahan[] = [
     kode: "UPLOAD_BERKAS",
     nama: "Upload Berkas & Foto",
     deskripsi: "Unggah berkas PPDB, foto, dan arsip surat.",
-    tersedia: false,
+    tersedia: true,
+    href: "/berkas",
   },
   {
     kode: "NOTIFIKASI_WHATSAPP",

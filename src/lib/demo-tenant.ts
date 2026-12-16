@@ -43,6 +43,21 @@ export interface KonfigurasiTenantDemo {
   /** Awalan NIS/NIP/nomor kwitansi; MI mempertahankan format lama. */
   awalanId: string;
   buku: { isbn: string; judul: string; penulis: string; kategori: string }[];
+  /** Isi landing page publik contoh (fiktif, tanpa foto orang asli). */
+  landing: {
+    warnaAksen: string;
+    sambutanKepala: string;
+    namaKepala: string;
+    profil: string;
+    visi: string;
+    misi: string;
+    program: string;
+    fasilitas: string;
+    kontak: string;
+    alamat: string;
+    beritaJudul: string;
+    beritaIsi: string;
+  };
 }
 
 export const TENANT_DEMO: KonfigurasiTenantDemo[] = [
@@ -71,6 +86,23 @@ export const TENANT_DEMO: KonfigurasiTenantDemo[] = [
       { isbn: "9786020000001", judul: "Matematika untuk Madrasah Ibtidaiyah", penulis: "Tim Penulis", kategori: "Pelajaran" },
       { isbn: "9786020000002", judul: "Fikih Ibadah", penulis: "Ustadz Demo", kategori: "Keagamaan" },
     ],
+    landing: {
+      warnaAksen: "EMERALD",
+      sambutanKepala:
+        "Assalamu'alaikum warahmatullahi wabarakatuh. Selamat datang di Madrasah Demo MI. Kami mendampingi anak kelas 1-6 tumbuh ceria, berakhlak, dan gemar belajar Al-Qur'an sejak dini. Ini adalah madrasah contoh untuk demo SIM Madrasah.",
+      namaKepala: "Kepala Madrasah Demo MI",
+      profil:
+        "Madrasah Demo MI adalah madrasah ibtidaiyah contoh dengan kelas 1 sampai 6. Pembelajaran memadukan kurikulum umum dan keagamaan dengan pembiasaan ibadah, tahfiz juz 30, dan kegiatan bermain sambil belajar yang aman untuk anak.",
+      visi: "Terwujudnya peserta didik kelas 1-6 yang berakhlak mulia, cerdas, mandiri, dan cinta Al-Qur'an.",
+      misi: "Membiasakan salat, doa harian, dan adab sejak kelas 1\nMenguatkan baca-tulis-hitung dan literasi anak\nMenghafal juz 30 dengan metode menyenangkan\nMembangun kemitraan erat dengan orang tua",
+      program: "Tahfiz Juz 30\nPembiasaan Ibadah & Adab\nLiterasi dan Numerasi Dasar\nEkstrakurikuler Pramuka & Seni Islami",
+      fasilitas: "Ruang kelas 1-6\nPerpustakaan anak\nMusholla\nLapangan bermain\nRuang UKS",
+      kontak: "Telepon/WhatsApp: 0812-0000-0000\nEmail: demo@sim-madrasah.my.id",
+      alamat: "Jl. Pendidikan Contoh No. 1 (alamat demo)",
+      beritaJudul: "PPDB Madrasah Demo MI Dibuka",
+      beritaIsi:
+        "Pendaftaran peserta didik baru kelas 1 Madrasah Demo MI dibuka. Silakan daftar melalui tombol Daftar PPDB di halaman ini, lalu siapkan KK, akta kelahiran, dan pas foto anak untuk verifikasi.",
+    },
   },
   {
     kodeJenjang: "MTs",
@@ -97,6 +129,23 @@ export const TENANT_DEMO: KonfigurasiTenantDemo[] = [
       { isbn: "9786020000011", judul: "Matematika untuk Madrasah Tsanawiyah", penulis: "Tim Penulis", kategori: "Pelajaran" },
       { isbn: "9786020000012", judul: "Bahasa Inggris untuk MTs", penulis: "Tim Penulis", kategori: "Pelajaran" },
     ],
+    landing: {
+      warnaAksen: "TEAL",
+      sambutanKepala:
+        "Assalamu'alaikum warahmatullahi wabarakatuh. Madrasah Demo MTs menyambut peserta didik kelas 7-9 untuk bertumbuh dalam ilmu, akhlak, dan kemandirian remaja. Ini adalah madrasah contoh untuk demo SIM Madrasah.",
+      namaKepala: "Kepala Madrasah Demo MTs",
+      profil:
+        "Madrasah Demo MTs adalah madrasah tsanawiyah contoh dengan kelas 7 sampai 9. Siswa dibina dalam penguasaan sains dan bahasa, tahfiz, serta karakter remaja yang bertanggung jawab menghadapi jenjang berikutnya.",
+      visi: "Terwujudnya peserta didik kelas 7-9 yang berilmu, berakhlak, terampil berbahasa, dan siap melanjutkan ke jenjang aliyah.",
+      misi: "Menguatkan matematika, sains, dan bahasa Inggris\nMelanjutkan hafalan Al-Qur'an secara bertahap\nMembina organisasi siswa dan kepemimpinan\nMendampingi remaja dengan bimbingan konseling",
+      program: "Tahfiz & Tahsin\nKelas Bahasa Inggris\nOlimpiade Sains & Matematika\nOSIM dan Pramuka",
+      fasilitas: "Ruang kelas 7-9\nLaboratorium komputer\nPerpustakaan\nMasjid madrasah\nLapangan olahraga",
+      kontak: "Telepon/WhatsApp: 0812-0000-0000\nEmail: demo-mts@sim-madrasah.my.id",
+      alamat: "Jl. Pendidikan Contoh No. 2 (alamat demo)",
+      beritaJudul: "PPDB Madrasah Demo MTs Dibuka",
+      beritaIsi:
+        "Pendaftaran peserta didik baru kelas 7 Madrasah Demo MTs dibuka bagi lulusan MI/SD. Daftar melalui tombol Daftar PPDB, lalu siapkan KK, akta, ijazah/SKL, dan pas foto untuk verifikasi.",
+    },
   },
   {
     kodeJenjang: "MA",
@@ -123,6 +172,23 @@ export const TENANT_DEMO: KonfigurasiTenantDemo[] = [
       { isbn: "9786020000021", judul: "Matematika untuk Madrasah Aliyah", penulis: "Tim Penulis", kategori: "Pelajaran" },
       { isbn: "9786020000022", judul: "Fikih untuk Madrasah Aliyah", penulis: "Ustadz Demo", kategori: "Keagamaan" },
     ],
+    landing: {
+      warnaAksen: "NAVY",
+      sambutanKepala:
+        "Assalamu'alaikum warahmatullahi wabarakatuh. Madrasah Demo MA menyiapkan siswa kelas 10-12 menuju perguruan tinggi dan dunia kerja dengan fondasi keislaman yang kokoh. Ini adalah madrasah contoh untuk demo SIM Madrasah.",
+      namaKepala: "Kepala Madrasah Demo MA",
+      profil:
+        "Madrasah Demo MA adalah madrasah aliyah contoh dengan kelas 10 sampai 12. Pembelajaran menekankan pendalaman fikih dan ilmu agama, persiapan UTBK dan beasiswa, serta riset dan karya tulis siswa.",
+      visi: "Terwujudnya lulusan kelas 10-12 yang alim, cendekia, berkarakter, dan siap bersaing di perguruan tinggi.",
+      misi: "Mendalami fikih, tafsir, dan bahasa Arab\nMenyiapkan siswa menghadapi seleksi perguruan tinggi\nMengembangkan riset dan literasi akademik\nMembina kepemimpinan dan pengabdian masyarakat",
+      program: "Pendalaman Fikih & Kitab\nPersiapan UTBK dan Beasiswa\nRiset & Karya Tulis Ilmiah\nTahfiz Lanjutan",
+      fasilitas: "Ruang kelas 10-12\nLaboratorium sains & komputer\nPerpustakaan\nMasjid madrasah\nAula serbaguna",
+      kontak: "Telepon/WhatsApp: 0812-0000-0000\nEmail: demo-ma@sim-madrasah.my.id",
+      alamat: "Jl. Pendidikan Contoh No. 3 (alamat demo)",
+      beritaJudul: "PPDB Madrasah Demo MA Dibuka",
+      beritaIsi:
+        "Pendaftaran peserta didik baru kelas 10 Madrasah Demo MA dibuka bagi lulusan MTs/SMP. Daftar melalui tombol Daftar PPDB, lalu siapkan KK, akta, ijazah/SKL, dan pas foto untuk verifikasi.",
+    },
   },
 ];
 
@@ -170,14 +236,35 @@ export async function siapkanTenantDemo(
     create: { nama: konfigurasi.nama, slug: konfigurasi.slug, statusLangganan: "AKTIF", jenjangDiminta: [konfigurasi.kodeJenjang], jenjangDikonfirmasi: true },
   });
 
-  // Tenant demo: modul tambahan aktif agar dapat didemokan.
-  for (const kode of ["PERPUSTAKAAN", "INVENTARIS", "PERSURATAN"]) {
+  // Tenant demo: modul tambahan aktif agar dapat didemokan, termasuk
+  // add-on Upload Berkas & Foto dan Landing Page Madrasah.
+  for (const kode of [
+    "PERPUSTAKAAN",
+    "INVENTARIS",
+    "PERSURATAN",
+    "UPLOAD_BERKAS",
+    "LANDING_PAGE_MADRASAH",
+  ]) {
     await db.madrasahFitur.upsert({
       where: { madrasahId_kode: { madrasahId: madrasah.id, kode } },
       update: { isAktif: true, dinonaktifkanAt: null },
       create: { madrasahId: madrasah.id, kode, isAktif: true },
     });
   }
+
+  // Landing page contoh terbit sesuai jenjang, tanpa foto orang asli
+  // (placeholder grafis warna aksen). Create-only: menjalankan ulang
+  // generator tidak menimpa isi yang sudah diedit admin demo.
+  await db.landingMadrasah.upsert({
+    where: { madrasahId: madrasah.id },
+    update: {},
+    create: {
+      madrasahId: madrasah.id,
+      status: "TERBIT",
+      diterbitkanAt: new Date(),
+      ...konfigurasi.landing,
+    },
+  });
 
   await db.membership.upsert({
     where: {

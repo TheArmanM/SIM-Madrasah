@@ -75,6 +75,16 @@ const IKON: Record<string, string[]> = {
   "/akun": ["M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2", "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"],
   "/privasi-data": ["M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3Z", "M9.5 12l2 2 3.5-4"],
   "/operator": ["M3 21h18", "M5 21V7l7-4 7 4v14", "M9 21v-6h6v6"],
+  "/berkas": [
+    "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z",
+    "M14 2v6h6",
+    "m9 15 2 2 4-4",
+  ],
+  "/landing": [
+    "M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z",
+    "M3 9h18",
+    "m8 15 2.5-2.5L13 15l3-3 2 2",
+  ],
 };
 
 function Ikon({ href, className = "h-[18px] w-[18px]" }: { href: string; className?: string }) {

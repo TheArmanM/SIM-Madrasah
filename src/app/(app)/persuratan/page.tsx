@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
-import { requireFitur } from "@/lib/fitur";
+import { requireFitur, tenantPunyaFitur } from "@/lib/fitur";
+import Link from "next/link";
+import { FormUnggahBerkas } from "@/components/berkas-ui";
 import { formatTanggal, tanggalHariIni } from "@/lib/kegiatan";
 import {
   JENIS_SURAT_LABEL, JENIS_SURAT_LIST, ROLE_LIHAT_FASILITAS,
@@ -29,6 +31,7 @@ export default async function PersuratanPage({
   const awalBulanDepan = new Date(awalBulan);
   awalBulanDepan.setUTCMonth(awalBulanDepan.getUTCMonth() + 1);
 
+  const uploadAktif = await tenantPunyaFitur(madrasahId, "UPLOAD_BERKAS");
   const [suratList, masukBulanIni, keluarBulanIni] = await Promise.all([
     prisma.surat.findMany({
       where: {
@@ -41,7 +44,10 @@ export default async function PersuratanPage({
           { tujuan: { contains: q, mode: "insensitive" } },
         ] } : {}),
       },
-      include: { dicatatOleh: { select: { nama: true } } },
+      include: {
+        dicatatOleh: { select: { nama: true } },
+        _count: { select: { berkas: { where: { deletedAt: null } } } },
+      },
       orderBy: [{ tanggal: "desc" }, { createdAt: "desc" }],
       take: 200,
     }),
@@ -84,10 +90,11 @@ export default async function PersuratanPage({
               <th className={thClass}>Nomor Surat</th><th className={thClass}>Perihal</th>
               <th className={thClass}>Pengirim/Tujuan</th><th className={thClass}>Sifat</th>
               <th className={thClass}>Dicatat Oleh</th>
+              {uploadAktif ? <th className={thClass}>Arsip</th> : null}
             </tr></thead>
             <tbody>
               {suratList.length === 0 ? (
-                <EmptyRow colSpan={7} text="Belum ada surat tercatat." />
+                <EmptyRow colSpan={uploadAktif ? 8 : 7} text="Belum ada surat tercatat." />
               ) : suratList.map((s) => (
                 <tr key={s.id}>
                   <td className={tdClass}>{formatTanggal(s.tanggal)}</td>
@@ -100,12 +107,63 @@ export default async function PersuratanPage({
                   <td className={tdClass}>{s.jenis === "MASUK" ? (s.pengirim ?? "-") : (s.tujuan ?? "-")}</td>
                   <td className={tdClass}>{SIFAT_LABEL[s.sifat]}</td>
                   <td className={tdClass}>{s.dicatatOleh.nama}</td>
+                  {uploadAktif ? (
+                    <td className={tdClass}>
+                      {s._count.berkas > 0 ? (
+                        <Link
+                          href="/berkas?kategori=ARSIP_SURAT"
+                          className="font-semibold text-emerald-800 underline"
+                        >
+                          {s._count.berkas} berkas
+                        </Link>
+                      ) : (
+                        <span className="text-slate-400">—</span>
+                      )}
+                    </td>
+                  ) : null}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </Card>
+      {bolehTulis && uploadAktif && suratList.length > 0 ? (
+        <div className="mt-6">
+          <Card>
+            <h2 className="mb-1 font-semibold text-emerald-950">Arsip Surat</h2>
+            <p className="mb-4 text-sm text-slate-600">
+              Unggah scan surat (JPEG/PNG/WebP/PDF) dan tautkan ke agenda
+              suratnya. Arsip privat, dapat dibuka dari menu Berkas & Foto.
+            </p>
+            <div className="grid gap-4 md:grid-cols-[1fr_1fr]">
+              <Field label="Surat">
+                <select
+                  name="suratId"
+                  form="form-arsip-surat"
+                  required
+                  className={inputClass}
+                  defaultValue=""
+                >
+                  <option value="">— Pilih surat —</option>
+                  {suratList.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.nomorSurat} · {s.perihal}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <div>
+                <FormUnggahBerkas
+                  kategori="ARSIP_SURAT"
+                  kembaliKe="/persuratan"
+                  labelTombol="Unggah Arsip Surat"
+                  formId="form-arsip-surat"
+                />
+              </div>
+            </div>
+          </Card>
+        </div>
+      ) : null}
       {bolehTulis ? (
         <div className="mt-6">
           <Card>

@@ -161,9 +161,9 @@ Rancangan lengkapnya ada di [docs/blueprint.md](docs/blueprint.md).
   ditutup, tetapi data tidak dihapus; Admin/Kepala tetap dapat masuk ke
   halaman privasi untuk ekspor dan pembatalan penghapusan.
 - Fitur inti sama untuk semua madrasah. Fitur tambahan berbayar
-  (perpustakaan, inventaris, persuratan; katalog lanjutan: landing page
-  madrasah, domain khusus, upload berkas, notifikasi WhatsApp, payment
-  gateway SPP) diaktifkan per tenant lewat entitlement `MadrasahFitur`
+  (perpustakaan, inventaris, persuratan, upload berkas & foto, landing
+  page madrasah; katalog lanjutan: domain khusus, notifikasi WhatsApp,
+  payment gateway SPP) diaktifkan per tenant lewat entitlement `MadrasahFitur`
   yang diatur operator — satu codebase, tanpa fork per pelanggan.
   Modul tambahan yang entitlement-nya nonaktif tidak tampil di menu dan
   ditolak di server. Tenant lama mempertahankan tiga modul tambahan
@@ -204,6 +204,51 @@ persuratan, portal siswa/wali, pengumuman, notifikasi, laporan
 eksekutif, pengelolaan pengguna, akun & kata sandi, audit log, dan
 ekspor CSV.
 
+**Add-on Tahap 1 — Upload Berkas & Foto + Landing Page Madrasah selesai:**
+
+- Upload berkas (`/berkas`, entitlement `UPLOAD_BERKAS`): kategori berkas
+  PPDB, foto siswa, foto guru, arsip surat, logo, hero, dan galeri
+  (kategori bukti bayar disiapkan untuk tahap payment gateway).
+  Terintegrasi di detail pendaftar PPDB (unggah KK/akta/ijazah/foto
+  mencentang checklist otomatis), data siswa/guru (foto per baris),
+  persuratan (arsip scan surat), dan landing page (logo/hero/galeri).
+- Penyimpanan mode database terbatas tanpa kredensial baru: metadata di
+  tabel `Berkas`, isi biner terpisah di `BerkasIsi` (bukan base64 di
+  metadata), lewat adapter `src/lib/storage-berkas.ts`. Batas ketat di
+  server: maks 2 MiB per berkas, hanya JPEG/PNG/WebP/PDF yang lolos cek
+  magic bytes (isi tidak cocok dengan klaim tipe ditolak), kuota
+  50 MiB dan 300 berkas aktif per tenant. Filesystem lokal tidak dipakai
+  karena hosting serverless tidak persisten. Jalur naik kelas: ganti
+  implementasi adapter dengan object storage (S3/R2/Vercel Blob) dan
+  migrasikan isi `BerkasIsi`; metadata, kuota, dan aturan akses tetap.
+- Akses berkas lewat `/api/berkas/<id>` selalu dicek server: berkas
+  privat hanya sesi tenant yang sama dengan entitlement upload aktif
+  dan role yang berhak per kategori (berkas PPDB hanya
+  Admin/Kepala/Tata Usaha; foto juga Guru; arsip surat
+  Admin/Kepala/Tata Usaha). Penolakan menjawab 404. Berkas publik hanya
+  logo/hero/galeri yang ditandai publik saat landing tenant terbit.
+  Hapus berkas menghapus isi biner permanen (kuota kembali) dan melepas
+  rujukan logo/hero/galeri.
+- Landing page madrasah (`/landing` untuk Admin/Kepala, entitlement
+  `LANDING_PAGE_MADRASAH`): sambutan + nama kepala, profil, visi, misi,
+  program, fasilitas, kontak, alamat, tautan peta https, berita publik,
+  warna aksen dari pilihan terbatas, serta logo/hero/galeri dari berkas
+  publik. Admin mengedit draf dan mengajukan; Kepala Madrasah
+  menyetujui/menolak (satu orang dengan dua role berpindah konteks role
+  lewat pemilih madrasah). Mengedit isi/aset saat menunggu/terbit
+  mengembalikan status ke draf agar melewati persetujuan lagi. Operator
+  platform hanya mengatur entitlement dan tidak mengubah isi; operator
+  bantuan pun tidak dapat mengedit/mengunggah.
+- Publik di `/madrasah/<slug>` hanya bila entitlement aktif dan status
+  `TERBIT`, dengan tombol PPDB ke `/ppdb/<slug>`, jenjang aktif dan
+  rentang kelas tenant, dan placeholder grafis warna aksen bila belum
+  ada foto. Subdomain `<slug>.sim-madrasah.my.id` **belum aktif**;
+  helper resolusi host `slugDariHost()` disiapkan untuk tahap domain.
+- Tiga tenant demo (MI kelas 1-6, MTs 7-9, MA 10-12) entitlement
+  upload + landing aktif dan landing contoh terbit sesuai jenjang tanpa
+  foto orang asli; migrasi mengaktifkannya di tenant demo yang sudah
+  ada dan generator demo/seed idempoten tanpa menimpa editan admin demo.
+
 ## Deploy
 
 Produksi berjalan di Vercel + Neon PostgreSQL (region Singapore).
@@ -231,8 +276,10 @@ Push ke branch `main` memicu deploy otomatis termasuk migrasi database.
 - Belum ada payment gateway: pembayaran SPP dicatat manual
   (tunai/transfer/QRIS di luar aplikasi).
 - Belum ada gateway WhatsApp/email: notifikasi hanya di dalam aplikasi.
-- Belum ada file storage: berkas PPDB, foto, dan arsip surat belum bisa
-  diunggah (checklist berkas PPDB bersifat penanda manual).
+- Penyimpanan berkas masih mode database terbatas (2 MiB/berkas,
+  50 MiB/tenant); object storage khusus menyusul bila volume tumbuh.
+- Subdomain/domain khusus per madrasah belum aktif; landing publik
+  memakai `/madrasah/<slug>`.
 - Belum ada integrasi EMIS Kemenag (umumnya lewat ekspor/impor berkas;
   ekspor CSV siswa/nilai/tagihan sudah tersedia sebagai modal awal).
 - Belum ada lupa kata sandi mandiri lewat email; reset dilakukan admin

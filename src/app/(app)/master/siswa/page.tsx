@@ -1,6 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { hapusSiswa, tambahSiswa, ubahSiswa } from "@/app/actions/master";
+import { tenantPunyaFitur } from "@/lib/fitur";
+import { FormUnggahBerkas, ThumbnailBerkas } from "@/components/berkas-ui";
+import { SuccessBanner } from "@/components/ui";
 import {
   buttonClass,
   Card,
@@ -18,7 +21,7 @@ import {
 export default async function SiswaPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; sukses?: string }>;
 }) {
   const session = await requireRole([
     "ADMIN_MADRASAH",
@@ -26,10 +29,28 @@ export default async function SiswaPage({
     "TATA_USAHA",
     "GURU",
   ]);
-  const { error } = await searchParams;
+  const { error, sukses } = await searchParams;
   const bisaTulis =
     session.role === "ADMIN_MADRASAH" || session.role === "TATA_USAHA";
   const madrasahId = session.madrasahId;
+
+  const uploadAktif = await tenantPunyaFitur(session.madrasahId, "UPLOAD_BERKAS");
+  const fotoSiswa = uploadAktif
+    ? await prisma.berkas.findMany({
+        where: {
+          madrasahId,
+          kategori: "FOTO_SISWA",
+          deletedAt: null,
+          siswaId: { not: null },
+        },
+        orderBy: { createdAt: "desc" },
+        select: { id: true, siswaId: true, mimeType: true, namaAman: true },
+      })
+    : [];
+  const fotoPerSiswa = new Map<string, (typeof fotoSiswa)[number]>();
+  for (const f of fotoSiswa) {
+    if (f.siswaId && !fotoPerSiswa.has(f.siswaId)) fotoPerSiswa.set(f.siswaId, f);
+  }
 
   const [daftar, rombelList] = await Promise.all([
     prisma.siswa.findMany({
@@ -54,6 +75,7 @@ export default async function SiswaPage({
     <>
       <PageTitle title="Data Siswa" />
       <ErrorBanner message={error} />
+      <SuccessBanner message={sukses} />
       <p className="mb-4">
         <a
           href="/api/ekspor/siswa"
@@ -84,7 +106,17 @@ export default async function SiswaPage({
                   const penempatan = s.penempatanSiswa[0];
                   return (
                     <tr key={s.id}>
-                      <td className={tdClass}>{s.nama}</td>
+                      <td className={tdClass}>
+                        <span className="flex items-center gap-2.5">
+                          {fotoPerSiswa.get(s.id) ? (
+                            <ThumbnailBerkas
+                              berkas={fotoPerSiswa.get(s.id)!}
+                              className="h-10 w-10 rounded-full"
+                            />
+                          ) : null}
+                          <span className="font-medium">{s.nama}</span>
+                        </span>
+                      </td>
                       <td className={tdClass}>{s.nis ?? "—"}</td>
                       <td className={tdClass}>{s.nisn ?? "—"}</td>
                       <td className={tdClass}>
@@ -117,6 +149,22 @@ export default async function SiswaPage({
                               </select>
                             </Field>
                           </EditHapus>
+                          {uploadAktif && !session.aksesBantuanId ? (
+                            <details className="mt-1.5">
+                              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50/60 px-3 py-2 text-center text-sm font-semibold text-emerald-900 transition hover:bg-emerald-100 sm:min-h-0 sm:text-xs [&::-webkit-details-marker]:hidden">
+                                {fotoPerSiswa.has(s.id) ? "Ganti Foto" : "Unggah Foto"}
+                              </summary>
+                              <div className="animate-naik mt-2 w-[min(16rem,calc(100vw-6rem))] rounded-2xl border border-emerald-100 bg-gradient-to-b from-emerald-50/70 to-white p-3.5 shadow-lg">
+                                <FormUnggahBerkas
+                                  kategori="FOTO_SISWA"
+                                  kembaliKe="/master/siswa"
+                                  siswaId={s.id}
+                                  denganKeterangan={false}
+                                  labelTombol="Unggah Foto Siswa"
+                                />
+                              </div>
+                            </details>
+                          ) : null}
                         </td>
                       ) : null}
                     </tr>
