@@ -176,7 +176,7 @@ export function AppShell({
             SM
           </span>
           <span className="min-w-0">
-            <span className="block font-serif text-lg font-bold leading-tight tracking-wide">
+            <span className="block font-serif text-lg font-semibold leading-tight tracking-[-0.01em]">
               SIM Madrasah
             </span>
             <span className="block truncate text-xs text-emerald-200/80">{madrasahNama}</span>
@@ -342,7 +342,7 @@ export function AppShell({
                   </span>
                 ) : null}
               </p>
-              <p className="truncate font-serif text-base font-bold leading-tight text-emerald-950 sm:text-lg">
+              <p className="truncate text-base font-bold leading-tight tracking-[-0.02em] text-emerald-950 sm:text-lg">
                 {aktif?.label ?? "SIM Madrasah"}
               </p>
             </div>

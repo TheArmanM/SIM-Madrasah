@@ -274,7 +274,7 @@ export function Counter({
 
   return (
     <div ref={ref} className="flex flex-col">
-      <dd className="order-1 font-serif text-2xl font-bold text-emerald-900 tabular-nums sm:text-3xl">
+      <dd className="order-1 text-2xl font-extrabold tracking-[-0.035em] text-emerald-900 tabular-nums sm:text-3xl">
         {reduced && inView ? target : value}
         <span className="text-amber-600">{suffix}</span>
       </dd>
@@ -294,7 +294,7 @@ export function MarqueeModul({ items }: { items: string[] }) {
       {items.map((item) => (
         <span
           key={item}
-          className="flex items-center font-serif text-base font-semibold tracking-wide whitespace-nowrap text-emerald-900/70 italic sm:text-lg"
+          className="flex items-center font-serif text-base font-medium tracking-[-0.01em] whitespace-nowrap text-emerald-900/70 italic sm:text-lg"
         >
           <span className="px-4 sm:px-6">{item}</span>
           <span aria-hidden="true" className="text-amber-500">
@@ -536,7 +536,7 @@ export function PreviewModul() {
           <div key={tab.id} className="animate-tab-masuk grid sm:grid-cols-[180px_1fr]">
             {/* sidebar mini */}
             <aside className="hidden bg-emerald-950 p-4 sm:block">
-              <p className="font-serif text-sm font-bold tracking-wide text-white">
+              <p className="font-serif text-sm font-semibold tracking-[-0.01em] text-white">
                 SIM MADRASAH
               </p>
               <ul className="mt-5 space-y-1.5 text-sm">
@@ -556,7 +556,7 @@ export function PreviewModul() {
             </aside>
             {/* isi */}
             <div className="min-w-0 p-4 sm:p-7">
-              <h3 className="font-serif text-xl font-bold text-emerald-950 sm:text-2xl">
+              <h3 className="font-serif text-xl font-semibold leading-snug tracking-[-0.015em] text-emerald-950 sm:text-2xl">
                 {tab.judul}
               </h3>
               <p className="mt-1 text-sm text-slate-500">{tab.deskripsi}</p>
@@ -567,7 +567,7 @@ export function PreviewModul() {
                     key={s.label}
                     className="rounded-xl bg-[#faf6ec] p-3 ring-1 ring-emerald-900/5 sm:p-4"
                   >
-                    <p className="font-serif text-xl font-bold text-emerald-900 sm:text-2xl">
+                    <p className="text-xl font-extrabold tracking-[-0.03em] tabular-nums text-emerald-900 sm:text-2xl">
                       {s.nilai}
                     </p>
                     <p className="mt-0.5 text-[11px] font-medium tracking-wide text-slate-500 uppercase sm:text-xs">
@@ -660,7 +660,7 @@ export function Faq({ items }: { items: { tanya: string; jawab: string }[] }) {
               onClick={() => setTerbuka(open ? null : i)}
               className="flex min-h-11 w-full items-center justify-between gap-4 px-5 py-4 text-left focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:outline-none sm:px-6"
             >
-              <span className="font-serif text-base font-bold text-emerald-950 sm:text-lg">
+              <span className="font-serif text-base font-semibold leading-snug text-emerald-950 sm:text-lg">
                 {item.tanya}
               </span>
               <span

@@ -60,7 +60,7 @@ export default async function PerpustakaanPage({
         {ringkasan.map((r) => (
           <Card key={r.label}>
             <p className="text-sm text-slate-500">{r.label}</p>
-            <p className="mt-1 text-2xl font-bold text-emerald-950">{r.nilai}</p>
+            <p className="mt-1 text-2xl font-bold text-emerald-950 tabular-nums">{r.nilai}</p>
           </Card>
         ))}
       </div>

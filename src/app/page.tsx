@@ -215,12 +215,12 @@ function Logo() {
     <span className="flex items-center gap-3">
       <span
         aria-hidden="true"
-        className="flex h-11 w-10 shrink-0 items-start justify-center bg-emerald-900 pt-1.5 font-serif text-base font-bold tracking-wide text-amber-400 [clip-path:polygon(50%_0,100%_12%,100%_62%,50%_100%,0_62%,0_12%)]"
+        className="flex h-11 w-10 shrink-0 items-start justify-center bg-emerald-900 pt-1.5 font-serif text-base font-semibold tracking-[-0.01em] text-amber-400 [clip-path:polygon(50%_0,100%_12%,100%_62%,50%_100%,0_62%,0_12%)]"
       >
         SM
       </span>
       <span className="leading-tight">
-        <span className="block font-serif text-base font-bold tracking-wide whitespace-nowrap text-emerald-950 sm:text-xl">
+        <span className="block font-serif text-base font-semibold tracking-[-0.01em] whitespace-nowrap text-emerald-950 sm:text-xl">
           SIM MADRASAH
         </span>
         <span className="block text-[11px] font-medium tracking-[0.18em] text-amber-600 uppercase">
@@ -324,7 +324,7 @@ export default function Beranda() {
                     <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-400" />
                     Platform Manajemen Madrasah
                   </p>
-                  <h1 className="mt-4 font-serif text-[34px] leading-[1.15] font-bold text-balance text-white min-[420px]:text-4xl sm:text-5xl lg:text-6xl">
+                  <h1 className="mt-4 font-serif text-[34px] font-semibold leading-[1.12] tracking-[-0.025em] text-balance text-white min-[420px]:text-4xl sm:text-5xl lg:text-6xl">
                     Mengelola Madrasah, Membangun Generasi{" "}
                     <span className="text-amber-400">Qurani</span>
                   </h1>
@@ -376,7 +376,7 @@ export default function Beranda() {
                     <Ikon nama={fitur.ikon} />
                   </span>
                   <span>
-                    <span className="block font-serif text-base font-bold text-emerald-950">
+                    <span className="block font-serif text-base font-semibold leading-snug text-emerald-950">
                       {fitur.judul}
                     </span>
                     <span className="mt-1 block text-sm leading-relaxed text-slate-500">
@@ -432,7 +432,7 @@ export default function Beranda() {
             </Reveal>
             <Reveal delay={120}>
               <Eyebrow>Selamat Datang</Eyebrow>
-              <h2 className="mt-3 font-serif text-3xl font-bold text-emerald-950 sm:text-4xl">
+              <h2 className="mt-3 font-serif text-3xl font-semibold leading-[1.16] tracking-[-0.022em] text-emerald-950 sm:text-4xl">
                 Selamat datang di SIM Madrasah
               </h2>
               <p className="mt-5 leading-relaxed">
@@ -470,7 +470,7 @@ export default function Beranda() {
           <PolaIslami className="text-emerald-900/[0.05]" />
           <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:py-24">
             <Reveal><Eyebrow>Modul</Eyebrow>
-            <h2 className="mt-3 font-serif text-3xl font-bold text-emerald-950 sm:text-4xl">
+            <h2 className="mt-3 font-serif text-3xl font-semibold leading-[1.16] tracking-[-0.022em] text-emerald-950 sm:text-4xl">
               Jelajahi. Kelola. Tumbuh.
             </h2></Reveal>
             <div className="mt-10 grid items-center gap-10 lg:grid-cols-[1fr_380px]">
@@ -481,7 +481,7 @@ export default function Beranda() {
                     <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-800 to-emerald-600 text-amber-300 shadow-md shadow-emerald-900/20 transition duration-300 group-hover:scale-110">
                       <Ikon nama={modul.ikon} className="h-6 w-6" />
                     </span>
-                    <h3 className="mt-4 font-serif text-xl font-bold text-emerald-950">
+                    <h3 className="mt-4 font-serif text-xl font-semibold leading-snug tracking-[-0.015em] text-emerald-950">
                       {modul.judul}
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-slate-500">
@@ -504,7 +504,7 @@ export default function Beranda() {
                   />
                 </div>
                 <figcaption className="-mt-10 relative mx-auto w-4/5 rounded-xl bg-emerald-900 px-5 py-4 text-center shadow-lg transition duration-300 group-hover:-translate-y-1">
-                  <span className="block font-serif text-lg font-bold text-white italic">
+                  <span className="block font-serif text-lg font-semibold leading-snug tracking-[-0.012em] text-white italic">
                     Tumbuh Holistik
                   </span>
                   <span className="mt-0.5 block text-sm text-amber-300">
@@ -523,7 +523,7 @@ export default function Beranda() {
           <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:py-24">
             <Reveal>
               <Eyebrow>Pratinjau</Eyebrow>
-              <h2 className="mt-3 font-serif text-3xl font-bold text-emerald-950 sm:text-4xl">
+              <h2 className="mt-3 font-serif text-3xl font-semibold leading-[1.16] tracking-[-0.022em] text-emerald-950 sm:text-4xl">
                 Lihat Cara Kerjanya
               </h2>
               <p className="mt-4 max-w-2xl leading-relaxed">
@@ -543,7 +543,7 @@ export default function Beranda() {
           className="mx-auto max-w-7xl scroll-mt-24 px-4 py-12 sm:px-6 sm:py-16 lg:py-24"
         >
           <Eyebrow>Fasilitas & Layanan</Eyebrow>
-          <h2 className="mt-3 font-serif text-3xl font-bold text-emerald-950 sm:text-4xl">
+          <h2 className="mt-3 font-serif text-3xl font-semibold leading-[1.16] tracking-[-0.022em] text-emerald-950 sm:text-4xl">
             Mendukung Setiap Ruang Madrasah
           </h2>
           <div className="mt-10 grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -565,7 +565,7 @@ export default function Beranda() {
                   />
                 </div>
                 <div className="p-5">
-                  <h3 className="font-serif text-lg font-bold text-emerald-950 transition duration-300 group-hover:-translate-y-0.5 group-hover:text-emerald-800">
+                  <h3 className="font-serif text-lg font-semibold leading-snug tracking-[-0.012em] text-emerald-950 transition duration-300 group-hover:-translate-y-0.5 group-hover:text-emerald-800">
                     {item.judul}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate-500">
@@ -590,7 +590,7 @@ export default function Beranda() {
         <section id="galeri" className="scroll-mt-24 bg-white">
           <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
             <Eyebrow>Galeri</Eyebrow>
-            <h2 className="mt-3 font-serif text-3xl font-bold text-emerald-950 sm:text-4xl">
+            <h2 className="mt-3 font-serif text-3xl font-semibold leading-[1.16] tracking-[-0.022em] text-emerald-950 sm:text-4xl">
               Kehidupan Madrasah
             </h2>
             <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
@@ -638,7 +638,7 @@ export default function Beranda() {
           <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 lg:py-24">
             <Reveal className="text-center">
               <Eyebrow>Tanya Jawab</Eyebrow>
-              <h2 className="mt-3 font-serif text-3xl font-bold text-emerald-950 sm:text-4xl">
+              <h2 className="mt-3 font-serif text-3xl font-semibold leading-[1.16] tracking-[-0.022em] text-emerald-950 sm:text-4xl">
                 Pertanyaan yang Sering Diajukan
               </h2>
             </Reveal>
@@ -690,7 +690,7 @@ export default function Beranda() {
                 <p className="text-xs font-bold tracking-[0.22em] text-amber-400 uppercase">
                   Penerimaan Peserta Didik Baru
                 </p>
-                <h2 className="mt-3 font-serif text-3xl font-bold text-white sm:text-4xl">
+                <h2 className="mt-3 font-serif text-3xl font-semibold leading-[1.16] tracking-[-0.022em] text-white sm:text-4xl">
                   PPDB Online untuk Tahun Ajaran Baru
                 </h2>
                 <p className="mt-4 leading-relaxed text-emerald-50/95">
@@ -722,11 +722,11 @@ export default function Beranda() {
             <span className="flex items-center gap-3">
               <span
                 aria-hidden="true"
-                className="flex h-11 w-10 shrink-0 items-start justify-center bg-amber-500 pt-1.5 font-serif text-base font-bold tracking-wide text-emerald-950 [clip-path:polygon(50%_0,100%_12%,100%_62%,50%_100%,0_62%,0_12%)]"
+                className="flex h-11 w-10 shrink-0 items-start justify-center bg-amber-500 pt-1.5 font-serif text-base font-semibold tracking-[-0.01em] text-emerald-950 [clip-path:polygon(50%_0,100%_12%,100%_62%,50%_100%,0_62%,0_12%)]"
               >
                 SM
               </span>
-              <span className="font-serif text-xl font-bold tracking-wide text-white">
+              <span className="font-serif text-xl font-semibold leading-snug tracking-[-0.015em] text-white">
                 SIM MADRASAH
               </span>
             </span>

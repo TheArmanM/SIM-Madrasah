@@ -61,11 +61,11 @@ export default async function PersuratanPage({
       <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4">
         <Card>
           <p className="text-sm text-slate-500">Surat Masuk Bulan Ini</p>
-          <p className="mt-1 text-2xl font-bold text-emerald-950">{masukBulanIni}</p>
+          <p className="mt-1 text-2xl font-bold text-emerald-950 tabular-nums">{masukBulanIni}</p>
         </Card>
         <Card>
           <p className="text-sm text-slate-500">Surat Keluar Bulan Ini</p>
-          <p className="mt-1 text-2xl font-bold text-emerald-950">{keluarBulanIni}</p>
+          <p className="mt-1 text-2xl font-bold text-emerald-950 tabular-nums">{keluarBulanIni}</p>
         </Card>
       </div>
       <Card>

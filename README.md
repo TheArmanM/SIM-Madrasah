@@ -12,6 +12,9 @@ animasi scroll, preview modul interaktif, FAQ), halaman admin dengan
 sidebar emerald berkelompok dan dashboard bergrafik, serta layout
 responsif penuh untuk HP (menu hamburger, drawer sidebar, tabel yang
 dapat digeser menyamping, form satu kolom, target sentuh besar).
+Tipografi memakai Plus Jakarta Sans untuk antarmuka, tabel, form, dan
+angka, dengan Fraunces hanya untuk judul besar landing, brand, dan aksen
+editorial; keduanya dimuat self-hosted melalui `next/font/google`.
 
 ## Stack
 

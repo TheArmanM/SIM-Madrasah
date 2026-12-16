@@ -105,7 +105,7 @@ export default async function PpdbPage({
             <p className="text-xs font-medium text-slate-500">
               {STATUS_PENDAFTAR_LABEL[s]}
             </p>
-            <p className="mt-1 text-2xl font-bold text-emerald-950">
+            <p className="mt-1 text-2xl font-bold text-emerald-950 tabular-nums">
               {jumlahPerStatus.get(s) ?? 0}
             </p>
           </Card>

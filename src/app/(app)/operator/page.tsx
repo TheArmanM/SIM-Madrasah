@@ -123,7 +123,7 @@ export default async function OperatorPage({
         {kartu.map((k) => (
           <Card key={k.label}>
             <p className="text-sm text-slate-600">{k.label}</p>
-            <p className="mt-1 text-3xl font-bold text-emerald-900">{k.nilai}</p>
+            <p className="mt-1 text-3xl font-bold text-emerald-900 tabular-nums">{k.nilai}</p>
           </Card>
         ))}
       </div>

@@ -59,12 +59,12 @@ export default async function InventarisPage({
       <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Card>
           <p className="text-sm text-slate-500">Jenis Aset</p>
-          <p className="mt-1 text-2xl font-bold text-emerald-950">{asetList.length}</p>
+          <p className="mt-1 text-2xl font-bold text-emerald-950 tabular-nums">{asetList.length}</p>
         </Card>
         {perKondisi.map((r) => (
           <Card key={r.label}>
             <p className="text-sm text-slate-500">{r.label}</p>
-            <p className="mt-1 text-2xl font-bold text-emerald-950">{r.nilai}</p>
+            <p className="mt-1 text-2xl font-bold text-emerald-950 tabular-nums">{r.nilai}</p>
           </Card>
         ))}
       </div>

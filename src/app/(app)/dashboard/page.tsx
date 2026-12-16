@@ -86,7 +86,7 @@ function KartuStatistik({
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-[13px] font-medium text-slate-500 sm:text-sm">{label}</p>
-          <p className="mt-1 font-serif text-3xl font-bold sm:text-4xl leading-none text-emerald-950">
+          <p className="mt-1 text-3xl font-extrabold leading-none tracking-[-0.035em] tabular-nums text-emerald-950 sm:text-4xl">
             {nilai}
           </p>
         </div>
@@ -135,7 +135,7 @@ function Sapaan({
           <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-300" />
           {lencana}
         </span>
-        <h1 className="mt-3 font-serif text-3xl font-bold leading-tight sm:text-4xl">
+        <h1 className="mt-3 text-[28px] font-bold leading-[1.16] tracking-[-0.03em] sm:text-4xl">
           {judul}
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-emerald-100/85">
@@ -249,7 +249,7 @@ export default async function DashboardPage({
         <div className="animate-naik lg:col-span-3" style={{ animationDelay: "320ms" }}>
           <Card className="h-full">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="font-serif text-lg font-bold text-emerald-950">
+              <h2 className="text-base font-bold leading-6 tracking-[-0.015em] text-emerald-950 sm:text-lg">
                 Jadwal Hari Ini
               </h2>
               <Link
@@ -301,7 +301,7 @@ export default async function DashboardPage({
         <div className="animate-naik lg:col-span-2" style={{ animationDelay: "400ms" }}>
           <Card className="h-full">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="font-serif text-lg font-bold text-emerald-950">
+              <h2 className="text-base font-bold leading-6 tracking-[-0.015em] text-emerald-950 sm:text-lg">
                 Kehadiran Hari Ini
               </h2>
               <Link
@@ -319,7 +319,7 @@ export default async function DashboardPage({
               <>
                 <div className="flex items-end justify-between">
                   <p className="text-sm text-slate-600">
-                    <span className="font-serif text-3xl font-bold text-emerald-950">
+                    <span className="text-3xl font-extrabold leading-none tracking-[-0.035em] tabular-nums text-emerald-950">
                       {persenHadir}%
                     </span>{" "}
                     hadir

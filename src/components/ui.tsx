@@ -9,7 +9,7 @@ export function PageTitle({
 }) {
   return (
     <div className="animate-naik mb-5 sm:mb-6">
-      <h1 className="font-serif text-2xl break-words sm:text-[28px] font-bold leading-tight text-emerald-950">
+      <h1 className="text-2xl font-bold leading-[1.18] tracking-[-0.025em] break-words text-emerald-950 sm:text-[28px] tabular-nums">
         {title}
       </h1>
       <span
@@ -17,7 +17,7 @@ export function PageTitle({
         className="mt-2 block h-1 w-14 rounded-full bg-gradient-to-r from-amber-400 to-amber-500"
       />
       {description ? (
-        <p className="mt-2.5 max-w-3xl text-sm leading-relaxed text-slate-600">
+        <p className="mt-2.5 max-w-3xl text-sm leading-6 text-slate-600">
           {description}
         </p>
       ) : null}
@@ -73,7 +73,7 @@ export function SuccessBanner({ message }: { message?: string }) {
 
 export const inputClass =
   "w-full rounded-xl border border-slate-300/90 bg-white min-h-11 px-3.5 py-2.5 text-base text-slate-900 sm:text-sm shadow-[inset_0_1px_2px_rgba(2,44,34,0.04)] outline-none transition duration-300 placeholder:text-slate-400 hover:border-emerald-300 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10 disabled:bg-slate-50 disabled:text-slate-500";
-export const labelClass = "mb-1.5 block text-sm font-medium text-slate-700";
+export const labelClass = "mb-1.5 block text-sm font-semibold leading-5 text-slate-700";
 export const buttonClass =
   "inline-flex min-h-11 touch-manipulation items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-emerald-700 to-emerald-900 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-emerald-900/20 transition duration-300 hover:-translate-y-px hover:shadow-lg hover:shadow-emerald-900/25 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 active:translate-y-0 disabled:pointer-events-none disabled:opacity-60 print:hidden";
 
@@ -110,7 +110,7 @@ export function EmptyRow({ colSpan, text }: { colSpan: number; text: string }) {
 
 export const tableClass = "w-full min-w-[34rem] text-left text-sm sm:min-w-0 print:min-w-0 [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-emerald-50/60";
 export const thClass =
-  "sticky top-0 z-[1] border-b border-emerald-100 bg-emerald-50/95 whitespace-nowrap px-3 py-2.5 text-xs font-bold uppercase tracking-wide text-emerald-900 backdrop-blur first:rounded-tl-xl last:rounded-tr-xl print:static print:bg-white";
+  "sticky top-0 z-[1] border-b border-emerald-100 bg-emerald-50/95 whitespace-nowrap px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-900 backdrop-blur first:rounded-tl-xl last:rounded-tr-xl print:static print:bg-white";
 export const tdClass = "select-text border-b border-slate-100 px-3 py-2.5 align-top text-slate-800";
 
 /** Badge status berwarna lembut; warna dipilih dari kata kunci status. */

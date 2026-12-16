@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-plus-jakarta-sans), ui-sans-system, system-ui,
+    -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -11,9 +17,12 @@ body {
   -webkit-user-select: text;
   user-select: text;
   -webkit-touch-callout: default;
-  font-family:
-    ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, Arial,
-    sans-serif;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.55;
+  letter-spacing: -0.006em;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
 }
 
 /* Isi utama, kartu, tabel, pesan, dan kode/sandi hasil generate. */
@@ -43,6 +52,33 @@ summary,
 svg {
   -webkit-user-select: none;
   user-select: none;
+}
+
+/* Skala tipografi aplikasi: judul UI sans, serif hanya aksen editorial. */
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+p,
+li,
+td,
+th {
+  text-wrap: pretty;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+table {
+  font-variant-numeric: tabular-nums;
 }
 
 ::selection {

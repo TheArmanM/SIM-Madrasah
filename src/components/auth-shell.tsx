@@ -57,7 +57,7 @@ export function AuthShell({
               SM
             </span>
             <span>
-              <span className="block font-serif text-lg font-bold leading-tight">
+              <span className="block font-serif text-lg font-semibold leading-tight tracking-[-0.01em]">
                 SIM Madrasah
               </span>
               <span className="block text-xs text-emerald-100/80">
@@ -70,7 +70,7 @@ export function AuthShell({
               aria-hidden="true"
               className="mb-4 block h-1 w-14 rounded-full bg-gradient-to-r from-amber-300 to-amber-500"
             />
-            <p className="font-serif text-3xl font-bold leading-snug">
+            <p className="font-serif text-[32px] font-semibold leading-[1.18] tracking-[-0.02em]">
               Mengelola Madrasah, Membangun Generasi{" "}
               <span className="text-amber-300">Qurani</span>
             </p>
@@ -92,7 +92,7 @@ export function AuthShell({
           className="pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl"
         />
         <div className="animate-naik relative w-full max-w-md">
-          <h1 className="font-serif text-2xl font-bold leading-tight text-emerald-950 sm:text-3xl">
+          <h1 className="text-2xl font-bold leading-[1.18] tracking-[-0.025em] text-emerald-950 sm:text-3xl tabular-nums">
             {judul}
           </h1>
           <span
