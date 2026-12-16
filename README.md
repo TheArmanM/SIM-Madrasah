@@ -2,8 +2,8 @@
 
 Sistem Informasi Manajemen Madrasah model hybrid untuk semua jenjang (RA, MI, MTs, MA/MAK). Banyak madrasah memakai satu platform, tetapi setiap madrasah memiliki ruang datanya sendiri yang terisolasi dan Kepala Madrasah adalah otoritas tertinggi di dalam madrasahnya.
 
-**Aplikasi live (demo):** https://si-madrasah.vercel.app/
-**Domain resmi:** `sim-madrasah.my.id` sudah dimiliki dan sedang disiapkan (aplikasi direncanakan di `app.sim-madrasah.my.id`); DNS belum disambungkan.
+**Aplikasi live:** https://sim-madrasah.my.id/ dan https://app.sim-madrasah.my.id/
+**Domain resmi:** `sim-madrasah.my.id` (landing) dan `app.sim-madrasah.my.id` (aplikasi), terhubung ke Vercel dengan HTTPS.
 
 Alur inti produk: **PPDB → data siswa/guru → absensi → SPP → nilai/rapor → portal wali**. Perpustakaan, inventaris, dan persuratan adalah modul tambahan.
 
@@ -246,12 +246,18 @@ Akun hasil seed (password wajib diset sendiri lewat env
 `SEED_OPERATOR_PASSWORD` / `SEED_ADMIN_PASSWORD`, tidak ada password bawaan;
 nama env lama `SEED_SUPERADMIN_*` masih diterima):
 
-- Operator platform: `operator@sim-madrasah.local` (bukan anggota tenant
+- Operator platform: `admin@sim-madrasah.my.id` (bukan anggota tenant
   mana pun; masuk tenant hanya dengan izin bantuan madrasah)
-- Admin madrasah demo: `admin@demo.sim-madrasah.local`
-- Portal siswa demo: `siswa@demo.sim-madrasah.local` dan portal wali
-  demo: `wali@demo.sim-madrasah.local` (password sama dengan
+- Admin madrasah demo: `demo@sim-madrasah.my.id`
+- Portal siswa demo: `siswa.demo@sim-madrasah.my.id` dan portal wali
+  demo: `wali.demo@sim-madrasah.my.id` (password sama dengan
   `SEED_ADMIN_PASSWORD`)
+
+Tanpa akses database, operator pertama dan tenant demo juga dapat dibuat
+dari halaman `/setup-awal`: Admin/Kepala tenant yang sudah login mengetik
+kata sandi operator sendiri di form (selagi belum ada operator), lalu
+admin demo mengatur kata sandinya lewat tautan undangan sekali pakai dan
+mereset kata sandi portal demo lewat menu Pengguna tenant demo.
 
 ## Catatan keamanan
 

@@ -74,6 +74,11 @@ const GRUP_STAF: { judul: string; items: MenuItem[] }[] = [
         label: "Audit Log",
         roles: ["ADMIN_MADRASAH", "KEPALA_MADRASAH"],
       },
+      {
+        href: "/setup-awal",
+        label: "Setup Awal & Demo",
+        roles: ["ADMIN_MADRASAH", "KEPALA_MADRASAH"],
+      },
       { href: "/akun", label: "Akun Saya" },
     ],
   },
@@ -97,7 +102,7 @@ const GRUP_PLATFORM: MenuGrupShell[] = [
     judul: "Utama",
     items: [
       { href: "/operator", label: "Konsol Operator" },
-      { href: "/operator", label: "Operator Platform" },
+      { href: "/setup-awal", label: "Setup Awal & Demo" },
     ],
   },
   { judul: "Sistem", items: [{ href: "/akun", label: "Akun Saya" }] },
