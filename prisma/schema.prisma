@@ -72,6 +72,7 @@ model User {
   penghapusanDiminta         Madrasah[]         @relation("PenghapusanMadrasahDimintaOleh")
   fiturDiaktifkan            MadrasahFitur[]    @relation("FiturDiaktifkanOleh")
   undanganAdmin              UndanganAdmin[]
+  kodeSetupAwal              KodeSetupAwal[]
 }
 
 enum StatusLangganan {
@@ -1108,4 +1109,21 @@ model Pengumuman {
 
   @@index([madrasahId, isAktif, target])
   @@index([madrasahId, createdAt])
+}
+
+// Kode bootstrap setup awal lintas domain: dibuat Admin/Kepala yang sudah
+// login selagi belum ada operator, sekali pakai, berumur pendek. Database
+// hanya menyimpan hash; kode mentah hanya tampil di sesi pembuatnya.
+model KodeSetupAwal {
+  id           String    @id @default(cuid())
+  tokenHash    String    @unique
+  dibuatOlehId String
+  berakhirAt   DateTime
+  dipakaiAt    DateTime?
+  createdAt    DateTime  @default(now())
+
+  dibuatOleh User @relation(fields: [dibuatOlehId], references: [id], onDelete: Cascade)
+
+  @@index([berakhirAt, dipakaiAt])
+  @@index([dibuatOlehId])
 }

@@ -5,7 +5,8 @@ import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { destroySession, requireSession, validasiTenant } from "@/lib/auth";
+import { destroySession, getSession, validasiTenant, type SessionPayload } from "@/lib/auth";
+import { buatKodeSetupMentah, hashKodeSetup, KODE_SETUP_MENIT } from "@/lib/kode-setup";
 import { catatAudit } from "@/lib/audit";
 import {
   DEMO_SLUG,
@@ -56,10 +57,74 @@ function validasiKataSandiBaru(
   return password;
 }
 
+
+export interface HasilKodeSetup {
+  kode?: string;
+  error?: string;
+}
+
+async function sesiAdminKepalaTanpaOperator(): Promise<SessionPayload | null> {
+  const mentah = await getSession();
+  if (!mentah || mentah.aksesBantuanId || !mentah.madrasahId) return null;
+  const operatorAda = await prisma.user.count({
+    where: { isOperator: true, deletedAt: null },
+  });
+  if (operatorAda > 0) return null;
+  const hasil = await validasiTenant(mentah);
+  if (
+    !hasil ||
+    (hasil.session.role !== "ADMIN_MADRASAH" &&
+      hasil.session.role !== "KEPALA_MADRASAH")
+  ) {
+    return null;
+  }
+  return hasil.session;
+}
+
+/**
+ * Membuat kode bootstrap sekali pakai (15 menit) agar setup dapat
+ * dijalankan di domain aplikasi tanpa sesi admin lama. Hanya
+ * Admin/Kepala yang sudah login dan hanya selagi belum ada operator.
+ * Kode mentah hanya dikembalikan ke sesi pembuatnya; database menyimpan
+ * hash. Membuat kode baru membatalkan kode lama yang belum dipakai.
+ */
+export async function buatKodeSetupAwal(): Promise<HasilKodeSetup> {
+  const session = await sesiAdminKepalaTanpaOperator();
+  if (!session) {
+    return {
+      error:
+        "Kode setup hanya dapat dibuat Admin/Kepala Madrasah yang sudah login, selagi belum ada operator platform.",
+    };
+  }
+  const kode = buatKodeSetupMentah();
+  const sekarang = new Date();
+  await prisma.$transaction([
+    prisma.kodeSetupAwal.updateMany({
+      where: { dipakaiAt: null },
+      data: { dipakaiAt: sekarang },
+    }),
+    prisma.kodeSetupAwal.create({
+      data: {
+        tokenHash: hashKodeSetup(kode),
+        dibuatOlehId: session.userId,
+        berakhirAt: new Date(sekarang.getTime() + KODE_SETUP_MENIT * 60_000),
+      },
+    }),
+  ]);
+  await catatAudit({
+    madrasahId: session.madrasahId,
+    userId: session.userId,
+    aksi: "KODE_SETUP_AWAL_DIBUAT",
+    entitas: "KodeSetupAwal",
+    detail: { berlakuMenit: KODE_SETUP_MENIT },
+  });
+  return { kode };
+}
+
 export async function setupAwalOperatorDemo(
   formData: FormData,
 ): Promise<void> {
-  const session = await requireSession();
+  const sessionMentah = await getSession();
 
   const [operatorList, penggunaOperator, penggunaAdminDemo, tenantDemoAda] =
     await Promise.all([
@@ -82,24 +147,67 @@ export async function setupAwalOperatorDemo(
       }),
     ]);
 
-  let boleh = false;
-  if (session.isOperator && !session.aksesBantuanId) {
-    boleh = true;
-  } else if (
-    operatorList.length === 0 &&
-    session.madrasahId &&
-    !session.aksesBantuanId
-  ) {
-    const hasil = await validasiTenant(session);
-    boleh =
-      hasil !== null &&
-      (hasil.session.role === "ADMIN_MADRASAH" ||
-        hasil.session.role === "KEPALA_MADRASAH");
+  // Otorisasi: sesi operator, sesi Admin/Kepala (belum ada operator),
+  // atau kode setup sekali pakai yang dibuat Admin/Kepala itu.
+  let session: SessionPayload | null = null;
+  let kodeSetupId: string | null = null;
+  if (sessionMentah?.isOperator && !sessionMentah.aksesBantuanId) {
+    const operator = await prisma.user.findFirst({
+      where: {
+        id: sessionMentah.userId,
+        isOperator: true,
+        isAktif: true,
+        deletedAt: null,
+      },
+      select: { id: true, email: true, nama: true },
+    });
+    if (operator) {
+      session = {
+        userId: operator.id,
+        email: operator.email,
+        nama: operator.nama,
+        isOperator: true,
+      };
+    }
   }
-  if (!boleh) {
+  if (!session && operatorList.length === 0) {
+    session = await sesiAdminKepalaTanpaOperator();
+  }
+  if (!session && operatorList.length === 0) {
+    const kode = String(formData.get("kodeSetup") ?? "").trim();
+    if (kode) {
+      const baris = await prisma.kodeSetupAwal.findUnique({
+        where: { tokenHash: hashKodeSetup(kode) },
+        select: {
+          id: true,
+          dipakaiAt: true,
+          berakhirAt: true,
+          dibuatOleh: {
+            select: { id: true, email: true, nama: true, isAktif: true, deletedAt: true },
+          },
+        },
+      });
+      if (
+        baris &&
+        !baris.dipakaiAt &&
+        baris.berakhirAt > new Date() &&
+        baris.dibuatOleh.isAktif &&
+        !baris.dibuatOleh.deletedAt
+      ) {
+        kodeSetupId = baris.id;
+        session = {
+          userId: baris.dibuatOleh.id,
+          email: baris.dibuatOleh.email,
+          nama: baris.dibuatOleh.nama,
+          isOperator: false,
+        };
+      }
+    }
+  }
+  if (!session) {
     gagal(
       operatorList.length === 0
-        ? "Setup awal hanya dapat dijalankan Admin/Kepala Madrasah yang sudah login."
+        ? "Setup awal memerlukan login Admin/Kepala Madrasah atau kode setup sekali pakai yang masih berlaku."
         : "Operator platform sudah ada. Masuk sebagai operator untuk mengelola tenant demo.",
     );
   }
@@ -184,6 +292,25 @@ export async function setupAwalOperatorDemo(
     gagal(
       "Kata sandi operator dan admin demo harus berbeda agar kedua akun tidak berbagi kredensial yang sama.",
     );
+  }
+
+  // Klaim kode setup secara atomik sebelum mengubah apa pun agar tidak
+  // dapat dipakai dua kali; kode hangus walau langkah berikutnya gagal
+  // dan Admin/Kepala dapat membuat kode baru.
+  if (kodeSetupId) {
+    const klaim = await prisma.kodeSetupAwal.updateMany({
+      where: { id: kodeSetupId, dipakaiAt: null, berakhirAt: { gt: new Date() } },
+      data: { dipakaiAt: new Date() },
+    });
+    if (klaim.count !== 1) {
+      gagal("Kode setup sudah dipakai atau kedaluwarsa. Buat kode baru dari sesi Admin/Kepala.");
+    }
+    await catatAudit({
+      userId: session.userId,
+      aksi: "KODE_SETUP_AWAL_DIPAKAI",
+      entitas: "KodeSetupAwal",
+      entitasId: kodeSetupId,
+    });
   }
 
   // 1) Operator pertama, tanpa membership tenant mana pun.
@@ -326,6 +453,12 @@ export async function setupAwalOperatorDemo(
       },
     });
   }
+
+  // Bootstrap publik tertutup begitu operator terbentuk.
+  await prisma.kodeSetupAwal.updateMany({
+    where: { dipakaiAt: null },
+    data: { dipakaiAt: new Date() },
+  });
 
   revalidatePath(PATH);
   revalidatePath("/operator");

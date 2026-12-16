@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
-import { requireSession, validasiTenant } from "@/lib/auth";
+import { getSession, validasiTenant } from "@/lib/auth";
+import { BuatKodeSetup } from "@/components/buat-kode-setup";
 import { setupAwalOperatorDemo } from "@/app/actions/setup-awal";
 import { SetupPasswordPair } from "@/components/password-generator";
 import {
@@ -33,7 +34,7 @@ export default async function SetupAwalPage({
 }: {
   searchParams: Promise<{ error?: string; sukses?: string }>;
 }) {
-  const session = await requireSession();
+  const session = await getSession();
   const { error, sukses } = await searchParams;
 
   const [operatorList, tenantDemo, adminDemo, adminLama] = await Promise.all([
@@ -73,19 +74,26 @@ export default async function SetupAwalPage({
   );
 
   let bolehSetup = false;
-  if (session.isOperator && !session.aksesBantuanId) {
+  let adminKepalaLogin = false;
+  if (session?.isOperator && !session.aksesBantuanId) {
     bolehSetup = true;
   } else if (
+    session &&
     operatorList.length === 0 &&
     session.madrasahId &&
     !session.aksesBantuanId
   ) {
     const hasil = await validasiTenant(session);
-    bolehSetup =
+    adminKepalaLogin =
       hasil !== null &&
       (hasil.session.role === "ADMIN_MADRASAH" ||
         hasil.session.role === "KEPALA_MADRASAH");
+    bolehSetup = adminKepalaLogin;
   }
+  // Tanpa sesi, form tetap tampil selagi belum ada operator agar kode
+  // setup sekali pakai dapat dimasukkan di domain aplikasi. Action
+  // memvalidasi kode/sesi sebelum mengubah apa pun.
+  const tampilForm = bolehSetup || operatorList.length === 0;
 
   return (
     <>
@@ -157,8 +165,30 @@ export default async function SetupAwalPage({
               ? "Buat Operator & Tenant Demo"
               : "Lengkapi Tenant Demo"}
           </h2>
-          {bolehSetup ? (
+          {adminKepalaLogin && operatorList.length === 0 ? (
+            <div className="mb-5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3">
+              <p className="mb-3 text-sm text-slate-700">
+                Untuk menjalankan setup di domain aplikasi
+                (app.sim-madrasah.my.id) tanpa sesi admin lama, buat kode
+                setup sekali pakai di sini, lalu masukkan kode itu pada
+                halaman yang sama di domain aplikasi.
+              </p>
+              <BuatKodeSetup />
+            </div>
+          ) : null}
+          {tampilForm ? (
             <form action={setupAwalOperatorDemo} className="space-y-4">
+              {!bolehSetup && operatorList.length === 0 ? (
+                <Field label="Kode Setup Sekali Pakai">
+                  <input
+                    name="kodeSetup"
+                    required
+                    autoComplete="one-time-code"
+                    placeholder="setup-…"
+                    className={`${inputClass} font-mono`}
+                  />
+                </Field>
+              ) : null}
               {operatorList.length === 0 ? (
                 <>
                   <p className="text-sm text-slate-600">
@@ -173,6 +203,16 @@ export default async function SetupAwalPage({
                       name="namaOperator"
                       required
                       defaultValue="Operator Platform"
+                      className={inputClass}
+                    />
+                  </Field>
+                  <Field label="Email Operator">
+                    <input
+                      name="emailOperator"
+                      type="email"
+                      value={EMAIL_OPERATOR_AWAL}
+                      readOnly
+                      autoComplete="username"
                       className={inputClass}
                     />
                   </Field>
@@ -201,9 +241,11 @@ export default async function SetupAwalPage({
               </Field>
               <Field label="Email Admin Demo">
                 <input
+                  name="emailAdminDemo"
                   type="email"
                   value={EMAIL_ADMIN_DEMO}
                   readOnly
+                  autoComplete="username"
                   className={inputClass}
                 />
               </Field>
@@ -231,9 +273,8 @@ export default async function SetupAwalPage({
             </form>
           ) : (
             <p className="text-sm text-slate-600">
-              {operatorList.length === 0
-                ? "Setup awal hanya dapat dijalankan Admin/Kepala Madrasah yang sudah login. Masuk dengan akun admin madrasah Anda, lalu buka halaman ini lagi."
-                : "Operator platform sudah ada. Masuk sebagai operator untuk melengkapi tenant demo dari halaman ini."}
+              Operator platform sudah ada. Masuk sebagai operator untuk
+              melengkapi tenant demo dari halaman ini.
             </p>
           )}
         </Card>

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Role } from "@prisma/client";
-import { requireSession, validasiTenant, ROLE_LABEL } from "@/lib/auth";
+import { getSession, validasiTenant, ROLE_LABEL } from "@/lib/auth";
 import { keluarTenantBantuan } from "@/app/actions/hybrid";
 import { fiturAktifTenant } from "@/lib/fitur";
 import { jumlahNotifikasiBelumDibaca } from "@/lib/notifikasi";
@@ -109,7 +109,18 @@ const GRUP_PLATFORM: MenuGrupShell[] = [
 ];
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
-  const mentah = await requireSession();
+  const mentah = await getSession();
+  // Tanpa sesi, hanya halaman yang memang dirancang publik terbatas
+  // (setup awal dengan kode sekali pakai selagi belum ada operator)
+  // yang dapat tampil; halaman lain menjaga dirinya dengan
+  // requireSession/requireRole dan mengalihkan ke /login.
+  if (!mentah) {
+    return (
+      <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+        {children}
+      </main>
+    );
+  }
   // Validasi konteks tenant; bila tidak sah, menu platform/akun saja yang
   // tampil dan halaman tujuan akan mengarahkan keluar konteks.
   const hasilTenant = mentah.madrasahId ? await validasiTenant(mentah) : null;
