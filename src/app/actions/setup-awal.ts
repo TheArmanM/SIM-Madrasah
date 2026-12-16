@@ -106,7 +106,9 @@ export async function buatKodeSetupAwal(): Promise<HasilKodeSetup> {
   await prisma.$transaction(async (tx) => {
     // Serialisasi pembuatan kode: dua permintaan bersamaan tidak boleh
     // saling membatalkan kode yang sedang ditampilkan ke pembuatnya.
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(72806865)`;
+    // $executeRaw, bukan $queryRaw: pg_advisory_xact_lock mengembalikan
+    // void yang gagal dideserialisasi Prisma dan membuat aksi 500.
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(72806865)`;
     await tx.kodeSetupAwal.updateMany({
       where: { dipakaiAt: null },
       data: { dipakaiAt: sekarang },
@@ -130,6 +132,26 @@ export async function buatKodeSetupAwal(): Promise<HasilKodeSetup> {
 }
 
 export async function setupAwalOperatorDemo(
+  formData: FormData,
+): Promise<void> {
+  try {
+    await jalankanSetupAwalOperatorDemo(formData);
+  } catch (e) {
+    // Redirect Next.js dilempar sebagai error ber-digest NEXT_REDIRECT;
+    // teruskan apa adanya. Error lain jangan jadi halaman 500: tampilkan
+    // sebagai pesan form agar setup dapat diulang dengan aman (idempoten).
+    const digest = (e as { digest?: unknown })?.digest;
+    if (typeof digest === "string" && digest.startsWith("NEXT_REDIRECT")) {
+      throw e;
+    }
+    console.error("setupAwalOperatorDemo gagal:", e);
+    gagal(
+      "Setup gagal karena kesalahan server. Tidak ada yang perlu diulang dari awal: periksa status di halaman ini, lalu jalankan setup lagi.",
+    );
+  }
+}
+
+async function jalankanSetupAwalOperatorDemo(
   formData: FormData,
 ): Promise<void> {
   const sessionMentah = await getSession();
@@ -315,7 +337,9 @@ export async function setupAwalOperatorDemo(
     const passwordHash = await bcrypt.hash(passwordOperator, 10);
     await prisma.$transaction(async (tx) => {
       // Kunci agar dua setup bersamaan tidak membuat dua operator awal.
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(72806864)`;
+      // $executeRaw: pg_advisory_xact_lock mengembalikan void yang
+      // gagal dideserialisasi $queryRaw (penyebab error 500 saat submit).
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(72806864)`;
       const sudahAda = await tx.user.count({
         where: { isOperator: true, deletedAt: null },
       });
