@@ -3,13 +3,7 @@ import { getSession, validasiTenant } from "@/lib/auth";
 import { BuatKodeSetup } from "@/components/buat-kode-setup";
 import { setupAwalOperatorDemo } from "@/app/actions/setup-awal";
 import { SetupPasswordPair } from "@/components/password-generator";
-import {
-  DEMO_SLUG,
-  EMAIL_ADMIN_DEMO,
-  EMAIL_OPERATOR_AWAL,
-  EMAIL_SISWA_DEMO,
-  EMAIL_WALI_DEMO,
-} from "@/lib/demo-tenant";
+import { EMAIL_OPERATOR_AWAL, TENANT_DEMO } from "@/lib/demo-tenant";
 import {
   buttonClass,
   Card,
@@ -22,12 +16,13 @@ import {
 } from "@/components/ui";
 
 /**
- * Setup awal platform + tenant demo bersih.
+ * Setup awal platform + tiga tenant demo per jenjang (MI, MTs, MA).
  * - Belum ada operator: Admin/Kepala tenant yang login membuat operator
  *   pertama (kata sandi diketik sendiri di form ini) + tenant demo.
- * - Operator sudah ada: hanya operator yang dapat melengkapi tenant demo.
- * Kata sandi operator dan admin demo diketik Zahra langsung di form ini;
- * setelah keduanya berhasil, akun lama hasan@aliyah.com dinonaktifkan.
+ * - Operator sudah ada: hanya operator yang dapat membuat/melengkapi
+ *   tenant demo; form sandi hanya tampil untuk admin demo yang belum ada.
+ * Kata sandi diketik Zahra langsung di form ini; setelah setup awal
+ * berhasil, akun lama hasan@aliyah.com dinonaktifkan.
  */
 export default async function SetupAwalPage({
   searchParams,
@@ -37,41 +32,49 @@ export default async function SetupAwalPage({
   const session = await getSession();
   const { error, sukses } = await searchParams;
 
-  const [operatorList, tenantDemo, adminDemo, adminLama] = await Promise.all([
+  const [operatorList, adminLama, statusDemo] = await Promise.all([
     prisma.user.findMany({
       where: { isOperator: true, deletedAt: null },
       select: { nama: true, email: true, isAktif: true },
       orderBy: { createdAt: "asc" },
     }),
-    prisma.madrasah.findUnique({
-      where: { slug: DEMO_SLUG },
-      select: {
-        id: true,
-        nama: true,
-        statusLangganan: true,
-        hapusDimintaAt: true,
-        _count: { select: { siswa: true, guru: true, pendaftarPPDB: true } },
-      },
-    }),
-    prisma.user.findUnique({
-      where: { email: EMAIL_ADMIN_DEMO },
-      select: {
-        id: true,
-        isAktif: true,
-        memberships: {
-          where: { role: "ADMIN_MADRASAH" },
-          select: { madrasah: { select: { slug: true } } },
-        },
-      },
-    }),
     prisma.user.findUnique({
       where: { email: "hasan@aliyah.com" },
       select: { isAktif: true },
     }),
+    Promise.all(
+      TENANT_DEMO.map(async (konfigurasi) => {
+        const [tenant, admin] = await Promise.all([
+          prisma.madrasah.findUnique({
+            where: { slug: konfigurasi.slug },
+            select: {
+              nama: true,
+              statusLangganan: true,
+              _count: {
+                select: { siswa: true, guru: true, pendaftarPPDB: true, rombel: true },
+              },
+            },
+          }),
+          prisma.user.findUnique({
+            where: { email: konfigurasi.emailAdmin },
+            select: {
+              memberships: {
+                where: { role: "ADMIN_MADRASAH" },
+                select: { madrasah: { select: { slug: true } } },
+              },
+            },
+          }),
+        ]);
+        return {
+          konfigurasi,
+          tenant,
+          adminSudahSah: Boolean(
+            admin?.memberships.some((m) => m.madrasah.slug === konfigurasi.slug),
+          ),
+        };
+      }),
+    ),
   ]);
-  const adminDemoSudahSah = Boolean(
-    adminDemo?.memberships.some((m) => m.madrasah.slug === DEMO_SLUG),
-  );
 
   let bolehSetup = false;
   let adminKepalaLogin = false;
@@ -99,7 +102,7 @@ export default async function SetupAwalPage({
     <>
       <PageTitle
         title="Setup Awal & Tenant Demo"
-        description="Membuat akun Operator Platform pertama dan tenant demo bersih untuk bahan demo penjualan. Operator tidak menjadi anggota tenant mana pun dan tidak dapat membuka data madrasah tanpa izin bantuan sementara."
+        description="Membuat akun Operator Platform pertama dan tiga tenant demo per jenjang (MI, MTs, MA) untuk bahan demo penjualan. Operator tidak menjadi anggota tenant mana pun dan tidak dapat membuka data madrasah tanpa izin bantuan sementara."
       />
       <ErrorBanner message={error} />
       <SuccessBanner message={sukses} />
@@ -117,34 +120,33 @@ export default async function SetupAwalPage({
                       .join(", ")}
               </dd>
             </div>
-            <div>
-              <dt className="text-slate-500">Tenant Demo</dt>
-              <dd className="font-medium">
-                {tenantDemo ? (
-                  <>
-                    {tenantDemo.nama} ({DEMO_SLUG}) · {tenantDemo._count.siswa}{" "}
-                    siswa · {tenantDemo._count.guru} guru ·{" "}
-                    {tenantDemo._count.pendaftarPPDB} pendaftar PPDB{" "}
-                    <StatusBadge>{tenantDemo.statusLangganan}</StatusBadge>
-                  </>
-                ) : (
-                  "Belum ada."
-                )}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-slate-500">Akun Demo</dt>
-              <dd className="font-medium">
-                Admin {EMAIL_ADMIN_DEMO} · Portal siswa {EMAIL_SISWA_DEMO} ·
-                Portal wali {EMAIL_WALI_DEMO}
-              </dd>
-              <dd className="mt-1 text-slate-600">
-                Admin demo {adminDemoSudahSah ? "sudah siap" : "belum dibuat"}.
-                Kata sandi portal demo acak dan tidak diketahui siapa pun;
-                admin demo meresetnya sendiri lewat menu Pengguna di tenant
-                demo sebelum demo ke calon pelanggan.
-              </dd>
-            </div>
+            {statusDemo.map(({ konfigurasi, tenant, adminSudahSah }) => (
+              <div key={konfigurasi.slug}>
+                <dt className="text-slate-500">
+                  Tenant Demo {konfigurasi.kodeJenjang}
+                </dt>
+                <dd className="font-medium">
+                  {tenant ? (
+                    <>
+                      {tenant.nama} ({konfigurasi.slug}) · {tenant._count.rombel}{" "}
+                      rombel · {tenant._count.siswa} siswa · {tenant._count.guru}{" "}
+                      guru · {tenant._count.pendaftarPPDB} pendaftar PPDB{" "}
+                      <StatusBadge>{tenant.statusLangganan}</StatusBadge>
+                    </>
+                  ) : (
+                    "Belum ada."
+                  )}
+                </dd>
+                <dd className="mt-1 text-slate-600">
+                  Admin {konfigurasi.emailAdmin}{" "}
+                  {adminSudahSah ? "sudah siap" : "belum dibuat"} · Portal siswa{" "}
+                  {konfigurasi.emailSiswa} · Portal wali {konfigurasi.emailWali}.
+                  Kata sandi portal demo acak dan tidak diketahui siapa pun;
+                  admin demo meresetnya sendiri lewat menu Pengguna sebelum
+                  demo ke calon pelanggan.
+                </dd>
+              </div>
+            ))}
             <div>
               <dt className="text-slate-500">Akun Admin Lama</dt>
               <dd className="font-medium">
@@ -162,8 +164,8 @@ export default async function SetupAwalPage({
         <Card>
           <h2 className="mb-2 font-semibold text-emerald-950">
             {operatorList.length === 0
-              ? "Buat Operator & Tenant Demo"
-              : "Lengkapi Tenant Demo"}
+              ? "Buat Operator & 3 Tenant Demo"
+              : "Siapkan 3 Tenant Demo (MI, MTs, MA)"}
           </h2>
           {adminKepalaLogin && operatorList.length === 0 ? (
             <div className="mb-5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3">
@@ -226,56 +228,73 @@ export default async function SetupAwalPage({
                 </>
               ) : (
                 <p className="text-sm text-slate-600">
-                  Menjalankan ulang setup melengkapi data demo yang belum ada
-                  tanpa menggandakan dan tanpa menimpa kata sandi yang sudah
-                  dibuat.
+                  Satu submit membuat/melengkapi ketiga tenant demo (MI
+                  kelas 1-6, MTs kelas 7-9, MA kelas 10-12) tanpa
+                  menggandakan data dan tanpa menimpa kata sandi yang sudah
+                  dibuat. Isi sandi hanya untuk admin demo yang belum ada.
                 </p>
               )}
-              <Field label="Nama Admin Demo">
-                <input
-                  name="namaAdminDemo"
-                  required
-                  defaultValue="Admin Madrasah Demo"
-                  className={inputClass}
-                />
-              </Field>
-              <Field label="Email Admin Demo">
-                <input
-                  name="emailAdminDemo"
-                  type="email"
-                  value={EMAIL_ADMIN_DEMO}
-                  readOnly
-                  autoComplete="username"
-                  className={inputClass}
-                />
-              </Field>
-              {!adminDemoSudahSah ? (
-                <>
-                  <p className="text-sm text-slate-600">
-                    Ketik kata sandi admin demo sendiri atau klik Buat Sandi
-                    Kuat. Sandi operator dan admin demo boleh sama pada setup
-                    awal; bila sama, operator sebaiknya mengganti sandinya
-                    setelah login pertama lewat menu Akun Saya.
-                  </p>
-                  <SetupPasswordPair
-                    label="Kata Sandi Admin Demo (minimal 12 karakter)"
-                    labelKonfirmasi="Konfirmasi Kata Sandi Admin Demo"
-                    name="passwordAdminDemo"
-                    konfirmasiName="konfirmasiAdminDemo"
-                    generatorLabel="Admin Demo"
-                  />
-                </>
-              ) : null}
+              {statusDemo.map(({ konfigurasi, adminSudahSah }) =>
+                adminSudahSah ? (
+                  <div
+                    key={konfigurasi.slug}
+                    className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-3 text-sm text-emerald-900"
+                  >
+                    <strong>{konfigurasi.nama}</strong> sudah siap — admin{" "}
+                    {konfigurasi.emailAdmin}. Sandinya tidak diubah.
+                  </div>
+                ) : (
+                  <fieldset
+                    key={konfigurasi.slug}
+                    className="space-y-4 rounded-xl border border-slate-200 px-3 py-3"
+                  >
+                    <legend className="px-1 text-sm font-semibold text-emerald-950">
+                      {konfigurasi.nama} (kelas {konfigurasi.tingkatAwal}-
+                      {konfigurasi.tingkatAwal + konfigurasi.jumlahTingkat - 1})
+                    </legend>
+                    <Field label={`Nama Admin Demo ${konfigurasi.kodeJenjang}`}>
+                      <input
+                        name={`namaAdminDemo${konfigurasi.akhiranField}`}
+                        required
+                        defaultValue={konfigurasi.namaAdmin}
+                        className={inputClass}
+                      />
+                    </Field>
+                    <Field label={`Email Admin Demo ${konfigurasi.kodeJenjang}`}>
+                      <input
+                        name={`emailAdminDemo${konfigurasi.akhiranField}`}
+                        type="email"
+                        value={konfigurasi.emailAdmin}
+                        readOnly
+                        autoComplete="username"
+                        className={inputClass}
+                      />
+                    </Field>
+                    <p className="text-sm text-slate-600">
+                      Ketik kata sandi admin demo {konfigurasi.kodeJenjang}{" "}
+                      sendiri atau klik Buat Sandi Kuat, lalu salin/simpan
+                      sebelum submit.
+                    </p>
+                    <SetupPasswordPair
+                      label={`Kata Sandi Admin Demo ${konfigurasi.kodeJenjang} (minimal 12 karakter)`}
+                      labelKonfirmasi={`Konfirmasi Kata Sandi Admin Demo ${konfigurasi.kodeJenjang}`}
+                      name={`passwordAdminDemo${konfigurasi.akhiranField}`}
+                      konfirmasiName={`konfirmasiAdminDemo${konfigurasi.akhiranField}`}
+                      generatorLabel={`Admin Demo ${konfigurasi.kodeJenjang}`}
+                    />
+                  </fieldset>
+                ),
+              )}
               <button type="submit" className={buttonClass}>
                 {operatorList.length === 0
-                  ? "Buat Operator & Tenant Demo"
-                  : "Siapkan Tenant Demo"}
+                  ? "Buat Operator & 3 Tenant Demo"
+                  : "Siapkan 3 Tenant Demo"}
               </button>
             </form>
           ) : (
             <p className="text-sm text-slate-600">
               Operator platform sudah ada. Masuk sebagai operator untuk
-              melengkapi tenant demo dari halaman ini.
+              membuat/melengkapi tenant demo dari halaman ini.
             </p>
           )}
         </Card>

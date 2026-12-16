@@ -14,16 +14,19 @@ import {
 } from "@/lib/kode-setup";
 import { catatAudit } from "@/lib/audit";
 import {
-  DEMO_SLUG,
-  EMAIL_ADMIN_DEMO,
   EMAIL_OPERATOR_AWAL,
+  TENANT_DEMO,
   siapkanTenantDemo,
+  type KonfigurasiTenantDemo,
 } from "@/lib/demo-tenant";
 
 /**
  * Setup awal platform dalam satu form:
  * - Operator Platform admin@sim-madrasah.my.id, tanpa membership tenant.
- * - Tenant demo madrasah-demo dengan Admin demo@sim-madrasah.my.id.
+ * - Tiga tenant demo per jenjang: MI (madrasah-demo,
+ *   demo@sim-madrasah.my.id), MTs (madrasah-demo-mts,
+ *   demo-mts@sim-madrasah.my.id), MA (madrasah-demo-ma,
+ *   demo-ma@sim-madrasah.my.id).
  * - Kata sandi operator dan admin demo diketik Zahra sendiri di form ini
  *   (minimal 12 karakter), tidak dikarang/dikirim lewat chat, dan tidak
  *   memakai tautan undangan terpisah.
@@ -34,8 +37,9 @@ import {
  * Siapa yang boleh menjalankan:
  * - Selagi belum ada operator: Admin/Kepala tenant yang sudah login
  *   (bukan sesi izin bantuan), sebagai otorisasi sekali pakai.
- * - Sesudah operator ada: hanya operator, untuk melengkapi tenant demo
- *   secara idempoten. Kata sandi yang sudah ada tidak ditimpa.
+ * - Sesudah operator ada: hanya operator, untuk membuat/melengkapi
+ *   tenant demo secara idempoten. Kata sandi yang sudah ada tidak
+ *   ditimpa; admin demo yang belum ada ditetapkan sandinya di form ini.
  */
 
 const PATH = "/setup-awal";
@@ -156,8 +160,7 @@ async function jalankanSetupAwalOperatorDemo(
 ): Promise<void> {
   const sessionMentah = await getSession();
 
-  const [operatorList, penggunaOperator, penggunaAdminDemo, tenantDemoAda] =
-    await Promise.all([
+  const [operatorList, penggunaOperator] = await Promise.all([
       prisma.user.findMany({
         where: { isOperator: true, deletedAt: null },
         select: { id: true, email: true },
@@ -166,14 +169,6 @@ async function jalankanSetupAwalOperatorDemo(
       prisma.user.findUnique({
         where: { email: EMAIL_OPERATOR_AWAL },
         select: { id: true, isOperator: true, isAktif: true, deletedAt: true },
-      }),
-      prisma.user.findUnique({
-        where: { email: EMAIL_ADMIN_DEMO },
-        select: { id: true, isOperator: true, isAktif: true, deletedAt: true },
-      }),
-      prisma.madrasah.findUnique({
-        where: { slug: DEMO_SLUG },
-        select: { id: true, hapusDimintaAt: true },
       }),
     ]);
 
@@ -236,12 +231,6 @@ async function jalankanSetupAwalOperatorDemo(
     );
   }
 
-  if (tenantDemoAda?.hapusDimintaAt) {
-    gagal(
-      "Tenant demo sedang dalam masa tenggang penghapusan. Batalkan permintaan penghapusannya dulu dari tenant demo.",
-    );
-  }
-
   // Validasi semua konflik dan kata sandi SEBELUM mengubah apa pun, agar
   // kegagalan tidak meninggalkan setup setengah jadi atau menonaktifkan
   // akun lama sebelum penggantinya siap.
@@ -262,50 +251,81 @@ async function jalankanSetupAwalOperatorDemo(
     );
   }
 
-  let adminDemoSudahSah = false;
-  if (penggunaAdminDemo) {
-    if (penggunaAdminDemo.isOperator || penggunaAdminDemo.deletedAt) {
+  interface RencanaTenantDemo {
+    konfigurasi: KonfigurasiTenantDemo;
+    adminSudahSah: boolean;
+    adminId?: string;
+    namaAdmin: string;
+    passwordAdmin: string | null;
+  }
+  const rencanaDemo: RencanaTenantDemo[] = [];
+  for (const konfigurasi of TENANT_DEMO) {
+    const [penggunaAdmin, tenantAda] = await Promise.all([
+      prisma.user.findUnique({
+        where: { email: konfigurasi.emailAdmin },
+        select: { id: true, isOperator: true, isAktif: true, deletedAt: true },
+      }),
+      prisma.madrasah.findUnique({
+        where: { slug: konfigurasi.slug },
+        select: { id: true, hapusDimintaAt: true },
+      }),
+    ]);
+    if (tenantAda?.hapusDimintaAt) {
       gagal(
-        `Email ${EMAIL_ADMIN_DEMO} sudah dipakai akun lain. Setup tidak menimpa akun yang sudah ada.`,
+        `Tenant demo ${konfigurasi.kodeJenjang} sedang dalam masa tenggang penghapusan. Batalkan permintaan penghapusannya dulu dari tenant demo itu.`,
       );
     }
-    const membershipDemo = tenantDemoAda
-      ? await prisma.membership.findFirst({
-          where: {
-            userId: penggunaAdminDemo.id,
-            madrasahId: tenantDemoAda.id,
-            role: "ADMIN_MADRASAH",
-          },
-          select: { id: true },
-        })
-      : null;
-    if (!membershipDemo) {
-      gagal(
-        `Email ${EMAIL_ADMIN_DEMO} sudah dipakai akun yang bukan admin tenant demo. Setup tidak menimpa akun yang sudah ada.`,
-      );
+    let adminSudahSah = false;
+    if (penggunaAdmin) {
+      if (penggunaAdmin.isOperator || penggunaAdmin.deletedAt) {
+        gagal(
+          `Email ${konfigurasi.emailAdmin} sudah dipakai akun lain. Setup tidak menimpa akun yang sudah ada.`,
+        );
+      }
+      const membershipDemo = tenantAda
+        ? await prisma.membership.findFirst({
+            where: {
+              userId: penggunaAdmin.id,
+              madrasahId: tenantAda.id,
+              role: "ADMIN_MADRASAH",
+            },
+            select: { id: true },
+          })
+        : null;
+      if (!membershipDemo) {
+        gagal(
+          `Email ${konfigurasi.emailAdmin} sudah dipakai akun yang bukan admin tenant demo ${konfigurasi.kodeJenjang}. Setup tidak menimpa akun yang sudah ada.`,
+        );
+      }
+      adminSudahSah = true;
     }
-    adminDemoSudahSah = true;
+    rencanaDemo.push({
+      konfigurasi,
+      adminSudahSah,
+      adminId: penggunaAdmin?.id,
+      namaAdmin:
+        String(
+          formData.get(`namaAdminDemo${konfigurasi.akhiranField}`) ?? "",
+        ).trim() || konfigurasi.namaAdmin,
+      passwordAdmin: !adminSudahSah
+        ? validasiKataSandiBaru(
+            formData,
+            `passwordAdminDemo${konfigurasi.akhiranField}`,
+            `konfirmasiAdminDemo${konfigurasi.akhiranField}`,
+            `admin demo ${konfigurasi.kodeJenjang}`,
+          )
+        : null,
+    });
   }
 
   const namaOperator =
     String(formData.get("namaOperator") ?? "").trim() || "Operator Platform";
-  const namaAdminDemo =
-    String(formData.get("namaAdminDemo") ?? "").trim() || "Admin Madrasah Demo";
-
   const passwordOperator = perluOperatorBaru
     ? validasiKataSandiBaru(
         formData,
         "passwordOperator",
         "konfirmasiOperator",
         "operator",
-      )
-    : null;
-  const passwordAdminDemo = !adminDemoSudahSah
-    ? validasiKataSandiBaru(
-        formData,
-        "passwordAdminDemo",
-        "konfirmasiAdminDemo",
-        "admin demo",
       )
     : null;
   // Sandi operator dan admin demo boleh sama pada setup awal (Secure Vault
@@ -368,77 +388,80 @@ async function jalankanSetupAwalOperatorDemo(
     });
   }
 
-  // 2) Admin demo dengan kata sandi yang diketik Zahra di form ini.
-  //    Akun yang sudah sah tidak ditimpa kata sandinya saat setup ulang.
-  let adminDemoId = penggunaAdminDemo?.id;
-  let adminDemoDibuat = false;
-  if (!adminDemoSudahSah && passwordAdminDemo) {
-    const adminDemo = await prisma.user.create({
-      data: {
-        email: EMAIL_ADMIN_DEMO,
-        nama: namaAdminDemo,
-        passwordHash: await bcrypt.hash(passwordAdminDemo, 10),
-        isAktif: true,
+  // 2) Admin + tenant demo per jenjang (MI, MTs, MA). Admin yang sudah
+  //    sah tidak ditimpa kata sandinya; yang belum ada dibuat dengan
+  //    kata sandi yang diketik Zahra di form ini. Portal siswa/wali
+  //    berkata sandi acak tak diketahui; admin demo meresetnya sendiri
+  //    lewat menu Pengguna.
+  for (const rencana of rencanaDemo) {
+    const { konfigurasi } = rencana;
+    let adminId = rencana.adminId;
+    let adminDibuat = false;
+    if (!rencana.adminSudahSah && rencana.passwordAdmin) {
+      const adminBaru = await prisma.user.create({
+        data: {
+          email: konfigurasi.emailAdmin,
+          nama: rencana.namaAdmin,
+          passwordHash: await bcrypt.hash(rencana.passwordAdmin, 10),
+          isAktif: true,
+        },
+        select: { id: true },
+      });
+      adminId = adminBaru.id;
+      adminDibuat = true;
+    }
+    if (!adminId) {
+      gagal(`Admin demo ${konfigurasi.kodeJenjang} gagal disiapkan. Jalankan setup lagi.`);
+    }
+    let madrasahDemo;
+    try {
+      const hasil = await siapkanTenantDemo(
+        prisma,
+        {
+          adminUserId: adminId,
+          hashKataSandiPortal: await bcrypt.hash(
+            randomBytes(32).toString("hex"),
+            10,
+          ),
+        },
+        konfigurasi,
+      );
+      madrasahDemo = hasil.madrasah;
+    } catch (e) {
+      gagal(
+        e instanceof Error
+          ? e.message
+          : `Tenant demo ${konfigurasi.kodeJenjang} gagal disiapkan. Jalankan setup lagi untuk melengkapinya.`,
+      );
+    }
+    await prisma.$transaction([
+      prisma.user.update({
+        where: { id: adminId },
+        data: { isAktif: true },
+      }),
+      prisma.undanganAdmin.deleteMany({
+        where: {
+          userId: adminId,
+          madrasahId: madrasahDemo.id,
+          dipakaiAt: null,
+        },
+      }),
+    ]);
+    await catatAudit({
+      madrasahId: madrasahDemo.id,
+      userId: session.userId,
+      aksi: "TENANT_DEMO_DISIAPKAN",
+      entitas: "Madrasah",
+      entitasId: madrasahDemo.id,
+      detail: {
+        slug: konfigurasi.slug,
+        jenjang: konfigurasi.kodeJenjang,
+        adminDemo: konfigurasi.emailAdmin,
+        adminDemoDibuat: adminDibuat,
+        operatorDibuat,
       },
-      select: { id: true },
     });
-    adminDemoId = adminDemo.id;
-    adminDemoDibuat = true;
   }
-  if (!adminDemoId) {
-    gagal("Admin demo gagal disiapkan. Jalankan setup lagi.");
-  }
-
-  // 3) Tenant demo + data contoh alur inti (idempoten). Portal siswa/wali
-  //    tetap berkata sandi acak tak diketahui; admin demo meresetnya
-  //    sendiri lewat menu Pengguna.
-  let madrasahDemo;
-  try {
-    const hasil = await siapkanTenantDemo(prisma, {
-      adminUserId: adminDemoId,
-      hashKataSandiPortal: await bcrypt.hash(
-        randomBytes(32).toString("hex"),
-        10,
-      ),
-    });
-    madrasahDemo = hasil.madrasah;
-  } catch (e) {
-    gagal(
-      e instanceof Error
-        ? e.message
-        : "Tenant demo gagal disiapkan. Jalankan setup lagi untuk melengkapinya.",
-    );
-  }
-
-  // Pastikan admin demo aktif dan tidak punya undangan lama yang masih
-  // dapat dipakai untuk mengganti kata sandinya.
-  await prisma.$transaction([
-    prisma.user.update({
-      where: { id: adminDemoId },
-      data: { isAktif: true },
-    }),
-    prisma.undanganAdmin.deleteMany({
-      where: {
-        userId: adminDemoId,
-        madrasahId: madrasahDemo.id,
-        dipakaiAt: null,
-      },
-    }),
-  ]);
-
-  await catatAudit({
-    madrasahId: madrasahDemo.id,
-    userId: session.userId,
-    aksi: "TENANT_DEMO_DISIAPKAN",
-    entitas: "Madrasah",
-    entitasId: madrasahDemo.id,
-    detail: {
-      slug: DEMO_SLUG,
-      adminDemo: EMAIL_ADMIN_DEMO,
-      adminDemoDibuat,
-      operatorDibuat,
-    },
-  });
 
   // 4) Terakhir, setelah operator + admin demo berhasil: nonaktifkan akun
   //    lama. Guard sesi memvalidasi isAktif ke database setiap request,
@@ -469,7 +492,7 @@ async function jalankanSetupAwalOperatorDemo(
       detail: {
         email: EMAIL_ADMIN_LAMA,
         digantikanOperator: EMAIL_OPERATOR_AWAL,
-        digantikanAdminDemo: EMAIL_ADMIN_DEMO,
+        digantikanAdminDemo: TENANT_DEMO.map((t) => t.emailAdmin).join(", "),
       },
     });
   }
@@ -483,7 +506,7 @@ async function jalankanSetupAwalOperatorDemo(
   revalidatePath(PATH);
   revalidatePath("/operator");
 
-  const pesanSukses = `Setup selesai: operator ${EMAIL_OPERATOR_AWAL} dan admin demo ${EMAIL_ADMIN_DEMO} siap${adminLamaDinonaktifkan ? `, akun lama ${EMAIL_ADMIN_LAMA} dinonaktifkan` : ""}. Masuk sebagai operator untuk memeriksa /operator, atau sebagai admin demo untuk membuka tenant demo.`;
+  const pesanSukses = `Setup selesai: operator ${EMAIL_OPERATOR_AWAL} dan tiga tenant demo (MI, MTs, MA) siap${adminLamaDinonaktifkan ? `, akun lama ${EMAIL_ADMIN_LAMA} dinonaktifkan` : ""}. Masuk sebagai operator untuk memeriksa /operator, atau sebagai admin demo MI/MTs/MA untuk membuka tenant demonya.`;
 
   // Bila sesi saat ini milik akun lama yang baru dinonaktifkan, akhiri
   // sesi dan arahkan ke login dengan akun baru.

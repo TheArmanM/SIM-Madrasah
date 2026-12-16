@@ -1,10 +1,8 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import {
-  EMAIL_ADMIN_DEMO,
   EMAIL_OPERATOR_AWAL,
-  EMAIL_SISWA_DEMO,
-  EMAIL_WALI_DEMO,
+  TENANT_DEMO,
   siapkanTenantDemo,
 } from "../src/lib/demo-tenant";
 
@@ -29,10 +27,7 @@ const operatorPassword = requiredPassword(
     ? "SEED_OPERATOR_PASSWORD"
     : "SEED_SUPERADMIN_PASSWORD",
 );
-const adminEmail = process.env.SEED_ADMIN_EMAIL ?? EMAIL_ADMIN_DEMO;
 const adminPassword = requiredPassword("SEED_ADMIN_PASSWORD");
-const siswaEmail = process.env.SEED_SISWA_EMAIL ?? EMAIL_SISWA_DEMO;
-const waliEmail = process.env.SEED_WALI_EMAIL ?? EMAIL_WALI_DEMO;
 
 async function main() {
   // Operator platform: tidak menjadi anggota tenant mana pun dan tidak
@@ -54,32 +49,40 @@ async function main() {
     },
   });
 
-  const admin = await prisma.user.upsert({
-    where: { email: adminEmail },
-    update: {
-      isAktif: true,
-      passwordHash: await bcrypt.hash(adminPassword, 10),
-    },
-    create: {
-      email: adminEmail,
-      nama: "Admin Madrasah Demo",
-      passwordHash: await bcrypt.hash(adminPassword, 10),
-    },
-  });
-
-  // Tenant demo bersih + data contoh alur inti (idempoten).
-  const { madrasah } = await siapkanTenantDemo(prisma, {
-    adminUserId: admin.id,
-    hashKataSandiPortal: await bcrypt.hash(adminPassword, 10),
-    emailSiswa: siswaEmail,
-    emailWali: waliEmail,
-    perbaruiKataSandiPortal: true,
-  });
+  // Tiga tenant demo per jenjang (MI, MTs, MA) + data contoh alur inti
+  // (idempoten). Menjalankan seed ulang menyamakan kata sandi admin dan
+  // portal demo dengan SEED_ADMIN_PASSWORD.
+  for (const konfigurasi of TENANT_DEMO) {
+    const admin = await prisma.user.upsert({
+      where: { email: konfigurasi.emailAdmin },
+      update: {
+        isAktif: true,
+        nama: konfigurasi.namaAdmin,
+        passwordHash: await bcrypt.hash(adminPassword, 10),
+      },
+      create: {
+        email: konfigurasi.emailAdmin,
+        nama: konfigurasi.namaAdmin,
+        passwordHash: await bcrypt.hash(adminPassword, 10),
+      },
+    });
+    const { madrasah } = await siapkanTenantDemo(
+      prisma,
+      {
+        adminUserId: admin.id,
+        hashKataSandiPortal: await bcrypt.hash(adminPassword, 10),
+        perbaruiKataSandiPortal: true,
+      },
+      konfigurasi,
+    );
+    console.log(
+      `Admin demo ${konfigurasi.kodeJenjang}: ${admin.email} (${madrasah.nama}, portal ${konfigurasi.emailSiswa} & ${konfigurasi.emailWali})`,
+    );
+  }
 
   console.log("Seed selesai.");
   console.log(`Operator    : ${operator.email}`);
-  console.log(`Admin demo  : ${admin.email} (${madrasah.nama})`);
-  console.log(`Portal demo : ${siswaEmail} & ${waliEmail} (password SEED_ADMIN_PASSWORD)`);
+  console.log("Password admin/portal demo dari SEED_ADMIN_PASSWORD.");
   console.log("Password dari env SEED_*_PASSWORD.");
 }
 

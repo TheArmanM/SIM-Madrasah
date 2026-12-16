@@ -1,20 +1,130 @@
 import type { PrismaClient } from "@prisma/client";
 
 /**
- * Tenant demo bersih untuk bahan demo penjualan, terpisah dari tenant
- * contoh pengujian. Seluruh data di sini fiktif dan aman ditampilkan.
+ * Tenant demo bersih per jenjang untuk bahan demo penjualan, terpisah
+ * dari tenant contoh pengujian. Seluruh data di sini fiktif dan aman
+ * ditampilkan: MI (slug lama madrasah-demo), MTs, dan MA masing-masing
+ * tenant sendiri dengan jenjang aktif tunggal sesuai jenjangnya.
  *
  * Fungsi ini idempoten: aman dijalankan berulang dari seed maupun dari
  * halaman /setup-awal untuk melengkapi data demo yang belum ada, tanpa
- * menggandakan baris. Tenant pelanggan lain tidak pernah disentuh.
+ * menggandakan baris dan tanpa menimpa kata sandi admin yang sudah ada.
+ * Tenant pelanggan lain tidak pernah disentuh.
  */
 
 export const DEMO_SLUG = "madrasah-demo";
-export const DEMO_NAMA = "Madrasah Demo";
+export const DEMO_NAMA = "Madrasah Demo MI";
 export const EMAIL_OPERATOR_AWAL = "admin@sim-madrasah.my.id";
 export const EMAIL_ADMIN_DEMO = "demo@sim-madrasah.my.id";
 export const EMAIL_SISWA_DEMO = "siswa.demo@sim-madrasah.my.id";
 export const EMAIL_WALI_DEMO = "wali.demo@sim-madrasah.my.id";
+
+export type KodeJenjangDemo = "MI" | "MTs" | "MA";
+
+export interface KonfigurasiTenantDemo {
+  kodeJenjang: KodeJenjangDemo;
+  slug: string;
+  nama: string;
+  namaAdmin: string;
+  emailAdmin: string;
+  emailSiswa: string;
+  emailWali: string;
+  /** Akhiran field form setup: "" (MI, kompatibel lama), "Mts", "Ma". */
+  akhiranField: string;
+  /** Tingkat pertama; MI 1-6, MTs 7-9, MA 10-12. */
+  tingkatAwal: number;
+  jumlahTingkat: number;
+  kapasitasRombel: number;
+  mapel: { kode: string; nama: string; kelompok: string }[];
+  materiJurnal: string;
+  catatanJurnal: string;
+  asalSekolahPPDB: string;
+  nominalSPP: number;
+  /** Awalan NIS/NIP/nomor kwitansi; MI mempertahankan format lama. */
+  awalanId: string;
+  buku: { isbn: string; judul: string; penulis: string; kategori: string }[];
+}
+
+export const TENANT_DEMO: KonfigurasiTenantDemo[] = [
+  {
+    kodeJenjang: "MI",
+    slug: DEMO_SLUG,
+    nama: DEMO_NAMA,
+    namaAdmin: "Admin Madrasah Demo MI",
+    emailAdmin: EMAIL_ADMIN_DEMO,
+    emailSiswa: EMAIL_SISWA_DEMO,
+    emailWali: EMAIL_WALI_DEMO,
+    akhiranField: "",
+    tingkatAwal: 1,
+    jumlahTingkat: 6,
+    kapasitasRombel: 28,
+    mapel: [
+      { kode: "MTK", nama: "Matematika", kelompok: "Umum" },
+      { kode: "FIQ", nama: "Fikih", kelompok: "Keagamaan" },
+    ],
+    materiJurnal: "Penjumlahan bilangan sampai 20 (contoh)",
+    catatanJurnal: "Siswa berlatih dengan benda konkret.",
+    asalSekolahPPDB: "RA Contoh",
+    nominalSPP: 150000,
+    awalanId: "DEMO",
+    buku: [
+      { isbn: "9786020000001", judul: "Matematika untuk Madrasah Ibtidaiyah", penulis: "Tim Penulis", kategori: "Pelajaran" },
+      { isbn: "9786020000002", judul: "Fikih Ibadah", penulis: "Ustadz Demo", kategori: "Keagamaan" },
+    ],
+  },
+  {
+    kodeJenjang: "MTs",
+    slug: "madrasah-demo-mts",
+    nama: "Madrasah Demo MTs",
+    namaAdmin: "Admin Madrasah Demo MTs",
+    emailAdmin: "demo-mts@sim-madrasah.my.id",
+    emailSiswa: "siswa.demo.mts@sim-madrasah.my.id",
+    emailWali: "wali.demo.mts@sim-madrasah.my.id",
+    akhiranField: "Mts",
+    tingkatAwal: 7,
+    jumlahTingkat: 3,
+    kapasitasRombel: 32,
+    mapel: [
+      { kode: "MTK", nama: "Matematika", kelompok: "Umum" },
+      { kode: "BING", nama: "Bahasa Inggris", kelompok: "Umum" },
+    ],
+    materiJurnal: "Bilangan bulat dan operasinya (contoh)",
+    catatanJurnal: "Siswa berlatih soal cerita bilangan bulat.",
+    asalSekolahPPDB: "MI Contoh",
+    nominalSPP: 200000,
+    awalanId: "DEMO-MTS",
+    buku: [
+      { isbn: "9786020000011", judul: "Matematika untuk Madrasah Tsanawiyah", penulis: "Tim Penulis", kategori: "Pelajaran" },
+      { isbn: "9786020000012", judul: "Bahasa Inggris untuk MTs", penulis: "Tim Penulis", kategori: "Pelajaran" },
+    ],
+  },
+  {
+    kodeJenjang: "MA",
+    slug: "madrasah-demo-ma",
+    nama: "Madrasah Demo MA",
+    namaAdmin: "Admin Madrasah Demo MA",
+    emailAdmin: "demo-ma@sim-madrasah.my.id",
+    emailSiswa: "siswa.demo.ma@sim-madrasah.my.id",
+    emailWali: "wali.demo.ma@sim-madrasah.my.id",
+    akhiranField: "Ma",
+    tingkatAwal: 10,
+    jumlahTingkat: 3,
+    kapasitasRombel: 36,
+    mapel: [
+      { kode: "MTK", nama: "Matematika", kelompok: "Umum" },
+      { kode: "FIQ", nama: "Fikih", kelompok: "Keagamaan" },
+    ],
+    materiJurnal: "Persamaan dan pertidaksamaan linear (contoh)",
+    catatanJurnal: "Siswa berdiskusi menyelesaikan soal aplikasi.",
+    asalSekolahPPDB: "MTs Contoh",
+    nominalSPP: 250000,
+    awalanId: "DEMO-MA",
+    buku: [
+      { isbn: "9786020000021", judul: "Matematika untuk Madrasah Aliyah", penulis: "Tim Penulis", kategori: "Pelajaran" },
+      { isbn: "9786020000022", judul: "Fikih untuk Madrasah Aliyah", penulis: "Ustadz Demo", kategori: "Keagamaan" },
+    ],
+  },
+];
 
 export interface OpsiTenantDemo {
   /** Pengguna yang menjadi Admin Madrasah tenant demo. */
@@ -43,20 +153,21 @@ const JENJANG_STANDAR = [
 export async function siapkanTenantDemo(
   db: PrismaClient,
   opsi: OpsiTenantDemo,
+  konfigurasi: KonfigurasiTenantDemo = TENANT_DEMO[0],
 ) {
   const existing = await db.madrasah.findUnique({
-    where: { slug: DEMO_SLUG },
+    where: { slug: konfigurasi.slug },
   });
   if (existing?.hapusDimintaAt) {
     throw new Error(
-      "Tenant demo sedang dalam masa tenggang penghapusan. Batalkan permintaan penghapusannya dulu dari tenant demo.",
+      `Tenant demo ${konfigurasi.kodeJenjang} sedang dalam masa tenggang penghapusan. Batalkan permintaan penghapusannya dulu dari tenant demo itu.`,
     );
   }
 
   const madrasah = await db.madrasah.upsert({
-    where: { slug: DEMO_SLUG },
-    update: { nama: DEMO_NAMA, statusLangganan: "AKTIF", isAktif: true, jenjangDiminta: ["MI"], jenjangDikonfirmasi: true },
-    create: { nama: DEMO_NAMA, slug: DEMO_SLUG, statusLangganan: "AKTIF", jenjangDiminta: ["MI"], jenjangDikonfirmasi: true },
+    where: { slug: konfigurasi.slug },
+    update: { nama: konfigurasi.nama, statusLangganan: "AKTIF", isAktif: true, jenjangDiminta: [konfigurasi.kodeJenjang], jenjangDikonfirmasi: true },
+    create: { nama: konfigurasi.nama, slug: konfigurasi.slug, statusLangganan: "AKTIF", jenjangDiminta: [konfigurasi.kodeJenjang], jenjangDikonfirmasi: true },
   });
 
   // Tenant demo: modul tambahan aktif agar dapat didemokan.
@@ -103,51 +214,57 @@ export async function siapkanTenantDemo(
     },
   });
 
-  let jenjangMI = null;
+  let jenjangAktif = null;
   for (const j of JENJANG_STANDAR) {
     const hasil = await db.jenjang.upsert({
       where: { madrasahId_kode: { madrasahId: madrasah.id, kode: j.kode } },
-      update: { isAktif: j.kode === "MI" },
-      create: { madrasahId: madrasah.id, ...j, isAktif: j.kode === "MI" },
+      update: { isAktif: j.kode === konfigurasi.kodeJenjang },
+      create: { madrasahId: madrasah.id, ...j, isAktif: j.kode === konfigurasi.kodeJenjang },
     });
-    if (j.kode === "MI") jenjangMI = hasil;
+    if (j.kode === konfigurasi.kodeJenjang) jenjangAktif = hasil;
   }
-  if (!jenjangMI) throw new Error("Jenjang MI tenant demo gagal disiapkan.");
+  if (!jenjangAktif) {
+    throw new Error(`Jenjang ${konfigurasi.kodeJenjang} tenant demo gagal disiapkan.`);
+  }
 
-  const tingkat = await db.tingkat.upsert({
-    where: { jenjangId_nama: { jenjangId: jenjangMI.id, nama: "Kelas 1" } },
-    update: {},
-    create: {
-      madrasahId: madrasah.id,
-      jenjangId: jenjangMI.id,
-      nama: "Kelas 1",
-      urutan: 1,
-    },
-  });
-
-  const rombel = await db.rombel.upsert({
-    where: {
-      madrasahId_tahunAjaranId_tingkatId_nama: {
+  // Kelas penuh per jenjang: MI 1-6, MTs 7-9, MA 10-12, satu rombel A
+  // tiap tingkat. Tenant MI lama dilengkapi kelas 2-6 tanpa menyentuh 1A.
+  const rombelList = [];
+  for (let i = 0; i < konfigurasi.jumlahTingkat; i++) {
+    const nomorKelas = konfigurasi.tingkatAwal + i;
+    const tingkat = await db.tingkat.upsert({
+      where: { jenjangId_nama: { jenjangId: jenjangAktif.id, nama: `Kelas ${nomorKelas}` } },
+      update: {},
+      create: {
         madrasahId: madrasah.id,
-        tahunAjaranId: tahunAjaran.id,
-        tingkatId: tingkat.id,
-        nama: "1A",
+        jenjangId: jenjangAktif.id,
+        nama: `Kelas ${nomorKelas}`,
+        urutan: nomorKelas,
       },
-    },
-    update: {},
-    create: {
-      madrasahId: madrasah.id,
-      tingkatId: tingkat.id,
-      tahunAjaranId: tahunAjaran.id,
-      nama: "1A",
-      kapasitas: 28,
-    },
-  });
+    });
+    const rombelKelas = await db.rombel.upsert({
+      where: {
+        madrasahId_tahunAjaranId_tingkatId_nama: {
+          madrasahId: madrasah.id,
+          tahunAjaranId: tahunAjaran.id,
+          tingkatId: tingkat.id,
+          nama: `${nomorKelas}A`,
+        },
+      },
+      update: {},
+      create: {
+        madrasahId: madrasah.id,
+        tingkatId: tingkat.id,
+        tahunAjaranId: tahunAjaran.id,
+        nama: `${nomorKelas}A`,
+        kapasitas: konfigurasi.kapasitasRombel,
+      },
+    });
+    rombelList.push(rombelKelas);
+  }
+  const rombel = rombelList[0];
 
-  const mapelContoh = [
-    { kode: "MTK", nama: "Matematika", kelompok: "Umum" },
-    { kode: "FIQ", nama: "Fikih", kelompok: "Keagamaan" },
-  ];
+  const mapelContoh = konfigurasi.mapel;
   const mapelByKode = new Map<string, { id: string }>();
   for (const m of mapelContoh) {
     const mapel = await db.mataPelajaran.upsert({
@@ -167,12 +284,12 @@ export async function siapkanTenantDemo(
       create: { madrasahId: madrasah.id, mataPelajaranId: mapel.id, kkm: 75 },
     });
   }
-  const mapelMTK = mapelByKode.get("MTK")!;
-  const mapelFIQ = mapelByKode.get("FIQ")!;
+  const mapelUtama = mapelByKode.get(konfigurasi.mapel[0].kode)!;
+  const mapelKedua = mapelByKode.get(konfigurasi.mapel[1].kode)!;
 
   const guruContoh = [
-    { nip: "DEMO-001", nama: "Guru Demo Satu" },
-    { nip: "DEMO-002", nama: "Guru Demo Dua" },
+    { nip: `${konfigurasi.awalanId}-001`, nama: "Guru Demo Satu" },
+    { nip: `${konfigurasi.awalanId}-002`, nama: "Guru Demo Dua" },
   ];
   const guruList = [];
   for (const g of guruContoh) {
@@ -184,22 +301,33 @@ export async function siapkanTenantDemo(
     });
     guruList.push(guru);
   }
-  const [guruMTK, guruFIQ] = guruList;
+  const [guruUtama, guruKedua] = guruList;
 
-  const siswaContoh = [
-    { nis: "DEMO-001", nama: "Siswa Demo Satu" },
-    { nis: "DEMO-002", nama: "Siswa Demo Dua" },
-    { nis: "DEMO-003", nama: "Siswa Demo Tiga" },
+  // Siswa demo disebar ke semua rombel agar tiap kelas terasa hidup.
+  // Tiga siswa pertama tetap di rombel awal (1A/7A/10A) untuk absensi,
+  // nilai, dan SPP contoh; tenant MI lama tidak memindahkan siswa 1A-nya.
+  const namaSiswaDemo = [
+    "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh",
+    "Delapan", "Sembilan", "Sepuluh", "Sebelas", "Dua Belas", "Tiga Belas",
   ];
+  const jumlahSiswaDemo = 3 + (rombelList.length - 1) * 2;
   const siswaList = [];
-  for (const s of siswaContoh) {
+  for (let i = 0; i < jumlahSiswaDemo; i++) {
+    const nis = `${konfigurasi.awalanId}-${String(i + 1).padStart(3, "0")}`;
     let siswa = await db.siswa.findFirst({
-      where: { madrasahId: madrasah.id, nis: s.nis },
+      where: { madrasahId: madrasah.id, nis },
     });
     siswa ??= await db.siswa.create({
-      data: { madrasahId: madrasah.id, ...s, status: "AKTIF" },
+      data: {
+        madrasahId: madrasah.id,
+        nis,
+        nama: `Siswa Demo ${namaSiswaDemo[i]}`,
+        status: "AKTIF",
+      },
     });
     siswaList.push(siswa);
+    const rombelSiswa =
+      i < 3 ? rombelList[0] : rombelList[1 + Math.floor((i - 3) / 2)];
     await db.penempatanSiswa.upsert({
       where: {
         siswaId_tahunAjaranId: {
@@ -207,79 +335,85 @@ export async function siapkanTenantDemo(
           tahunAjaranId: tahunAjaran.id,
         },
       },
-      update: { rombelId: rombel.id },
+      update: { rombelId: rombelSiswa.id },
       create: {
         madrasahId: madrasah.id,
         siswaId: siswa.id,
-        rombelId: rombel.id,
+        rombelId: rombelSiswa.id,
         tahunAjaranId: tahunAjaran.id,
       },
     });
   }
   const siswaDemo = siswaList[0];
 
-  for (const [guru, mapel] of [
-    [guruMTK, mapelMTK],
-    [guruFIQ, mapelFIQ],
-  ] as const) {
-    await db.pengampuMapel.upsert({
-      where: {
-        guruId_mataPelajaranId_rombelId_tahunAjaranId: {
+  for (const rombelKelas of rombelList) {
+    for (const [guru, mapel] of [
+      [guruUtama, mapelUtama],
+      [guruKedua, mapelKedua],
+    ] as const) {
+      await db.pengampuMapel.upsert({
+        where: {
+          guruId_mataPelajaranId_rombelId_tahunAjaranId: {
+            guruId: guru.id,
+            mataPelajaranId: mapel.id,
+            rombelId: rombelKelas.id,
+            tahunAjaranId: tahunAjaran.id,
+          },
+        },
+        update: {},
+        create: {
+          madrasahId: madrasah.id,
           guruId: guru.id,
           mataPelajaranId: mapel.id,
-          rombelId: rombel.id,
+          rombelId: rombelKelas.id,
           tahunAjaranId: tahunAjaran.id,
         },
-      },
-      update: {},
-      create: {
-        madrasahId: madrasah.id,
-        guruId: guru.id,
-        mataPelajaranId: mapel.id,
-        rombelId: rombel.id,
-        tahunAjaranId: tahunAjaran.id,
-      },
-    });
+      });
+    }
   }
 
-  const ruang = await db.ruang.upsert({
-    where: { madrasahId_nama: { madrasahId: madrasah.id, nama: "Ruang 1A" } },
-    update: {},
-    create: { madrasahId: madrasah.id, nama: "Ruang 1A", kapasitas: 28 },
-  });
-
-  const jadwalContoh = [
-    { guru: guruMTK, mapel: mapelMTK, hari: "SENIN" as const, mulai: 420, selesai: 465 },
-    { guru: guruFIQ, mapel: mapelFIQ, hari: "SENIN" as const, mulai: 465, selesai: 510 },
-  ];
-  for (const j of jadwalContoh) {
-    const ada = await db.jadwalPelajaran.findFirst({
-      where: {
-        madrasahId: madrasah.id,
-        tahunAjaranId: tahunAjaran.id,
-        semesterId: semester.id,
-        rombelId: rombel.id,
-        mataPelajaranId: j.mapel.id,
-        guruId: j.guru.id,
-        hari: j.hari,
-        jamMulaiMenit: j.mulai,
-      },
+  // Jadwal Senin tiap rombel; jam bergeser per rombel agar guru yang sama
+  // tidak mengajar dua kelas pada jam yang sama. Rombel awal mempertahankan
+  // jam lama 07.00-08.30.
+  for (const [indeks, rombelKelas] of rombelList.entries()) {
+    const ruang = await db.ruang.upsert({
+      where: { madrasahId_nama: { madrasahId: madrasah.id, nama: `Ruang ${rombelKelas.nama}` } },
+      update: {},
+      create: { madrasahId: madrasah.id, nama: `Ruang ${rombelKelas.nama}`, kapasitas: konfigurasi.kapasitasRombel },
     });
-    if (!ada) {
-      await db.jadwalPelajaran.create({
-        data: {
+    const jadwalContoh = [
+      { guru: guruUtama, mapel: mapelUtama, hari: "SENIN" as const, mulai: 420 + indeks * 90, selesai: 465 + indeks * 90 },
+      { guru: guruKedua, mapel: mapelKedua, hari: "SENIN" as const, mulai: 465 + indeks * 90, selesai: 510 + indeks * 90 },
+    ];
+    for (const j of jadwalContoh) {
+      const ada = await db.jadwalPelajaran.findFirst({
+        where: {
           madrasahId: madrasah.id,
           tahunAjaranId: tahunAjaran.id,
           semesterId: semester.id,
-          rombelId: rombel.id,
+          rombelId: rombelKelas.id,
           mataPelajaranId: j.mapel.id,
           guruId: j.guru.id,
-          ruangId: ruang.id,
           hari: j.hari,
           jamMulaiMenit: j.mulai,
-          jamSelesaiMenit: j.selesai,
         },
       });
+      if (!ada) {
+        await db.jadwalPelajaran.create({
+          data: {
+            madrasahId: madrasah.id,
+            tahunAjaranId: tahunAjaran.id,
+            semesterId: semester.id,
+            rombelId: rombelKelas.id,
+            mataPelajaranId: j.mapel.id,
+            guruId: j.guru.id,
+            ruangId: ruang.id,
+            hari: j.hari,
+            jamMulaiMenit: j.mulai,
+            jamSelesaiMenit: j.selesai,
+          },
+        });
+      }
     }
   }
 
@@ -294,7 +428,7 @@ export async function siapkanTenantDemo(
   ];
   for (const hari of absensiContoh) {
     const tanggal = new Date(`${hari.tanggal}T00:00:00Z`);
-    for (const [i, siswa] of siswaList.entries()) {
+    for (const [i, siswa] of siswaList.slice(0, 3).entries()) {
       await db.absensiSiswa.upsert({
         where: {
           madrasahId_siswaId_tanggal: {
@@ -338,21 +472,21 @@ export async function siapkanTenantDemo(
   const jurnalAda = await db.jurnalMengajar.findFirst({
     where: {
       madrasahId: madrasah.id,
-      guruId: guruMTK.id,
+      guruId: guruUtama.id,
       tanggal: new Date("2026-12-14T00:00:00Z"),
-      materi: "Penjumlahan bilangan sampai 20 (contoh)",
+      materi: konfigurasi.materiJurnal,
     },
   });
   if (!jurnalAda) {
     await db.jurnalMengajar.create({
       data: {
         madrasahId: madrasah.id,
-        guruId: guruMTK.id,
+        guruId: guruUtama.id,
         rombelId: rombel.id,
-        mataPelajaranId: mapelMTK.id,
+        mataPelajaranId: mapelUtama.id,
         tanggal: new Date("2026-12-14T00:00:00Z"),
-        materi: "Penjumlahan bilangan sampai 20 (contoh)",
-        catatan: "Siswa berlatih dengan benda konkret.",
+        materi: konfigurasi.materiJurnal,
+        catatan: konfigurasi.catatanJurnal,
       },
     });
   }
@@ -368,7 +502,7 @@ export async function siapkanTenantDemo(
         madrasahId: madrasah.id,
         semesterId: semester.id,
         rombelId: rombel.id,
-        mataPelajaranId: mapelMTK.id,
+        mataPelajaranId: mapelUtama.id,
         nama: k.nama,
       },
     });
@@ -377,14 +511,14 @@ export async function siapkanTenantDemo(
         madrasahId: madrasah.id,
         semesterId: semester.id,
         rombelId: rombel.id,
-        mataPelajaranId: mapelMTK.id,
-        guruId: guruMTK.id,
+        mataPelajaranId: mapelUtama.id,
+        guruId: guruUtama.id,
         nama: k.nama,
         jenis: k.jenis,
         bobot: k.bobot,
       },
     });
-    for (const [i, siswa] of siswaList.entries()) {
+    for (const [i, siswa] of siswaList.slice(0, 3).entries()) {
       await db.nilaiSiswa.upsert({
         where: {
           komponenNilaiId_siswaId: {
@@ -432,7 +566,7 @@ export async function siapkanTenantDemo(
     data: {
       madrasahId: madrasah.id,
       tahunAjaranId: tahunAjaran.id,
-      jenjangId: jenjangMI.id,
+      jenjangId: jenjangAktif.id,
       nama: "Gelombang 1",
       tanggalMulai: new Date("2026-12-01T00:00:00Z"),
       tanggalSelesai: new Date("2027-06-30T00:00:00Z"),
@@ -470,7 +604,7 @@ export async function siapkanTenantDemo(
         nama: p.nama,
         namaWali: p.namaWali,
         teleponWali: "081200000000",
-        asalSekolah: "RA Contoh",
+        asalSekolah: konfigurasi.asalSekolahPPDB,
         status: p.status,
       },
     });
@@ -484,17 +618,17 @@ export async function siapkanTenantDemo(
       madrasahId: madrasah.id,
       nama: "SPP",
       deskripsi: "Sumbangan Pembinaan Pendidikan bulanan",
-      nominalDefault: 150000,
+      nominalDefault: konfigurasi.nominalSPP,
       periode: "BULANAN",
       isAktif: true,
     },
   });
   const sppContoh = [
-    { status: "SEBAGIAN" as const, terbayar: 100000, kwitansi: "KWT-DEMO-0001" },
-    { status: "LUNAS" as const, terbayar: 150000, kwitansi: "KWT-DEMO-0002" },
+    { status: "SEBAGIAN" as const, terbayar: Math.round(konfigurasi.nominalSPP * 2 / 3 / 5000) * 5000, kwitansi: `KWT-${konfigurasi.awalanId}-0001` },
+    { status: "LUNAS" as const, terbayar: konfigurasi.nominalSPP, kwitansi: `KWT-${konfigurasi.awalanId}-0002` },
     { status: "BELUM_LUNAS" as const, terbayar: 0, kwitansi: null },
   ];
-  for (const [i, siswa] of siswaList.entries()) {
+  for (const [i, siswa] of siswaList.slice(0, 3).entries()) {
     const contoh = sppContoh[i];
     const tagihan = await db.tagihan.upsert({
       where: {
@@ -512,7 +646,7 @@ export async function siapkanTenantDemo(
         jenisTagihanId: jenisSPP.id,
         tahunAjaranId: tahunAjaran.id,
         periodeLabel: "Desember 2026",
-        nominal: 150000,
+        nominal: konfigurasi.nominalSPP,
         jatuhTempo: new Date("2026-12-10T00:00:00Z"),
         status: contoh.status,
       },
@@ -568,10 +702,13 @@ export async function siapkanTenantDemo(
   }
 
   // Modul tambahan contoh: perpustakaan, inventaris, persuratan.
-  const bukuDemo = [
-    { isbn: "9786020000001", judul: "Matematika untuk Madrasah Ibtidaiyah", penulis: "Tim Penulis", penerbit: "Penerbit Demo", tahunTerbit: 2025, kategori: "Pelajaran", jumlahEksemplar: 10, lokasiRak: "A1" },
-    { isbn: "9786020000002", judul: "Fikih Ibadah", penulis: "Ustadz Demo", penerbit: "Penerbit Demo", tahunTerbit: 2024, kategori: "Keagamaan", jumlahEksemplar: 5, lokasiRak: "B1" },
-  ];
+  const bukuDemo = konfigurasi.buku.map((b, i) => ({
+    ...b,
+    penerbit: "Penerbit Demo",
+    tahunTerbit: i === 0 ? 2025 : 2024,
+    jumlahEksemplar: i === 0 ? 10 : 5,
+    lokasiRak: i === 0 ? "A1" : "B1",
+  }));
   for (const b of bukuDemo) {
     await db.buku.upsert({
       where: { madrasahId_isbn: { madrasahId: madrasah.id, isbn: b.isbn } },
@@ -600,11 +737,12 @@ export async function siapkanTenantDemo(
       pengirim: "Kantor Kemenag (contoh)", dicatatOlehId: opsi.adminUserId,
     },
   });
+  const nomorSuratKeluar = `001/SK-${konfigurasi.slug.toUpperCase()}/XII/2026`;
   await db.surat.upsert({
-    where: { madrasahId_jenis_nomorSurat: { madrasahId: madrasah.id, jenis: "KELUAR", nomorSurat: "001/SK-MADRASAH-DEMO/XII/2026" } },
+    where: { madrasahId_jenis_nomorSurat: { madrasahId: madrasah.id, jenis: "KELUAR", nomorSurat: nomorSuratKeluar } },
     update: {},
     create: {
-      madrasahId: madrasah.id, jenis: "KELUAR", nomorSurat: "001/SK-MADRASAH-DEMO/XII/2026",
+      madrasahId: madrasah.id, jenis: "KELUAR", nomorSurat: nomorSuratKeluar,
       tanggal: new Date("2026-12-02T00:00:00Z"),
       perihal: "Surat keterangan aktif belajar (contoh)",
       tujuan: "Orang tua/wali siswa (contoh)", dicatatOlehId: opsi.adminUserId,
@@ -612,8 +750,8 @@ export async function siapkanTenantDemo(
   });
 
   // Akun portal siswa & wali demo tertaut ke Siswa Demo Satu.
-  const emailSiswa = opsi.emailSiswa ?? EMAIL_SISWA_DEMO;
-  const emailWali = opsi.emailWali ?? EMAIL_WALI_DEMO;
+  const emailSiswa = opsi.emailSiswa ?? konfigurasi.emailSiswa;
+  const emailWali = opsi.emailWali ?? konfigurasi.emailWali;
   const updatePortal = opsi.perbaruiKataSandiPortal
     ? { passwordHash: opsi.hashKataSandiPortal }
     : {};

@@ -246,7 +246,7 @@ dengan string langsung tanpa `-pooler` (untuk migrasi Prisma).
 npm install
 cp .env.example .env   # sesuaikan DATABASE_URL dan AUTH_SECRET
 npm run db:migrate     # buat tabel dari prisma/schema.prisma
-npm run db:seed        # operator platform + tenant demo bersih (password dari env SEED_*)
+npm run db:seed        # operator platform + 3 tenant demo MI/MTs/MA (password dari env SEED_*)
 npm run dev            # http://localhost:3000
 ```
 
@@ -258,20 +258,26 @@ nama env lama `SEED_SUPERADMIN_*` masih diterima):
 
 - Operator platform: `admin@sim-madrasah.my.id` (bukan anggota tenant
   mana pun; masuk tenant hanya dengan izin bantuan madrasah)
-- Admin madrasah demo: `demo@sim-madrasah.my.id`
-- Portal siswa demo: `siswa.demo@sim-madrasah.my.id` dan portal wali
-  demo: `wali.demo@sim-madrasah.my.id` (password sama dengan
-  `SEED_ADMIN_PASSWORD`)
+- Admin tenant demo per jenjang: MI `demo@sim-madrasah.my.id`
+  (kelas 1-6), MTs `demo-mts@sim-madrasah.my.id` (kelas 7-9), MA
+  `demo-ma@sim-madrasah.my.id` (kelas 10-12)
+- Portal siswa/wali demo per tenant: `siswa.demo@`/`wali.demo@` (MI),
+  `siswa.demo.mts@`/`wali.demo.mts@` (MTs), `siswa.demo.ma@`/
+  `wali.demo.ma@sim-madrasah.my.id` (MA); password seed sama dengan
+  `SEED_ADMIN_PASSWORD`
 
-Tanpa akses database, operator pertama dan tenant demo juga dapat dibuat
-dari halaman `/setup-awal` dalam satu form: Admin/Kepala tenant yang sudah
-login (selagi belum ada operator) menetapkan kata sandi operator
-`admin@sim-madrasah.my.id` dan admin demo `demo@sim-madrasah.my.id`
-sendiri atau memakai tombol Buat Sandi Kuat di form (sandi hasil generate
-hanya tampil di form untuk disimpan pemilik akun, tidak dikirim ke mana
-pun). Setelah keduanya berhasil dibuat, akun lama `hasan@aliyah.com`
-dinonaktifkan otomatis. Kata sandi dapat diganti lewat menu Akun Saya;
-admin demo mereset kata sandi portal demo lewat menu Pengguna tenant demo.
+Tanpa akses database, operator pertama dan tiga tenant demo juga dapat
+dibuat dari halaman `/setup-awal` dalam satu form: Admin/Kepala tenant
+yang sudah login (selagi belum ada operator) menetapkan kata sandi
+operator `admin@sim-madrasah.my.id` dan admin demo MI/MTs/MA sendiri
+atau memakai tombol Buat Sandi Kuat di form (sandi hasil generate hanya
+tampil di form untuk disimpan pemilik akun, tidak dikirim ke mana pun).
+Sesudah operator ada, hanya operator yang dapat membuat/melengkapi
+tenant demo dari halaman yang sama; form sandi hanya tampil untuk admin
+demo yang belum ada dan sandi yang sudah ada tidak ditimpa. Setelah
+setup awal berhasil, akun lama `hasan@aliyah.com` dinonaktifkan otomatis.
+Kata sandi dapat diganti lewat menu Akun Saya; admin demo mereset kata
+sandi portal demo lewat menu Pengguna tenant demonya.
 
 ## Catatan keamanan
 
