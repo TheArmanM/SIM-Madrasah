@@ -7,9 +7,42 @@ html {
 body {
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
+  /* Teks konten harus bisa diseleksi dan dicopy, termasuk long-press di HP. */
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
   font-family:
     ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, Arial,
     sans-serif;
+}
+
+/* Isi utama, kartu, tabel, pesan, dan kode/sandi hasil generate. */
+main,
+article,
+section,
+table,
+code,
+pre {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+/* Kolom isian tetap bisa diseleksi/dicopy. */
+input,
+textarea,
+select {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+/* Hanya kontrol UI yang tidak perlu diseleksi. */
+button,
+summary,
+svg {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 ::selection {

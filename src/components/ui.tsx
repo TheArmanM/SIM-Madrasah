@@ -46,7 +46,7 @@ export function ErrorBanner({ message }: { message?: string }) {
   return (
     <p
       role="alert"
-      className="animate-naik mb-4 flex items-start gap-2.5 rounded-2xl border border-red-200/80 bg-gradient-to-r from-red-50 to-rose-50/60 px-4 py-3 text-sm text-red-800 shadow-sm"
+      className="animate-naik mb-4 flex select-text items-start gap-2.5 rounded-2xl border border-red-200/80 bg-gradient-to-r from-red-50 to-rose-50/60 px-4 py-3 text-sm text-red-800 shadow-sm"
     >
       <span aria-hidden="true" className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-100 text-xs font-bold text-red-700">
         !
@@ -61,7 +61,7 @@ export function SuccessBanner({ message }: { message?: string }) {
   return (
     <p
       role="status"
-      className="animate-naik mb-4 flex items-start gap-2.5 rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50 to-teal-50/60 px-4 py-3 text-sm text-emerald-900 shadow-sm"
+      className="animate-naik mb-4 flex select-text items-start gap-2.5 rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50 to-teal-50/60 px-4 py-3 text-sm text-emerald-900 shadow-sm"
     >
       <span aria-hidden="true" className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[11px] font-bold text-white">
         ✓
@@ -111,7 +111,7 @@ export function EmptyRow({ colSpan, text }: { colSpan: number; text: string }) {
 export const tableClass = "w-full min-w-[34rem] text-left text-sm sm:min-w-0 print:min-w-0 [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-emerald-50/60";
 export const thClass =
   "sticky top-0 z-[1] border-b border-emerald-100 bg-emerald-50/95 whitespace-nowrap px-3 py-2.5 text-xs font-bold uppercase tracking-wide text-emerald-900 backdrop-blur first:rounded-tl-xl last:rounded-tr-xl print:static print:bg-white";
-export const tdClass = "border-b border-slate-100 px-3 py-2.5 align-top text-slate-800";
+export const tdClass = "select-text border-b border-slate-100 px-3 py-2.5 align-top text-slate-800";
 
 /** Badge status berwarna lembut; warna dipilih dari kata kunci status. */
 export function StatusBadge({ children }: { children: ReactNode }) {

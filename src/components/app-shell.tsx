@@ -303,7 +303,9 @@ export function AppShell({
       <aside
         aria-label="Menu"
         className={`fixed inset-y-0 left-0 z-50 w-[min(18rem,86vw)] overflow-hidden bg-gradient-to-b from-emerald-900 via-emerald-950 to-[#022c22] text-emerald-50 shadow-2xl transition-transform duration-300 ease-out lg:hidden print:hidden ${
-          drawer ? "translate-x-0" : "-translate-x-full"
+          drawer
+            ? "translate-x-0"
+            : "pointer-events-none invisible -translate-x-full"
         }`}
       >
         <button

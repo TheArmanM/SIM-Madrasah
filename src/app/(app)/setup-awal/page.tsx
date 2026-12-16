@@ -109,7 +109,7 @@ export default async function SetupAwalPage({
       <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
         <Card>
           <h2 className="mb-3 font-semibold text-emerald-950">Status Saat Ini</h2>
-          <dl className="space-y-3 text-sm">
+          <dl className="space-y-3 text-sm select-text">
             <div>
               <dt className="text-slate-500">Akun Operator Platform</dt>
               <dd className="font-medium">
@@ -137,7 +137,7 @@ export default async function SetupAwalPage({
                     "Belum ada."
                   )}
                 </dd>
-                <dd className="mt-1 text-slate-600">
+                <dd className="mt-1 break-words text-slate-600 select-text [overflow-wrap:anywhere]">
                   Admin {konfigurasi.emailAdmin}{" "}
                   {adminSudahSah ? "sudah siap" : "belum dibuat"} · Portal siswa{" "}
                   {konfigurasi.emailSiswa} · Portal wali {konfigurasi.emailWali}.
@@ -238,7 +238,7 @@ export default async function SetupAwalPage({
                 adminSudahSah ? (
                   <div
                     key={konfigurasi.slug}
-                    className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-3 text-sm text-emerald-900"
+                    className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-3 text-sm text-emerald-900 select-text [overflow-wrap:anywhere]"
                   >
                     <strong>{konfigurasi.nama}</strong> sudah siap — admin{" "}
                     {konfigurasi.emailAdmin}. Sandinya tidak diubah.
