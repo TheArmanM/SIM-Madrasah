@@ -10,7 +10,9 @@ import {
   tanggalHariIni,
 } from "@/lib/kegiatan";
 import { redirect } from "next/navigation";
-import { getSession, requireTenant, ROLE_LABEL } from "@/lib/auth";
+import { getSession, requireTenant } from "@/lib/auth";
+import { labelRoleTema } from "@/lib/tema-tenant";
+import { temaSatuanTenant } from "@/lib/tema-server";
 import { getSemesterAktif, getTahunAjaranAktif } from "@/lib/konteks";
 import {
   Card,
@@ -113,7 +115,7 @@ function Sapaan({
   lencana: string;
 }) {
   return (
-    <section className="animate-naik relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-800 via-emerald-950 to-[#022c22] px-5 py-6 text-white sm:px-8 sm:py-7 shadow-xl shadow-emerald-950/25 sm:px-8">
+    <section className="animate-naik relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-800 via-emerald-950 to-emerald-950 px-5 py-6 text-white sm:px-8 sm:py-7 shadow-xl shadow-emerald-950/25 sm:px-8">
       <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full text-white/[0.05]">
         <defs>
           <pattern id="pola-sapaan" width="72" height="72" patternUnits="userSpaceOnUse">
@@ -159,6 +161,7 @@ export default async function DashboardPage({
     redirect(mentah.isOperator ? "/operator" : "/langganan-nonaktif");
   }
   const session = await requireTenant();
+  const { tema, satuan } = await temaSatuanTenant(session.madrasahId);
   if (session.role === "SISWA" || session.role === "WALI_MURID") {
     redirect("/portal");
   }
@@ -234,9 +237,9 @@ export default async function DashboardPage({
   return (
     <>
       <Sapaan
-        lencana={`${session.madrasahNama ?? "Madrasah"}${tahunAktif ? ` · ${tahunAktif.nama}` : ""}${semesterAktif ? ` · Semester ${semesterAktif.tipe === "GANJIL" ? "Ganjil" : "Genap"}` : ""}`}
+        lencana={`${session.madrasahNama ?? "Sekolah/Madrasah"}${tahunAktif ? ` · ${tahunAktif.nama}` : ""}${semesterAktif ? ` · Semester ${semesterAktif.tipe === "GANJIL" ? "Ganjil" : "Genap"}` : ""}`}
         judul={`Selamat datang, ${session.nama}`}
-        teks={`Anda masuk sebagai ${session.role ? ROLE_LABEL[session.role] : "pengguna"}. Tahun ajaran aktif: ${tahunAktif?.nama ?? "belum diatur"}${semesterAktif ? `, semester ${semesterAktif.tipe === "GANJIL" ? "Ganjil" : "Genap"}` : ""}. Berikut ringkasan madrasah hari ini.`}
+        teks={`Anda masuk sebagai ${session.role ? labelRoleTema(session.role, tema) : "pengguna"}. Tahun ajaran aktif: ${tahunAktif?.nama ?? "belum diatur"}${semesterAktif ? `, semester ${semesterAktif.tipe === "GANJIL" ? "Ganjil" : "Genap"}` : ""}. Berikut ringkasan ${satuan} hari ini.`}
       />
       <ErrorBanner message={banner} />
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">

@@ -25,6 +25,45 @@ body {
   font-kerning: normal;
 }
 
+/*
+ * Tema halaman role SIM Sekolah (tenant umum/campuran + operator):
+ * palet emerald-emas bawaan madrasah ditukar token biru/indigo-cyan,
+ * sehingga sidebar, dashboard, tombol, badge, tabel, dan form di semua
+ * halaman role berubah sekaligus. Tenant madrasah tanpa data-theme ini
+ * tetap emerald-emas. Landing tenant publik di luar app shell tidak kena.
+ */
+[data-theme="sekolah"] {
+  --color-emerald-50: #eff6ff;
+  --color-emerald-100: #dbeafe;
+  --color-emerald-200: #bfdbfe;
+  --color-emerald-300: #93c5fd;
+  --color-emerald-400: #60a5fa;
+  --color-emerald-500: #3b82f6;
+  --color-emerald-600: #2563eb;
+  --color-emerald-700: #1d4ed8;
+  --color-emerald-800: #1e40af;
+  --color-emerald-900: #312e81;
+  --color-emerald-950: #1e1b4b;
+  --color-amber-50: #ecfeff;
+  --color-amber-100: #cffafe;
+  --color-amber-200: #a5f3fc;
+  --color-amber-300: #67e8f9;
+  --color-amber-400: #22d3ee;
+  --color-amber-500: #06b6d4;
+  --color-amber-600: #0891b2;
+  --color-amber-700: #0e7490;
+  --color-amber-800: #155e75;
+  --color-amber-900: #164e63;
+  --color-amber-950: #083344;
+  /* Judul brand/UI sekolah general: sans, tanpa serif editorial madrasah. */
+  --font-serif: var(--font-sans);
+}
+
+[data-theme="sekolah"] ::selection {
+  background: #06b6d4;
+  color: #083344;
+}
+
 /* Isi utama, kartu, tabel, pesan, dan kode/sandi hasil generate. */
 main,
 article,

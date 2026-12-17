@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/prisma";
-import { requireRole, ROLE_LABEL, ROLE_LIST } from "@/lib/auth";
+import { requireRole, ROLE_LIST } from "@/lib/auth";
+import { labelRoleTema } from "@/lib/tema-tenant";
+import { temaSatuanTenant } from "@/lib/tema-server";
 import {
   buatPengguna,
   resetKataSandiPengguna,
@@ -30,6 +32,7 @@ export default async function PenggunaPage({
   searchParams: Promise<{ error?: string; sukses?: string }>;
 }) {
   const session = await requireRole(["ADMIN_MADRASAH"], { larangBantuan: true });
+  const { tema } = await temaSatuanTenant(session.madrasahId);
   const madrasahId = session.madrasahId;
   const { error, sukses } = await searchParams;
 
@@ -97,7 +100,7 @@ export default async function PenggunaPage({
                           {m.user.email}
                         </span>
                         <span className="block text-xs text-slate-500">
-                          {ROLE_LABEL[m.role]}
+                          {labelRoleTema(m.role, tema)}
                           {m.siswa ? ` · siswa: ${m.siswa.nama}` : ""}
                           {m.waliMurid
                             ? ` · wali dari ${m.waliMurid.siswa.nama}`
@@ -115,7 +118,7 @@ export default async function PenggunaPage({
                           >
                             {ROLE_LIST.map((r) => (
                               <option key={r} value={r}>
-                                {ROLE_LABEL[r]}
+                                {labelRoleTema(r, tema)}
                               </option>
                             ))}
                           </select>
@@ -273,7 +276,7 @@ export default async function PenggunaPage({
               <select name="role" required className={inputClass} defaultValue="GURU">
                 {ROLE_LIST.map((r) => (
                   <option key={r} value={r}>
-                    {ROLE_LABEL[r]}
+                    {labelRoleTema(r, tema)}
                   </option>
                 ))}
               </select>

@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/prisma";
-import { requireSession, ROLE_LABEL } from "@/lib/auth";
+import { requireSession } from "@/lib/auth";
+import { brandDariHost } from "@/lib/host-brand";
+import { labelRoleTema, temaDariJenjang } from "@/lib/tema-tenant";
 import { gantiKataSandi } from "@/app/actions/akun";
 import {
   buttonClass, Card, ErrorBanner, Field, inputClass, PageTitle, SuccessBanner,
@@ -14,9 +16,23 @@ export default async function AkunPage({
   const { error, sukses } = await searchParams;
   const memberships = await prisma.membership.findMany({
     where: { userId: session.userId, isAktif: true },
-    include: { madrasah: { select: { nama: true } } },
+    include: {
+      madrasah: {
+        select: {
+          nama: true,
+          jenjang: { where: { isAktif: true }, select: { kode: true } },
+        },
+      },
+    },
     orderBy: { createdAt: "asc" },
   });
+
+  const hostBrand = await brandDariHost();
+  const temaAktif = temaDariJenjang(
+    memberships.find((m) => m.madrasahId === session.madrasahId)?.madrasah
+      .jenjang.map((j) => j.kode) ?? [],
+    hostBrand,
+  );
 
   return (
     <>
@@ -30,10 +46,10 @@ export default async function AkunPage({
             <div><dt className="text-slate-500">Nama</dt><dd className="font-medium">{session.nama}</dd></div>
             <div><dt className="text-slate-500">Email</dt><dd className="font-medium">{session.email}</dd></div>
             <div>
-              <dt className="text-slate-500">Madrasah &amp; Peran Aktif</dt>
+              <dt className="text-slate-500">Sekolah/Madrasah &amp; Peran Aktif</dt>
               <dd className="font-medium">
                 {session.madrasahNama && session.role
-                  ? `${session.madrasahNama} — ${session.aksesBantuanId ? "Operator Platform (izin bantuan sementara)" : ROLE_LABEL[session.role]}`
+                  ? `${session.madrasahNama} — ${session.aksesBantuanId ? "Operator Platform (izin bantuan sementara)" : labelRoleTema(session.role, temaAktif)}`
                   : session.isOperator ? "Operator Platform" : "—"}
               </dd>
             </div>
@@ -41,10 +57,15 @@ export default async function AkunPage({
               <div>
                 <dt className="text-slate-500">Semua Keanggotaan</dt>
                 <dd className="font-medium">
-                  {memberships.map((m) => `${m.madrasah.nama} (${ROLE_LABEL[m.role]})`).join("; ")}
+                  {memberships
+                    .map(
+                      (m) =>
+                        `${m.madrasah.nama} (${labelRoleTema(m.role, temaDariJenjang(m.madrasah.jenjang.map((j) => j.kode), hostBrand))})`,
+                    )
+                    .join("; ")}
                 </dd>
                 <p className="mt-1 text-xs text-slate-500">
-                  Gunakan pemilih madrasah di sidebar untuk berpindah konteks.
+                  Gunakan pemilih sekolah/madrasah di sidebar untuk berpindah konteks.
                 </p>
               </div>
             ) : null}

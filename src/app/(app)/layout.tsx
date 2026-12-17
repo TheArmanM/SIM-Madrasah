@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Role } from "@prisma/client";
-import { getSession, validasiTenant, ROLE_LABEL } from "@/lib/auth";
+import { getSession, validasiTenant } from "@/lib/auth";
 import { keluarTenantBantuan } from "@/app/actions/hybrid";
 import { fiturAktifTenant } from "@/lib/fitur";
 import { jumlahNotifikasiBelumDibaca } from "@/lib/notifikasi";
@@ -8,6 +8,14 @@ import { logoutAction } from "@/app/actions/auth";
 import { gantiMadrasah } from "@/app/actions/akun";
 import { prisma } from "@/lib/prisma";
 import { getTahunAjaranAktif } from "@/lib/konteks";
+import { brandDariHost } from "@/lib/host-brand";
+import {
+  brandTema,
+  labelRoleTema,
+  satuanTenant,
+  temaDariJenjang,
+  type TemaTenant,
+} from "@/lib/tema-tenant";
 import {
   AppShell,
   type MenuGrupShell,
@@ -194,6 +202,23 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     }
   }
 
+  const hostBrand = await brandDariHost();
+  const jenjangAktif = hasilTenant
+    ? (
+        await prisma.jenjang.findMany({
+          where: { madrasahId: session.madrasahId!, isAktif: true },
+          select: { kode: true },
+        })
+      ).map((j) => j.kode)
+    : [];
+  // Operator mengelola sekolah umum + madrasah: tema netral SIM Sekolah.
+  const tema: TemaTenant = isPlatform
+    ? "sekolah"
+    : temaDariJenjang(jenjangAktif, hostBrand);
+  const satuan = isPlatform
+    ? "sekolah/madrasah"
+    : satuanTenant(jenjangAktif, hostBrand);
+
   const [memberships, belumDibaca, tahunAktif] = await Promise.all([
     prisma.membership.findMany({
       where: {
@@ -201,7 +226,14 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         isAktif: true,
         madrasah: { deletedAt: null },
       },
-      include: { madrasah: { select: { nama: true } } },
+      include: {
+        madrasah: {
+          select: {
+            nama: true,
+            jenjang: { where: { isAktif: true }, select: { kode: true } },
+          },
+        },
+      },
       orderBy: { createdAt: "asc" },
     }),
     hasilTenant
@@ -214,11 +246,14 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <AppShell
+      tema={tema}
+      brandNama={brandTema(tema)}
+      satuan={satuan}
       grupMenu={grupMenu}
       madrasahNama={
         isPlatform
           ? "Operator Platform"
-          : (session.madrasahNama ?? "Madrasah")
+          : (session.madrasahNama ?? "Sekolah/Madrasah")
       }
       tahunAjaran={tahunAktif?.nama ?? null}
       nama={session.nama}
@@ -229,13 +264,19 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           : session.isOperator && isPlatform
             ? "Operator Platform"
             : session.role
-              ? ROLE_LABEL[session.role]
+              ? labelRoleTema(session.role, tema)
               : ""
       }
       belumDibaca={belumDibaca}
       memberships={memberships.map((m) => ({
         id: m.id,
-        label: `${m.madrasah.nama} — ${ROLE_LABEL[m.role]}`,
+        label: `${m.madrasah.nama} — ${labelRoleTema(
+          m.role,
+          temaDariJenjang(
+            m.madrasah.jenjang.map((j) => j.kode),
+            hostBrand,
+          ),
+        )}`,
       }))}
       membershipAktifId={
         memberships.find(
@@ -249,7 +290,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
           <p>
             Anda masuk sebagai <strong>Operator Platform</strong> dengan izin
-            bantuan sementara dari madrasah ini. Pemakaian akses tercatat di
+            bantuan sementara dari {satuan} ini. Pemakaian akses tercatat di
             audit log dan berakhir otomatis saat izin dicabut/kedaluwarsa.
           </p>
           <form action={keluarTenantBantuan}>

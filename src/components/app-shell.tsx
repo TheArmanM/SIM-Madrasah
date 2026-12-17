@@ -148,6 +148,9 @@ function inisial(nama: string): string {
 }
 
 export function AppShell({
+  tema,
+  brandNama,
+  satuan,
   grupMenu,
   madrasahNama,
   tahunAjaran,
@@ -161,6 +164,9 @@ export function AppShell({
   logoutAction,
   children,
 }: {
+  tema: "sekolah" | "madrasah";
+  brandNama: string;
+  satuan: string;
   grupMenu: MenuGrupShell[];
   madrasahNama: string;
   tahunAjaran: string | null;
@@ -198,11 +204,11 @@ export function AppShell({
             aria-hidden="true"
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-b-2xl rounded-t-md bg-gradient-to-br from-amber-300 to-amber-500 font-serif text-sm font-bold text-emerald-950 shadow-lg shadow-black/25 ring-1 ring-amber-200/60"
           >
-            SM
+            {tema === "madrasah" ? "SM" : "SS"}
           </span>
           <span className="min-w-0">
             <span className="block font-serif text-lg font-semibold leading-tight tracking-[-0.01em]">
-              SIM Madrasah
+              {brandNama}
             </span>
             <span className="block truncate text-xs text-emerald-200/80">{madrasahNama}</span>
           </span>
@@ -212,7 +218,7 @@ export function AppShell({
       {memberships.length > 1 ? (
         <form action={gantiMadrasahAction} className="relative border-b border-white/10 px-4 py-3">
           <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-emerald-200/70" htmlFor={`pemilih-madrasah-${idSuffix}`}>
-            Pindah Madrasah
+            Pindah {satuan === "madrasah" ? "Madrasah" : satuan === "sekolah" ? "Sekolah" : "Sekolah/Madrasah"}
           </label>
           <div className="flex gap-2">
             <select
@@ -311,9 +317,16 @@ export function AppShell({
   );
 
   return (
-    <div className="flex min-h-screen">
+    <div
+      data-theme={tema}
+      className={`flex min-h-screen ${
+        tema === "sekolah"
+          ? "bg-[linear-gradient(180deg,#f5f8ff_0%,#eef4ff_45%,#f2fbff_100%)]"
+          : ""
+      }`}
+    >
       {/* Sidebar desktop */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 overflow-hidden bg-gradient-to-b from-emerald-900 via-emerald-950 to-[#022c22] text-emerald-50 shadow-xl shadow-emerald-950/20 lg:block print:hidden">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 overflow-hidden bg-gradient-to-b from-emerald-900 via-emerald-950 to-emerald-950 text-emerald-50 shadow-xl shadow-emerald-950/20 lg:block print:hidden">
         {isiSidebar("desktop")}
       </aside>
 
@@ -327,7 +340,7 @@ export function AppShell({
       />
       <aside
         aria-label="Menu"
-        className={`fixed inset-y-0 left-0 z-50 w-[min(18rem,86vw)] overflow-hidden bg-gradient-to-b from-emerald-900 via-emerald-950 to-[#022c22] text-emerald-50 shadow-2xl transition-transform duration-300 ease-out lg:hidden print:hidden ${
+        className={`fixed inset-y-0 left-0 z-50 w-[min(18rem,86vw)] overflow-hidden bg-gradient-to-b from-emerald-900 via-emerald-950 to-emerald-950 text-emerald-50 shadow-2xl transition-transform duration-300 ease-out lg:hidden print:hidden ${
           drawer
             ? "translate-x-0"
             : "pointer-events-none invisible -translate-x-full"
@@ -368,7 +381,7 @@ export function AppShell({
                 ) : null}
               </p>
               <p className="truncate text-base font-bold leading-tight tracking-[-0.02em] text-emerald-950 sm:text-lg">
-                {aktif?.label ?? "SIM Madrasah"}
+                {aktif?.label ?? brandNama}
               </p>
             </div>
             <Link

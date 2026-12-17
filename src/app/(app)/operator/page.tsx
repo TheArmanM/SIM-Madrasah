@@ -699,7 +699,7 @@ export default async function OperatorPage({
             Izin Bantuan Aktif untuk Anda
           </h2>
           <p className="mb-4 text-sm text-slate-600">
-            Izin diberikan Admin/Kepala Madrasah, berbatas waktu, dapat dicabut
+            Izin diberikan Admin/Kepala Sekolah/Madrasah, berbatas waktu, dapat dicabut
             kapan saja, dan setiap pemakaian tercatat di audit log madrasah.
           </p>
           {izinAktif.length === 0 ? (
