@@ -165,7 +165,7 @@ export default async function PpdbPage({
                           {formatTanggal(g.tanggalMulai)} –{" "}
                           {formatTanggal(g.tanggalSelesai)}
                         </td>
-                        <td className={tdClass}>
+                        <td className={`${tdClass} sel-aksi`}>
                           {terisi}/{g.kuota}
                           {bisaTulis ? (
                             <form

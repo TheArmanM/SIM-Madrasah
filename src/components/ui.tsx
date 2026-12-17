@@ -95,23 +95,31 @@ export function Field({
 export function EmptyRow({ colSpan, text }: { colSpan: number; text: string }) {
   return (
     <tr>
-      <td colSpan={colSpan} className="px-3 py-10 text-center">
-        <span aria-hidden="true" className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="h-5 w-5">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5Z" />
-            <path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" />
-          </svg>
+      <td colSpan={colSpan} className="px-3 py-3 text-center" title={text}>
+        <span className="inline-flex max-w-full items-center gap-2 align-middle">
+          <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="h-4 w-4">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5Z" />
+              <path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" />
+            </svg>
+          </span>
+          <span className="truncate text-sm text-slate-500">{text}</span>
         </span>
-        <span className="text-sm text-slate-500">{text}</span>
       </td>
     </tr>
   );
 }
 
-export const tableClass = "w-full min-w-[34rem] text-left text-sm sm:min-w-0 print:min-w-0 [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-emerald-50/60";
+/**
+ * Semua tabel aplikasi memakai aturan sebaris di globals.css
+ * (.tabel-sebaris): satu baris data = satu baris teks, teks panjang
+ * ellipsis + tooltip, aksi horizontal, detail dibuka sebagai panel
+ * melayang. Cetak adalah pengecualian: teks wrap agar terbaca penuh.
+ */
+export const tableClass = "tabel-sebaris w-full min-w-[34rem] text-left text-sm sm:min-w-0 print:min-w-0 [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-emerald-50/60";
 export const thClass =
-  "sticky top-0 z-[1] border-b border-emerald-100 bg-emerald-50/95 whitespace-nowrap px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-900 backdrop-blur first:rounded-tl-xl last:rounded-tr-xl print:static print:bg-white";
-export const tdClass = "select-text border-b border-slate-100 px-3 py-2.5 align-top text-slate-800";
+  "sticky top-0 z-[1] border-b border-emerald-100 bg-emerald-50/95 whitespace-nowrap px-3 py-2 text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-900 backdrop-blur first:rounded-tl-xl last:rounded-tr-xl print:static print:bg-white";
+export const tdClass = "select-text border-b border-slate-100 px-3 py-1.5 align-middle text-slate-800";
 
 /** Badge status berwarna lembut; warna dipilih dari kata kunci status. */
 export function StatusBadge({ children }: { children: ReactNode }) {
@@ -152,14 +160,14 @@ export function EditHapus({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-1.5 print:hidden">
+    <div className="inline-flex items-center gap-1.5 print:hidden">
       <details className="group">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50/60 px-3 py-2 text-center text-sm sm:min-h-0 sm:text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-emerald-600 [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50/60 px-2.5 py-1.5 text-center text-sm sm:min-h-9 sm:text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-emerald-600 [&::-webkit-details-marker]:hidden">
           Edit
         </summary>
         <form
           action={editAction}
-          className="animate-naik mt-2 w-[min(16rem,calc(100vw-6rem))] space-y-3 rounded-2xl border border-emerald-100 bg-gradient-to-b from-emerald-50/70 to-white p-3.5 shadow-lg shadow-emerald-950/[0.06]"
+          className="panel-detail-tabel animate-naik space-y-3 rounded-2xl border border-emerald-100 bg-gradient-to-b from-emerald-50/70 to-white p-3.5 shadow-lg shadow-emerald-950/[0.06]"
         >
           <input type="hidden" name={idName} value={idValue} />
           {children}
@@ -172,12 +180,12 @@ export function EditHapus({
         </form>
       </details>
       <details>
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center rounded-lg border border-red-200 bg-red-50/60 px-3 py-2 text-center text-sm sm:min-h-0 sm:text-xs font-semibold text-red-700 transition hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-red-500 [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center rounded-lg border border-red-200 bg-red-50/60 px-2.5 py-1.5 text-center text-sm sm:min-h-9 sm:text-xs font-semibold text-red-700 transition hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-red-500 [&::-webkit-details-marker]:hidden">
           Hapus
         </summary>
         <form
           action={hapusAction}
-          className="animate-naik mt-2 w-[min(16rem,calc(100vw-6rem))] space-y-2.5 rounded-2xl border border-red-100 bg-gradient-to-b from-red-50/80 to-white p-3.5 shadow-lg shadow-red-950/[0.05]"
+          className="panel-detail-tabel animate-naik space-y-2.5 rounded-2xl border border-red-100 bg-gradient-to-b from-red-50/80 to-white p-3.5 shadow-lg shadow-red-950/[0.05]"
         >
           <input type="hidden" name={idName} value={idValue} />
           <label className="flex items-start gap-2.5 text-sm leading-relaxed text-red-800 sm:text-xs">

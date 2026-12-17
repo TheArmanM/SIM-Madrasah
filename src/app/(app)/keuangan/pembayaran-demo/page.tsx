@@ -422,9 +422,9 @@ export default async function PembayaranDemoPage({
                           </Link>
                         ) : null}
                       </td>
-                      <td className={tdClass}>
+                      <td className={`${tdClass} sel-aksi`}>
                         {p.status === "MENUNGGU" && bisaTinjau ? (
-                          <div className="flex min-w-48 flex-col gap-2">
+                          <div className="flex items-center gap-2">
                             <form action={setujuiPengajuanPembayaran}>
                               <input type="hidden" name="pengajuanId" value={p.id} />
                               <button type="submit" className="min-h-11 w-full rounded-xl bg-emerald-700 px-3 py-2 text-sm font-semibold text-white transition hover:bg-emerald-600 sm:min-h-0">

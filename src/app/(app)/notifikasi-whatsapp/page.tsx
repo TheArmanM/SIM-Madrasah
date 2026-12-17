@@ -385,8 +385,8 @@ export default async function NotifikasiWhatsAppPage({
                         </span>
                       ) : null}
                     </td>
-                    <td className={tdClass}>
-                      <div className="flex min-w-44 flex-col gap-2">
+                    <td className={`${tdClass} sel-aksi`}>
+                      <div className="flex items-center gap-2">
                         <a
                           href={pengirimWhatsApp.tautanKirim(a)}
                           target="_blank"

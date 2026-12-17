@@ -145,7 +145,7 @@ export default async function PenggunaPage({
                             : ""}
                         </span>
                       </td>
-                      <td className={tdClass}>
+                      <td className={`${tdClass} sel-aksi`}>
                         <form action={ubahPengguna} className="flex flex-wrap items-center gap-2">
                           <input type="hidden" name="membershipId" value={m.id} />
                           <select
@@ -220,7 +220,7 @@ export default async function PenggunaPage({
                           </form>
                         ) : null}
                       </td>
-                      <td className={tdClass}>
+                      <td className={`${tdClass} sel-aksi`}>
                         <span
                           className={
                             m.isAktif

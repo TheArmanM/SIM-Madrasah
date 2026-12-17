@@ -192,6 +192,59 @@ export function AppShell({
     };
   }, [drawer]);
 
+  // Tabel sebaris: sel yang teksnya terpotong ellipsis diberi tooltip
+  // berisi teks penuh, supaya detail tetap bisa dibaca tanpa baris tinggi.
+  useEffect(() => {
+    const pasangTooltip = () => {
+      document
+        .querySelectorAll<HTMLElement>(".tabel-sebaris td, .tabel-sebaris th")
+        .forEach((sel) => {
+          const teks = (sel.textContent ?? "").replace(/\s+/g, " ").trim();
+          if (teks && sel.scrollWidth > sel.clientWidth + 1) {
+            sel.title = teks;
+          } else if (sel.title === teks) {
+            sel.removeAttribute("title");
+          }
+        });
+    };
+    pasangTooltip();
+    window.addEventListener("resize", pasangTooltip);
+
+    // Pop up aksi tabel (Edit/Hapus/Unggah): klik backdrop atau Esc menutup.
+    const klikLuar = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      document
+        .querySelectorAll<HTMLDetailsElement>(".tabel-sebaris td details[open]")
+        .forEach((d) => {
+          const panel = d.querySelector(":scope > form, :scope > div");
+          const pemicu = d.querySelector(":scope > summary");
+          if (
+            panel &&
+            !panel.contains(target) &&
+            pemicu &&
+            !pemicu.contains(target)
+          ) {
+            d.open = false;
+          }
+        });
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      document
+        .querySelectorAll<HTMLDetailsElement>(".tabel-sebaris td details[open]")
+        .forEach((d) => {
+          d.open = false;
+        });
+    };
+    document.addEventListener("click", klikLuar);
+    document.addEventListener("keydown", esc);
+    return () => {
+      window.removeEventListener("resize", pasangTooltip);
+      document.removeEventListener("click", klikLuar);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [pathname]);
+
   const semuaItem = grupMenu.flatMap((g) => g.items);
   const aktif = semuaItem
     .filter((i) => pathname === i.href || pathname.startsWith(`${i.href}/`))
