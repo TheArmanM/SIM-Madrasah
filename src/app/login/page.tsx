@@ -2,6 +2,7 @@ import Link from "next/link";
 import { loginAction } from "@/app/actions/auth";
 import { AuthShell } from "@/components/auth-shell";
 import { buttonClass, ErrorBanner, Field, SuccessBanner, inputClass } from "@/components/ui";
+import { brandDariHost } from "@/lib/host-brand";
 
 export default async function LoginPage({
   searchParams,
@@ -9,19 +10,22 @@ export default async function LoginPage({
   searchParams: Promise<{ error?: string; sukses?: string }>;
 }) {
   const { error, sukses } = await searchParams;
+  const brand = await brandDariHost();
+  const sekolah = brand === "sekolah";
   return (
     <AuthShell
+      variant={brand}
       judul="Selamat Datang Kembali"
-      deskripsi="Masuk ke akun madrasah Anda untuk melanjutkan pengelolaan akademik, keuangan, dan layanan madrasah."
-      foto="https://images.pexels.com/photos/35865722/pexels-photo-35865722.jpeg?auto=compress&cs=tinysrgb&w=1200"
-      fotoAlt="Foto ilustrasi siswi Indonesia berseragam dan berhijab belajar di kelas"
-      tagline="Satu platform untuk PPDB, akademik, keuangan, perpustakaan, hingga portal wali murid — data setiap madrasah terpisah dan aman."
+      deskripsi={sekolah ? "Masuk ke akun sekolah Anda untuk melanjutkan pengelolaan PPDB, akademik, SPP, dan portal wali." : "Masuk ke akun madrasah Anda untuk melanjutkan pengelolaan akademik, keuangan, dan layanan madrasah."}
+      foto={sekolah ? "https://images.pexels.com/photos/8617762/pexels-photo-8617762.jpeg?auto=compress&cs=tinysrgb&w=1200" : "https://images.pexels.com/photos/35865722/pexels-photo-35865722.jpeg?auto=compress&cs=tinysrgb&w=1200"}
+      fotoAlt={sekolah ? "Foto ilustrasi guru dan siswa Indonesia berseragam sekolah umum belajar di kelas" : "Foto ilustrasi siswi Indonesia berseragam dan berhijab belajar di kelas"}
+      tagline={sekolah ? "Satu platform untuk PPDB, absensi, SPP, nilai dan rapor, hingga portal wali — data setiap sekolah terpisah dan aman." : "Satu platform untuk PPDB, akademik, keuangan, perpustakaan, hingga portal wali murid — data setiap madrasah terpisah dan aman."}
       bawah={
         <>
-          Madrasah Anda belum terdaftar?{" "}
+          {sekolah ? "Sekolah Anda belum terdaftar?" : "Madrasah Anda belum terdaftar?"}{" "}
           <Link
             href="/daftar"
-            className="font-semibold text-emerald-800 underline decoration-amber-400 decoration-2 underline-offset-4 transition hover:text-emerald-950"
+            className={sekolah ? "font-semibold text-blue-800 underline decoration-cyan-400 decoration-2 underline-offset-4 transition hover:text-blue-950" : "font-semibold text-emerald-800 underline decoration-amber-400 decoration-2 underline-offset-4 transition hover:text-emerald-950"}
           >
             Daftar di sini
           </Link>
@@ -38,7 +42,7 @@ export default async function LoginPage({
             required
             autoComplete="email"
             className={inputClass}
-            placeholder="admin@madrasah.sch.id"
+            placeholder={sekolah ? "admin@sekolah.sch.id" : "admin@madrasah.sch.id"}
           />
         </Field>
         <Field label="Kata Sandi">
@@ -51,7 +55,7 @@ export default async function LoginPage({
             placeholder="••••••••"
           />
         </Field>
-        <button type="submit" className={`${buttonClass} w-full py-3`}>
+        <button type="submit" className={sekolah ? "inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-gradient-to-br from-blue-700 to-indigo-800 px-4 py-3 text-sm font-semibold text-white shadow-md shadow-blue-900/20 transition hover:brightness-110" : `${buttonClass} w-full py-3`}>
           Masuk
         </button>
       </form>

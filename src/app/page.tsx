@@ -3,6 +3,8 @@ import { headers } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
+import { LandingSekolah } from "@/components/landing-sekolah";
+import { brandDariHost } from "@/lib/host-brand";
 import {
   Counter,
   HeroSlideshow,
@@ -294,6 +296,10 @@ export default async function Beranda({
 }) {
   const tahun = new Date().getFullYear();
   const segmen = await segmenDariHostDanQuery(searchParams);
+  // Brand utama general: identitas visual biru/indigo, berbeda dari segmen madrasah.
+  if ((await brandDariHost()) === "sekolah") {
+    return <LandingSekolah segmen={segmen} />;
+  }
   const isMadrasah = segmen === "madrasah";
   const brand = isMadrasah ? "SIM Madrasah" : "SIM Sekolah";
   const satuan = isMadrasah ? "madrasah" : segmen === "umum" ? "sekolah" : "sekolah/madrasah";

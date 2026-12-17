@@ -3,6 +3,7 @@ import { daftarAction } from "@/app/actions/auth";
 import { AuthShell } from "@/components/auth-shell";
 import { buttonClass, ErrorBanner, Field, inputClass } from "@/components/ui";
 import { JENJANG_STANDAR } from "@/lib/jenjang";
+import { brandDariHost } from "@/lib/host-brand";
 
 export default async function DaftarPage({
   searchParams,
@@ -10,19 +11,22 @@ export default async function DaftarPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const { error } = await searchParams;
+  const brand = await brandDariHost();
+  const sekolah = brand === "sekolah";
   return (
     <AuthShell
+      variant={brand}
       judul="Daftarkan Sekolah/Madrasah"
       deskripsi="Buat akun sekolah/madrasah baru beserta akun adminnya. Pilihan jenjang di bawah adalah pengajuan; jenjang aktif dikonfirmasi Operator Platform."
-      foto="https://images.pexels.com/photos/17502790/pexels-photo-17502790.jpeg?auto=compress&cs=tinysrgb&w=1200"
-      fotoAlt="Foto ilustrasi siswa Indonesia berpeci membaca Al-Qur'an"
+      foto={sekolah ? "https://images.pexels.com/photos/35865718/pexels-photo-35865718.jpeg?auto=compress&cs=tinysrgb&w=1200" : "https://images.pexels.com/photos/17502790/pexels-photo-17502790.jpeg?auto=compress&cs=tinysrgb&w=1200"}
+      fotoAlt={sekolah ? "Foto ilustrasi siswa Indonesia berseragam sekolah umum mengerjakan tugas di kelas" : "Foto ilustrasi siswa Indonesia berpeci membaca Al-Qur'an"}
       tagline="Mulai dalam hitungan menit: PPDB online, jadwal, absensi, nilai, rapor, dan SPP dalam satu platform untuk SD, SMP, SMA, SMK, RA, MI, MTs, dan MA/MAK."
       bawah={
         <>
           Sudah punya akun?{" "}
           <Link
             href="/login"
-            className="font-semibold text-emerald-800 underline decoration-amber-400 decoration-2 underline-offset-4 transition hover:text-emerald-950"
+            className={sekolah ? "font-semibold text-blue-800 underline decoration-cyan-400 decoration-2 underline-offset-4 transition hover:text-blue-950" : "font-semibold text-emerald-800 underline decoration-amber-400 decoration-2 underline-offset-4 transition hover:text-emerald-950"}
           >
             Masuk
           </Link>
@@ -87,7 +91,7 @@ export default async function DaftarPage({
             placeholder="••••••••"
           />
         </Field>
-        <button type="submit" className={`${buttonClass} w-full py-3`}>
+        <button type="submit" className={sekolah ? "inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-gradient-to-br from-blue-700 to-indigo-800 px-4 py-3 text-sm font-semibold text-white shadow-md shadow-blue-900/20 transition hover:brightness-110" : `${buttonClass} w-full py-3`}>
           Daftar
         </button>
       </form>
