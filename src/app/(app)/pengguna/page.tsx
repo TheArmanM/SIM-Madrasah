@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
-import { requireRole, ROLE_LIST } from "@/lib/auth";
-import { labelRoleTema } from "@/lib/tema-tenant";
+import type { Role } from "@prisma/client";
+import { requireRole } from "@/lib/auth";
+import { labelRoleTema, type TemaTenant } from "@/lib/tema-tenant";
 import { temaSatuanTenant } from "@/lib/tema-server";
 import {
   buatPengguna,
@@ -26,13 +27,50 @@ import {
 const selectKecil =
   "rounded-md border border-slate-300 px-2 py-1 text-sm";
 
+/**
+ * Role inti tampil lebih dulu; Bendahara & Pustakawan adalah role khusus
+ * lanjutan — tetap tersedia (Bendahara dipertahankan untuk petugas
+ * keuangan), tetapi tidak ditonjolkan dan hanya dipakai bila memang ada
+ * petugasnya.
+ */
+const ROLE_INTI: Role[] = [
+  "ADMIN_MADRASAH",
+  "KEPALA_MADRASAH",
+  "GURU",
+  "TATA_USAHA",
+  "SISWA",
+  "WALI_MURID",
+];
+const ROLE_KHUSUS_LANJUTAN: Role[] = ["BENDAHARA", "PUSTAKAWAN"];
+
+function OpsiRole({ tema }: { tema: TemaTenant }) {
+  return (
+    <>
+      <optgroup label="Role inti">
+        {ROLE_INTI.map((r) => (
+          <option key={r} value={r}>
+            {labelRoleTema(r, tema)}
+          </option>
+        ))}
+      </optgroup>
+      <optgroup label="Role khusus lanjutan">
+        {ROLE_KHUSUS_LANJUTAN.map((r) => (
+          <option key={r} value={r}>
+            {labelRoleTema(r, tema)} (role khusus lanjutan)
+          </option>
+        ))}
+      </optgroup>
+    </>
+  );
+}
+
 export default async function PenggunaPage({
   searchParams,
 }: {
   searchParams: Promise<{ error?: string; sukses?: string }>;
 }) {
   const session = await requireRole(["ADMIN_MADRASAH"], { larangBantuan: true });
-  const { tema } = await temaSatuanTenant(session.madrasahId);
+  const { tema, satuan } = await temaSatuanTenant(session.madrasahId);
   const madrasahId = session.madrasahId;
   const { error, sukses } = await searchParams;
 
@@ -116,11 +154,7 @@ export default async function PenggunaPage({
                             aria-label={`Role ${m.user.nama}`}
                             className={selectKecil}
                           >
-                            {ROLE_LIST.map((r) => (
-                              <option key={r} value={r}>
-                                {labelRoleTema(r, tema)}
-                              </option>
-                            ))}
+                            <OpsiRole tema={tema} />
                           </select>
                           <select
                             name="siswaId"
@@ -240,9 +274,10 @@ export default async function PenggunaPage({
             </table>
           </div>
           <p className="mt-4 text-xs text-slate-500">
-            Pengguna nonaktif tidak dapat masuk ke madrasah ini. Kolom siswa
+            Pengguna nonaktif tidak dapat masuk ke {satuan} ini. Kolom siswa
             hanya dipakai untuk role Siswa dan kolom wali hanya untuk role
-            Wali Murid.
+            Wali Murid. Bendahara dan Pustakawan adalah role khusus lanjutan:
+            gunakan hanya bila memang ada petugasnya.
           </p>
         </Card>
 
@@ -274,11 +309,7 @@ export default async function PenggunaPage({
             </Field>
             <Field label="Role">
               <select name="role" required className={inputClass} defaultValue="GURU">
-                {ROLE_LIST.map((r) => (
-                  <option key={r} value={r}>
-                    {labelRoleTema(r, tema)}
-                  </option>
-                ))}
+                <OpsiRole tema={tema} />
               </select>
             </Field>
             <Field label="Tautkan ke Siswa (untuk role Siswa)">

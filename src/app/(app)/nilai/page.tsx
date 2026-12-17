@@ -9,6 +9,8 @@ import {
   konteksAktif,
 } from "@/lib/nilai";
 import { formatTanggal } from "@/lib/kegiatan";
+import { ambilGuruScope, whereMapelScope, wherePasanganScope } from "@/lib/guru-scope";
+import { GuruScopeNotice, OpsiPasanganAmpuan } from "@/components/guru-scope-notice";
 import {
   buttonClass,
   Card,
@@ -42,6 +44,7 @@ export default async function NilaiPage({
   const params = await searchParams;
   const bisaTulis = session.role !== "KEPALA_MADRASAH";
   const madrasahId = session.madrasahId;
+  const scope = await ambilGuruScope(session);
   const { tahunAjaran, semester } = await konteksAktif(madrasahId);
 
   const [rombelList, mapelList, guruList, kkmList] = await Promise.all([
@@ -51,19 +54,20 @@ export default async function NilaiPage({
         deletedAt: null,
         tingkat: { jenjang: { isAktif: true, deletedAt: null } },
         ...(tahunAjaran ? { tahunAjaranId: tahunAjaran.id } : {}),
+        ...(scope.terbatas ? { id: { in: scope.rombelAmpuanIds } } : {}),
       },
       orderBy: { nama: "asc" },
       include: { tingkat: { include: { jenjang: true } } },
     }),
     prisma.mataPelajaran.findMany({
-      where: { madrasahId, deletedAt: null },
+      where: { madrasahId, deletedAt: null, ...(scope.terbatas ? { id: { in: scope.mapelIds } } : {}) },
       orderBy: { nama: "asc" },
     }),
     prisma.guru.findMany({
-      where: { madrasahId, deletedAt: null, isAktif: true },
+      where: { madrasahId, deletedAt: null, isAktif: true, ...(scope.terbatas ? { id: { in: scope.guruIds } } : {}) },
       orderBy: { nama: "asc" },
     }),
-    prisma.kkmMapel.findMany({ where: { madrasahId } }),
+    prisma.kkmMapel.findMany({ where: { madrasahId, ...whereMapelScope(scope) } }),
   ]);
   const kkmMap = new Map(kkmList.map((k) => [k.mataPelajaranId, k.kkm]));
 
@@ -76,6 +80,7 @@ export default async function NilaiPage({
           ...(params.mataPelajaranId
             ? { mataPelajaranId: params.mataPelajaranId }
             : {}),
+          ...wherePasanganScope(scope),
         },
         orderBy: [{ rombel: { nama: "asc" } }, { createdAt: "desc" }],
         include: {
@@ -99,6 +104,7 @@ export default async function NilaiPage({
       />
       <ErrorBanner message={params.error} />
       <SuccessBanner message={params.sukses} />
+      <GuruScopeNotice scope={scope} />
 
       {!semester ? (
         <Card>
@@ -128,7 +134,7 @@ export default async function NilaiPage({
             <div className="w-full min-w-0 flex-1">
               <Field label="Filter Rombel">
                 <select name="rombelId" defaultValue={params.rombelId ?? ""} className={inputClass}>
-                  <option value="">— Semua rombel —</option>
+                  <option value="">{scope.terbatas ? "— Semua rombel ampuan —" : "— Semua rombel —"}</option>
                   {rombelList.map((r) => (
                     <option key={r.id} value={r.id}>
                       {r.tingkat.jenjang.kode} · {r.tingkat.nama} · {r.nama}
@@ -144,7 +150,7 @@ export default async function NilaiPage({
                   defaultValue={params.mataPelajaranId ?? ""}
                   className={inputClass}
                 >
-                  <option value="">— Semua mata pelajaran —</option>
+                  <option value="">{scope.terbatas ? "— Semua mata pelajaran ampuan —" : "— Semua mata pelajaran —"}</option>
                   {mapelList.map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.kode} · {m.nama}
@@ -211,36 +217,46 @@ export default async function NilaiPage({
               <Card>
                 <h2 className="mb-4 font-bold text-emerald-950">Buat Komponen Nilai</h2>
                 <form action={buatKomponenNilai} className="space-y-3">
-                  <Field label="Rombel">
-                    <select name="rombelId" required className={inputClass}>
-                      <option value="">— Pilih rombel —</option>
-                      {rombelList.map((r) => (
-                        <option key={r.id} value={r.id}>
-                          {r.tingkat.jenjang.kode} · {r.tingkat.nama} · {r.nama}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                  <Field label="Mata Pelajaran">
-                    <select name="mataPelajaranId" required className={inputClass}>
-                      <option value="">— Pilih mata pelajaran —</option>
-                      {mapelList.map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {m.kode} · {m.nama}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                  <Field label="Guru (opsional)">
-                    <select name="guruId" defaultValue="" className={inputClass}>
-                      <option value="">— Tanpa guru —</option>
-                      {guruList.map((g) => (
-                        <option key={g.id} value={g.id}>
-                          {g.nama}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
+                  {scope.terbatas ? (
+                    <Field label="Kelas & Mata Pelajaran Ampuan">
+                      <select name="pasangan" required className={inputClass} defaultValue="">
+                        <OpsiPasanganAmpuan scope={scope} />
+                      </select>
+                    </Field>
+                  ) : (
+                    <>
+                      <Field label="Rombel">
+                        <select name="rombelId" required className={inputClass}>
+                          <option value="">— Pilih rombel —</option>
+                          {rombelList.map((r) => (
+                            <option key={r.id} value={r.id}>
+                              {r.tingkat.jenjang.kode} · {r.tingkat.nama} · {r.nama}
+                            </option>
+                          ))}
+                        </select>
+                      </Field>
+                      <Field label="Mata Pelajaran">
+                        <select name="mataPelajaranId" required className={inputClass}>
+                          <option value="">— Pilih mata pelajaran —</option>
+                          {mapelList.map((m) => (
+                            <option key={m.id} value={m.id}>
+                              {m.kode} · {m.nama}
+                            </option>
+                          ))}
+                        </select>
+                      </Field>
+                      <Field label="Guru (opsional)">
+                        <select name="guruId" defaultValue="" className={inputClass}>
+                          <option value="">— Tanpa guru —</option>
+                          {guruList.map((g) => (
+                            <option key={g.id} value={g.id}>
+                              {g.nama}
+                            </option>
+                          ))}
+                        </select>
+                      </Field>
+                    </>
+                  )}
                   <Field label="Nama Komponen (contoh: Tugas 1, UTS)">
                     <input name="nama" required className={inputClass} />
                   </Field>

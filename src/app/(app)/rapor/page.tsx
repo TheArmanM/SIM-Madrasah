@@ -9,6 +9,8 @@ import {
   predikat,
 } from "@/lib/nilai";
 import { STATUS_ABSENSI_LABEL, STATUS_ABSENSI_LIST } from "@/lib/kegiatan";
+import { ambilGuruScope, scopeBolehRombelWali, scopeMapelUntukRombel, whereRombelScope } from "@/lib/guru-scope";
+import { GuruScopeNotice } from "@/components/guru-scope-notice";
 import { PrintButton } from "@/components/print-button";
 import {
   buttonClass,
@@ -41,8 +43,8 @@ export default async function RaporPage({
     "GURU",
   ]);
   const params = await searchParams;
-  const bisaTulis = session.role !== "KEPALA_MADRASAH";
   const madrasahId = session.madrasahId;
+  const scope = await ambilGuruScope(session);
   const { tahunAjaran, semester } = await konteksAktif(madrasahId);
 
   const rombelList = await prisma.rombel.findMany({
@@ -51,6 +53,7 @@ export default async function RaporPage({
       deletedAt: null,
       tingkat: { jenjang: { isAktif: true, deletedAt: null } },
       ...(tahunAjaran ? { tahunAjaranId: tahunAjaran.id } : {}),
+      ...whereRombelScope(scope),
     },
     orderBy: { nama: "asc" },
     include: { tingkat: { include: { jenjang: true } }, tahunAjaran: true },
@@ -76,7 +79,7 @@ export default async function RaporPage({
     null;
 
   const tampilRapor = Boolean(semester && rombel && siswaTerpilih);
-  const [barisNilai, sikap, absensi] = tampilRapor
+  const [barisNilaiMentah, sikap, absensi] = tampilRapor
     ? await Promise.all([
         nilaiAkhirSiswa({
           madrasahId,
@@ -113,6 +116,15 @@ export default async function RaporPage({
         }),
       ])
     : [[], null, []];
+  // Guru: nilai rapor hanya mata pelajaran ampuan di rombel ini.
+  const mapelDiizinkan = rombel ? scopeMapelUntukRombel(scope, rombel.id) : null;
+  const barisNilai =
+    mapelDiizinkan === null
+      ? barisNilaiMentah
+      : barisNilaiMentah.filter((b) => mapelDiizinkan.includes(b.mataPelajaranId));
+  const bisaTulis =
+    session.role !== "KEPALA_MADRASAH" &&
+    (!scope.terbatas || (rombel ? scopeBolehRombelWali(scope, rombel.id) : false));
   const petaAbsensi = new Map(absensi.map((a) => [a.status, a._count._all]));
   const rataRata =
     barisNilai.filter((b) => b.nilaiAkhir !== null).length === 0
@@ -133,6 +145,16 @@ export default async function RaporPage({
         />
         <ErrorBanner message={params.error} />
         <SuccessBanner message={params.sukses} />
+        <GuruScopeNotice scope={scope} />
+        {scope.terbatas && rombel ? (
+          <p className="mb-4 text-sm text-slate-600">
+            Kamu melihat rapor rombel ampuan/wali kelasmu; nilai yang tampil hanya
+            mata pelajaran ampuanmu di rombel ini.
+            {scopeBolehRombelWali(scope, rombel.id)
+              ? " Sebagai wali kelas kamu dapat mengisi sikap dan catatan wali."
+              : " Sikap dan catatan wali diisi oleh wali kelas."}
+          </p>
+        ) : null}
       </div>
 
       {!semester ? (
@@ -182,7 +204,7 @@ export default async function RaporPage({
           {!rombel || !siswaTerpilih ? (
             <Card>
               <p className="py-6 text-center text-sm text-slate-500">
-                Belum ada rombel/siswa aktif pada tahun ajaran aktif.
+                {scope.terbatas ? "Belum ada rombel ampuan/wali kelas atau siswa aktif untukmu pada tahun ajaran aktif." : "Belum ada rombel/siswa aktif pada tahun ajaran aktif."}
               </p>
             </Card>
           ) : (
@@ -239,7 +261,7 @@ export default async function RaporPage({
                     {barisNilai.length === 0 ? (
                       <EmptyRow
                         colSpan={5}
-                        text="Belum ada komponen nilai untuk rombel ini semester ini."
+                        text={scope.terbatas ? "Belum ada komponen nilai mata pelajaran ampuanmu untuk rombel ini semester ini." : "Belum ada komponen nilai untuk rombel ini semester ini."}
                       />
                     ) : (
                       barisNilai.map((b) => (
@@ -365,14 +387,16 @@ export default async function RaporPage({
                       </button>
                     </form>
                   </Card>
-                  <p className="mt-4 text-sm">
-                    <Link
-                      href="/rapor/kenaikan"
-                      className="font-semibold text-emerald-800 underline"
-                    >
-                      Kenaikan kelas / kelulusan rombel →
-                    </Link>
-                  </p>
+                  {session.role === "ADMIN_MADRASAH" || session.role === "TATA_USAHA" ? (
+                    <p className="mt-4 text-sm">
+                      <Link
+                        href="/rapor/kenaikan"
+                        className="font-semibold text-emerald-800 underline"
+                      >
+                        Kenaikan kelas / kelulusan rombel →
+                      </Link>
+                    </p>
+                  ) : null}
                 </div>
               ) : null}
             </>

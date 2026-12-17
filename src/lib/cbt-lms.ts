@@ -19,3 +19,17 @@ export function ujianBisaDikerjakan(skrg: Date, mulai: Date, selesai: Date): boo
 export function batasPengerjaan(mulaiPengerjaan: Date, durasiMenit: number, selesaiUjian: Date): Date {
   return new Date(Math.min(mulaiPengerjaan.getTime() + durasiMenit * 60000, selesaiUjian.getTime()));
 }
+/** Nomor soal (1-based) yang jawabannya masih kosong. */
+export function nomorSoalKosong(soalIds: string[], jawaban: Record<string, string>): number[] {
+  return soalIds.flatMap((id, i) => ((jawaban[id] ?? "").trim() === "" ? [i + 1] : []));
+}
+/** Sisa waktu mm:ss, atau hh:mm:ss bila >= 1 jam. Negatif dianggap 00:00. */
+export function formatSisaWaktu(sisaMs: number): string {
+  const totalDetik = Math.max(0, Math.ceil(sisaMs / 1000));
+  const jam = Math.floor(totalDetik / 3600);
+  const menit = Math.floor((totalDetik % 3600) / 60);
+  const detik = totalDetik % 60;
+  const mm = String(menit).padStart(2, "0");
+  const ss = String(detik).padStart(2, "0");
+  return jam > 0 ? `${jam}:${mm}:${ss}` : `${mm}:${ss}`;
+}

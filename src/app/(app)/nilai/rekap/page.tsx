@@ -2,6 +2,8 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { formatNilai, konteksAktif, predikat, rekapNilaiRombel } from "@/lib/nilai";
+import { ambilGuruScope, saringRekapMapel, scopeMapelUntukRombel, whereRombelScope } from "@/lib/guru-scope";
+import { GuruScopeNotice } from "@/components/guru-scope-notice";
 import {
   buttonClass,
   Card,
@@ -29,6 +31,7 @@ export default async function RekapNilaiPage({
   ]);
   const params = await searchParams;
   const madrasahId = session.madrasahId;
+  const scope = await ambilGuruScope(session);
   const { tahunAjaran, semester } = await konteksAktif(madrasahId);
 
   const rombelList = await prisma.rombel.findMany({
@@ -37,6 +40,7 @@ export default async function RekapNilaiPage({
       deletedAt: null,
       tingkat: { jenjang: { isAktif: true, deletedAt: null } },
       ...(tahunAjaran ? { tahunAjaranId: tahunAjaran.id } : {}),
+      ...whereRombelScope(scope),
     },
     orderBy: { nama: "asc" },
     include: { tingkat: { include: { jenjang: true } } },
@@ -44,7 +48,7 @@ export default async function RekapNilaiPage({
   const rombel =
     rombelList.find((r) => r.id === params.rombelId) ?? rombelList[0] ?? null;
 
-  const rekap =
+  const rekapMentah =
     semester && rombel
       ? await rekapNilaiRombel({
           madrasahId,
@@ -52,6 +56,15 @@ export default async function RekapNilaiPage({
           rombelId: rombel.id,
           tahunAjaranId: rombel.tahunAjaranId,
         })
+      : null;
+  // Guru: rombel ampuan/wali, kolom nilai hanya mapel ampuan di rombel itu.
+  const rekap =
+    rekapMentah && rombel
+      ? saringRekapMapel(
+          rekapMentah.mapelList,
+          rekapMentah.baris,
+          scopeMapelUntukRombel(scope, rombel.id),
+        )
       : null;
 
   return (
@@ -66,9 +79,10 @@ export default async function RekapNilaiPage({
       />
       <ErrorBanner message={params.error} />
       <SuccessBanner message={params.sukses} />
+      <GuruScopeNotice scope={scope} />
       <p className="mb-4">
         <a href="/api/ekspor/nilai" className="rounded-lg border border-emerald-700 px-3 py-1.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">
-          Unduh CSV Rekap Nilai (Semua Rombel)
+          {scope.terbatas ? "Unduh CSV Rekap Nilai (Kelas Ampuan/Wali)" : "Unduh CSV Rekap Nilai (Semua Rombel)"}
         </a>
       </p>
 
@@ -104,7 +118,7 @@ export default async function RekapNilaiPage({
           <Card>
             {!rombel || !rekap ? (
               <p className="py-6 text-center text-sm text-slate-500">
-                Belum ada rombel pada tahun ajaran aktif.
+                {scope.terbatas ? "Belum ada rombel ampuan/wali kelas untukmu pada tahun ajaran aktif." : "Belum ada rombel pada tahun ajaran aktif."}
               </p>
             ) : (
               <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
@@ -156,7 +170,7 @@ export default async function RekapNilaiPage({
                 </table>
                 {rekap.mapelList.length === 0 ? (
                   <p className="mt-4 text-sm text-slate-500">
-                    Belum ada komponen nilai untuk rombel ini semester ini. Buat
+                    {scope.terbatas ? "Belum ada komponen nilai mata pelajaran ampuanmu untuk rombel ini semester ini. Buat" : "Belum ada komponen nilai untuk rombel ini semester ini. Buat"}
                     komponen di menu{" "}
                     <Link href="/nilai" className="font-semibold text-emerald-800 underline">
                       Penilaian

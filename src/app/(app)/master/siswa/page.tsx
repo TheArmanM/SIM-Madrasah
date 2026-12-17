@@ -2,6 +2,8 @@ import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { hapusSiswa, tambahSiswa, ubahSiswa } from "@/app/actions/master";
 import { tenantPunyaFitur } from "@/lib/fitur";
+import { ambilGuruScope, whereRombelScope, whereSiswaScope } from "@/lib/guru-scope";
+import { GuruScopeNotice } from "@/components/guru-scope-notice";
 import { FormUnggahBerkas, ThumbnailBerkas } from "@/components/berkas-ui";
 import { SuccessBanner } from "@/components/ui";
 import {
@@ -33,28 +35,12 @@ export default async function SiswaPage({
   const bisaTulis =
     session.role === "ADMIN_MADRASAH" || session.role === "TATA_USAHA";
   const madrasahId = session.madrasahId;
-
-  const uploadAktif = await tenantPunyaFitur(session.madrasahId, "UPLOAD_BERKAS");
-  const fotoSiswa = uploadAktif
-    ? await prisma.berkas.findMany({
-        where: {
-          madrasahId,
-          kategori: "FOTO_SISWA",
-          deletedAt: null,
-          siswaId: { not: null },
-        },
-        orderBy: { createdAt: "desc" },
-        select: { id: true, siswaId: true, mimeType: true, namaAman: true },
-      })
-    : [];
-  const fotoPerSiswa = new Map<string, (typeof fotoSiswa)[number]>();
-  for (const f of fotoSiswa) {
-    if (f.siswaId && !fotoPerSiswa.has(f.siswaId)) fotoPerSiswa.set(f.siswaId, f);
-  }
+  // Guru hanya siswa rombel ampuan/wali tahun ajaran aktif.
+  const scope = await ambilGuruScope(session);
 
   const [daftar, rombelList] = await Promise.all([
     prisma.siswa.findMany({
-      where: { madrasahId, deletedAt: null },
+      where: { madrasahId, deletedAt: null, ...whereSiswaScope(scope) },
       orderBy: { nama: "asc" },
       include: {
         waliMurid: {
@@ -64,6 +50,16 @@ export default async function SiswaPage({
           select: { nama: true, noWhatsApp: true, telepon: true },
         },
         penempatanSiswa: {
+          ...(scope.terbatas
+            ? {
+                where: {
+                  rombelId: { in: scope.rombelIds },
+                  ...(scope.tahunAjaranId
+                    ? { tahunAjaranId: scope.tahunAjaranId }
+                    : {}),
+                },
+              }
+            : {}),
           orderBy: { createdAt: "desc" },
           take: 1,
           include: { rombel: true, tahunAjaran: true },
@@ -71,17 +67,49 @@ export default async function SiswaPage({
       },
     }),
     prisma.rombel.findMany({
-      where: { madrasahId, deletedAt: null, tingkat: { jenjang: { isAktif: true, deletedAt: null } } },
+      where: {
+        madrasahId,
+        deletedAt: null,
+        tingkat: { jenjang: { isAktif: true, deletedAt: null } },
+        ...whereRombelScope(scope),
+      },
       orderBy: [{ tahunAjaran: { nama: "desc" } }, { nama: "asc" }],
       include: { tingkat: { include: { jenjang: true } }, tahunAjaran: true },
     }),
   ]);
 
+  const uploadAktif = await tenantPunyaFitur(session.madrasahId, "UPLOAD_BERKAS");
+  const fotoSiswa =
+    uploadAktif && daftar.length > 0
+      ? await prisma.berkas.findMany({
+          where: {
+            madrasahId,
+            kategori: "FOTO_SISWA",
+            deletedAt: null,
+            siswaId: { in: daftar.map((s) => s.id) },
+          },
+          orderBy: { createdAt: "desc" },
+          select: { id: true, siswaId: true, mimeType: true, namaAman: true },
+        })
+      : [];
+  const fotoPerSiswa = new Map<string, (typeof fotoSiswa)[number]>();
+  for (const f of fotoSiswa) {
+    if (f.siswaId && !fotoPerSiswa.has(f.siswaId)) fotoPerSiswa.set(f.siswaId, f);
+  }
+
   return (
     <>
-      <PageTitle title="Data Siswa" />
+      <PageTitle
+        title="Data Siswa"
+        description={
+          scope.terbatas
+            ? "Menampilkan siswa rombel yang kamu ampu dan rombel wali kelasmu pada tahun ajaran aktif."
+            : undefined
+        }
+      />
       <ErrorBanner message={error} />
       <SuccessBanner message={sukses} />
+      <GuruScopeNotice scope={scope} />
       <p className="mb-4">
         <a
           href="/api/ekspor/siswa"
@@ -89,6 +117,14 @@ export default async function SiswaPage({
         >
           Unduh CSV Siswa
         </a>
+        {session.role === "ADMIN_MADRASAH" && !session.aksesBantuanId ? (
+          <a
+            href="/impor-data?jenis=siswa"
+            className="ml-2 rounded-lg border border-emerald-700 px-3 py-1.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50"
+          >
+            Impor Data Siswa
+          </a>
+        ) : null}
       </p>
       <div className="grid gap-4 sm:gap-6 lg:grid-cols-[1fr_360px]">
         <Card>
@@ -106,7 +142,7 @@ export default async function SiswaPage({
             </thead>
             <tbody>
               {daftar.length === 0 ? (
-                <EmptyRow colSpan={bisaTulis ? 6 : 5} text="Belum ada data siswa." />
+                <EmptyRow colSpan={bisaTulis ? 6 : 5} text={scope.terbatas ? "Belum ada siswa di rombel ampuan/wali kelasmu." : "Belum ada data siswa."} />
               ) : (
                 daftar.map((s) => {
                   const penempatan = s.penempatanSiswa[0];

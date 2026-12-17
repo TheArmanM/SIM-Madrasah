@@ -1,15 +1,21 @@
 import { prisma } from "@/lib/prisma";
 import { responsCsv, sesiEkspor } from "@/lib/csv";
+import { ambilGuruScope, whereSiswaScope } from "@/lib/guru-scope";
 
 export async function GET(): Promise<Response> {
   const sesi = await sesiEkspor(["ADMIN_MADRASAH", "KEPALA_MADRASAH", "TATA_USAHA", "GURU"]);
   if (sesi instanceof Response) return sesi;
+  // Guru hanya mengekspor siswa rombel ampuan/wali tahun ajaran aktif.
+  const scope = await ambilGuruScope(sesi);
 
   const daftar = await prisma.siswa.findMany({
-    where: { madrasahId: sesi.madrasahId, deletedAt: null },
+    where: { madrasahId: sesi.madrasahId, deletedAt: null, ...whereSiswaScope(scope) },
     orderBy: { nama: "asc" },
     include: {
       penempatanSiswa: {
+        ...(scope.terbatas
+          ? { where: { rombelId: { in: scope.rombelIds }, ...(scope.tahunAjaranId ? { tahunAjaranId: scope.tahunAjaranId } : {}) } }
+          : {}),
         orderBy: { createdAt: "desc" },
         take: 1,
         include: {

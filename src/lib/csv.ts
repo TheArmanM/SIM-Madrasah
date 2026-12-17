@@ -8,7 +8,7 @@ import { getSession, validasiTenant } from "@/lib/auth";
 export async function sesiEkspor(
   roles: Role[],
   opsi: { izinkanNonaktif?: boolean; larangBantuan?: boolean } = {},
-): Promise<{ madrasahId: string; role: Role } | Response> {
+): Promise<{ userId: string; madrasahId: string; role: Role } | Response> {
   const mentah = await getSession();
   if (!mentah?.madrasahId || !mentah.role) {
     return new Response("Belum masuk.", { status: 401 });
@@ -27,7 +27,7 @@ export async function sesiEkspor(
   if (!roles.includes(session.role)) {
     return new Response("Akses ditolak.", { status: 403 });
   }
-  return { madrasahId: session.madrasahId, role: session.role };
+  return { userId: session.userId, madrasahId: session.madrasahId, role: session.role };
 }
 
 function selCsv(nilai: string | number | null | undefined): string {

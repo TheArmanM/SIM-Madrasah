@@ -39,6 +39,16 @@ export default async function MataPelajaranPage({
     <>
       <PageTitle title="Mata Pelajaran" />
       <ErrorBanner message={error} />
+      {session.role === "ADMIN_MADRASAH" && !session.aksesBantuanId ? (
+        <p className="mb-4">
+          <a
+            href="/impor-data?jenis=mapel"
+            className="rounded-lg border border-emerald-700 px-3 py-1.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50"
+          >
+            Impor Data Mata Pelajaran
+          </a>
+        </p>
+      ) : null}
       <div className="grid gap-4 sm:gap-6 lg:grid-cols-[1fr_360px]">
         <Card>
           <div className="tabel-gulir -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">

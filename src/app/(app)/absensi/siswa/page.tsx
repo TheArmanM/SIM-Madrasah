@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { simpanAbsensiSiswa } from "@/app/actions/kegiatan";
+import { ambilGuruScope, whereRombelScope } from "@/lib/guru-scope";
+import { GuruScopeNotice } from "@/components/guru-scope-notice";
 import {
   formatTanggal,
   parseTanggal,
@@ -41,11 +43,12 @@ export default async function AbsensiSiswaPage({
   const params = await searchParams;
   const bisaTulis = session.role !== "KEPALA_MADRASAH";
   const madrasahId = session.madrasahId;
+  const scope = await ambilGuruScope(session);
   const tanggalStr = params.tanggal ?? tanggalHariIni();
   const tanggal = parseTanggal(tanggalStr) ?? parseTanggal(tanggalHariIni())!;
 
   const rombelList = await prisma.rombel.findMany({
-    where: { madrasahId, deletedAt: null, tingkat: { jenjang: { isAktif: true, deletedAt: null } } },
+    where: { madrasahId, deletedAt: null, tingkat: { jenjang: { isAktif: true, deletedAt: null } }, ...whereRombelScope(scope) },
     orderBy: [{ tahunAjaran: { nama: "desc" } }, { nama: "asc" }],
     include: { tingkat: { include: { jenjang: true } }, tahunAjaran: true },
   });
@@ -88,6 +91,7 @@ export default async function AbsensiSiswaPage({
       />
       <ErrorBanner message={params.error} />
       <SuccessBanner message={params.sukses} />
+      <GuruScopeNotice scope={scope} />
 
       <form method="get" className="mb-6 flex flex-col gap-3 sm:max-w-2xl sm:flex-row sm:items-end">
         <div className="w-full min-w-0 flex-1">
@@ -114,7 +118,9 @@ export default async function AbsensiSiswaPage({
       {!rombel ? (
         <Card>
           <p className="py-6 text-center text-sm text-slate-500">
-            Belum ada rombel. Buat rombel dulu di menu Kelas &amp; Rombel.
+            {scope.terbatas
+              ? "Belum ada rombel ampuan/wali kelas untukmu pada tahun ajaran aktif."
+              : "Belum ada rombel. Buat rombel dulu di menu Kelas & Rombel."}
           </p>
         </Card>
       ) : (

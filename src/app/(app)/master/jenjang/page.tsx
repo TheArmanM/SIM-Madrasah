@@ -86,6 +86,16 @@ export default async function JenjangPage({
         }
       />
       <ErrorBanner message={error} />
+      {session.role === "ADMIN_MADRASAH" && !session.aksesBantuanId ? (
+        <p className="mb-4">
+          <a
+            href="/impor-data?jenis=rombel"
+            className="rounded-lg border border-emerald-700 px-3 py-1.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50"
+          >
+            Impor Data Rombel
+          </a>
+        </p>
+      ) : null}
 
       <div className="space-y-6">
         <Card>

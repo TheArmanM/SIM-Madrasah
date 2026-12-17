@@ -8,6 +8,13 @@ import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { catatAudit } from "@/lib/audit";
 import {
+  ambilGuruScope,
+  parsePasanganForm,
+  scopeBolehPasangan,
+  scopeBolehRombel,
+  scopeGuruIdUntukPasangan,
+} from "@/lib/guru-scope";
+import {
   HARI_LABEL,
   HARI_LIST,
   JENIS_AGENDA_LIST,
@@ -206,6 +213,11 @@ export async function simpanAbsensiSiswa(formData: FormData): Promise<void> {
     where: { id: rombelId, madrasahId, deletedAt: null },
   });
   if (!rombel) gagal("/absensi/siswa", "Rombel tidak valid.");
+  // Guru hanya absensi rombel ampuan/wali kelasnya.
+  const scope = await ambilGuruScope(session);
+  if (!scopeBolehRombel(scope, rombel.id)) {
+    gagal("/absensi/siswa", "Rombel ini bukan rombel ampuan/wali kelasmu. Hubungi Admin bila pengaturan pengampu belum sesuai.");
+  }
 
   const penempatan = await prisma.penempatanSiswa.findMany({
     where: {
@@ -331,13 +343,24 @@ export async function tambahJurnal(formData: FormData): Promise<void> {
   const session = await requireRole(ROLE_GURU);
   const path = "/jurnal";
   const madrasahId = session.madrasahId;
-  const guruId = teks(formData, "guruId");
-  const rombelId = teks(formData, "rombelId");
-  const mataPelajaranId = teks(formData, "mataPelajaranId");
+  // Form Guru mengirim pasangan rombel+mapel ampuan; form Admin/TU tetap terpisah.
+  const pasangan = parsePasanganForm(teks(formData, "pasangan"));
+  const rombelId = pasangan?.rombelId ?? teks(formData, "rombelId");
+  const mataPelajaranId = pasangan?.mataPelajaranId ?? teks(formData, "mataPelajaranId");
   const tanggal = parseTanggal(teks(formData, "tanggal"));
   const materi = teks(formData, "materi");
   if (!tanggal) gagal(path, "Tanggal tidak valid.");
   if (!materi) gagal(path, "Materi yang diajarkan wajib diisi.");
+  const scope = await ambilGuruScope(session);
+  let guruId = teks(formData, "guruId");
+  if (scope.terbatas) {
+    if (!scopeBolehPasangan(scope, rombelId, mataPelajaranId)) {
+      gagal(path, "Kelas/mata pelajaran ini bukan ampuanmu. Hubungi Admin bila pengaturan pengampu belum sesuai.");
+    }
+    // Jurnal guru selalu atas namanya sendiri, bukan guru lain dari form.
+    guruId = scopeGuruIdUntukPasangan(scope, rombelId, mataPelajaranId) ?? "";
+    if (!guruId) gagal(path, "Akunmu belum ditautkan ke data Guru. Hubungi Admin.");
+  }
 
   const [guru, rombel, mapel] = await Promise.all([
     prisma.guru.findFirst({ where: { id: guruId, madrasahId, deletedAt: null } }),

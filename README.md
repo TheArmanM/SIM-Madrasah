@@ -483,3 +483,22 @@ Operator Platform per tenant; tenant demo MI/MTs/MA/SMP aktif sebagai contoh.
 - Role inti demo sekolah: Admin Sekolah (termasuk TU/Bendahara/Pustakawan),
   Kepala Sekolah, Guru (termasuk wali kelas/BK dasar), Siswa, Wali.
   Operator Platform terpisah di luar tenant.
+
+## Perbaikan audit login UI per role
+
+Berlaku sama untuk SIM Sekolah dan SIM Madrasah:
+
+- Impor data Admin di `/impor-data`: template CSV siswa, guru, rombel,
+  dan mata pelajaran; unggah CSV/XLSX, pratinjau validasi per baris,
+  lalu impor baris valid secara idempoten per tenant dengan audit log.
+- Menu dirampingkan per role. Setup Awal & Demo hanya Operator Platform.
+- Guru dibatasi rombel/mata pelajaran yang diampu dan rombel wali kelas;
+  halaman `/kelas-saya` merangkum jadwal serta pekerjaan hari ini.
+- Kepala mendapat dashboard keputusan: pembayaran dan PPDB menunggu,
+  alpa berulang, tunggakan, kelas belum absensi/nilai, dan landing
+  menunggu persetujuan.
+- CBT siswa satu soal per layar dengan navigasi nomor, penjelasan token,
+  timer, autosave otomatis, indikator tersimpan, dan konfirmasi soal kosong.
+- Checklist onboarding serta SOP reset/backup ada di dashboard Admin,
+  Konsol Operator, Privasi & Data, dan `docs/onboarding-dan-sop.md`.
+  Backup otomatis terjadwal belum diklaim; ekspor tenant berkala manual.

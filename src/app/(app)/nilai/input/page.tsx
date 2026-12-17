@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { simpanNilaiSiswa } from "@/app/actions/nilai";
 import { formatNilai, JENIS_KOMPONEN_LABEL } from "@/lib/nilai";
+import { ambilGuruScope, scopeBolehPasangan } from "@/lib/guru-scope";
+import { GuruScopeNotice } from "@/components/guru-scope-notice";
 import {
   buttonClass,
   Card,
@@ -31,18 +33,26 @@ export default async function InputNilaiPage({
   const bisaTulis = session.role !== "KEPALA_MADRASAH";
   const madrasahId = session.madrasahId;
 
-  const komponen = params.komponenId
+  const scope = await ambilGuruScope(session);
+  const komponenMentah = params.komponenId
     ? await prisma.komponenNilai.findFirst({
         where: { id: params.komponenId, madrasahId },
         include: { rombel: true, mataPelajaran: true, guru: true, semester: true },
       })
     : null;
+  // Guru hanya komponen kelas/mapel ampuan; di luar itu dianggap tidak ditemukan.
+  const komponen =
+    komponenMentah &&
+    scopeBolehPasangan(scope, komponenMentah.rombelId, komponenMentah.mataPelajaranId)
+      ? komponenMentah
+      : null;
 
   if (!komponen) {
     return (
       <>
         <PageTitle title="Input Nilai" />
         <ErrorBanner message={params.error ?? "Komponen nilai tidak ditemukan."} />
+        <GuruScopeNotice scope={scope} />
         <Card>
           <p className="py-6 text-center text-sm text-slate-500">
             Pilih komponen dari menu{" "}

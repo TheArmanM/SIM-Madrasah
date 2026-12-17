@@ -37,8 +37,8 @@ import { SalinTautanPPDB } from "@/components/salin-tautan";
 
 /**
  * Konsol Operator Platform. Operator hanya melihat daftar tenant dan
- * agregat operasional — bukan isi data madrasah. Masuk ke tenant hanya
- * lewat izin bantuan sementara yang diberikan madrasah.
+ * agregat operasional — bukan isi data sekolah/madrasah. Masuk ke tenant
+ * hanya lewat izin bantuan sementara yang diberikan sekolah/madrasah.
  */
 export default async function OperatorPage({
   searchParams,
@@ -102,7 +102,7 @@ export default async function OperatorPage({
     undanganFlash = null;
   }
   const kartu = [
-    { label: "Madrasah Terdaftar", nilai: madrasahList.length },
+    { label: "Sekolah/Madrasah Terdaftar", nilai: madrasahList.length },
     {
       label: "Langganan Aktif/Uji Coba",
       nilai: madrasahList.filter((m) => m.statusLangganan !== "NONAKTIF").length,
@@ -115,7 +115,7 @@ export default async function OperatorPage({
     <>
       <PageTitle
         title="Operator Platform"
-        description="Daftar madrasah dan status langganan. Isi data madrasah tidak dapat dibuka operator kecuali madrasah memberi izin bantuan sementara."
+        description="Daftar sekolah/madrasah dan status langganan. Isi data sekolah/madrasah tidak dapat dibuka operator kecuali sekolah/madrasah memberi izin bantuan sementara."
       />
       <ErrorBanner message={error} />
       <SuccessBanner message={sukses} />
@@ -130,7 +130,7 @@ export default async function OperatorPage({
           </code>
           <p className="mt-1 text-xs">
             Tambahkan alamat situs di depan tautan ini, lalu kirim ke admin
-            madrasah. Admin mengatur kata sandinya sendiri.
+            sekolah/madrasah. Admin mengatur kata sandinya sendiri.
           </p>
         </div>
       ) : null}
@@ -146,19 +146,19 @@ export default async function OperatorPage({
       <div className="mt-6">
         <Card>
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-semibold text-emerald-950">Daftar Madrasah</h2>
+            <h2 className="font-semibold text-emerald-950">Daftar Sekolah/Madrasah</h2>
             <p className="text-xs text-slate-500">
-              {madrasahList.length} madrasah · ketuk Kelola untuk status,
+              {madrasahList.length} sekolah/madrasah · ketuk Kelola untuk status,
               jenjang, dan fitur tambahan
             </p>
           </div>
 
-          {/* Kepala kolom hanya desktop; di HP tiap madrasah jadi kartu ringkas. */}
+          {/* Kepala kolom hanya desktop; di HP tiap tenant jadi kartu ringkas. */}
           <div
             aria-hidden="true"
             className="hidden items-center gap-3 rounded-t-xl bg-emerald-50/95 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-900 lg:grid lg:grid-cols-[minmax(210px,1.6fr)_92px_84px_72px_72px_118px_104px_92px]"
           >
-            <span>Madrasah</span>
+            <span>Sekolah/Madrasah</span>
             <span>Jenjang</span>
             <span>Pengguna</span>
             <span>Siswa</span>
@@ -170,7 +170,7 @@ export default async function OperatorPage({
 
           {madrasahList.length === 0 ? (
             <p className="py-10 text-center text-sm text-slate-500">
-              Belum ada madrasah terdaftar.
+              Belum ada sekolah/madrasah terdaftar.
             </p>
           ) : (
             <ul className="divide-y divide-slate-100 lg:divide-y-0">
@@ -623,16 +623,16 @@ export default async function OperatorPage({
       <div className="mt-6">
         <Card>
           <h2 className="mb-2 font-semibold text-emerald-950">
-            Tambah Madrasah Baru
+            Tambah Sekolah/Madrasah Baru
           </h2>
           <p className="mb-4 text-sm text-slate-600">
-            Semua madrasah mendapat fitur inti yang sama: {FITUR_INTI.join(", ")}.
-            Fitur tambahan berbayar diaktifkan per madrasah lewat entitlement,
+            Semua sekolah/madrasah mendapat fitur inti yang sama: {FITUR_INTI.join(", ")}.
+            Fitur tambahan berbayar diaktifkan per sekolah/madrasah lewat entitlement,
             bukan cabang kode per pelanggan. Admin awal menerima tautan
             undangan sekali pakai untuk mengatur kata sandinya sendiri.
           </p>
           <form action={tambahMadrasahOperator} className="grid gap-4 md:grid-cols-2">
-            <Field label="Nama Madrasah">
+            <Field label="Nama Sekolah/Madrasah">
               <input name="namaMadrasah" required className={inputClass} />
             </Field>
             <Field label="Slug (opsional, untuk tautan PPDB)">
@@ -686,10 +686,55 @@ export default async function OperatorPage({
             </fieldset>
             <div className="md:col-span-2">
               <button type="submit" className={buttonClass}>
-                Buat Madrasah &amp; Undangan Admin
+                Buat Sekolah/Madrasah &amp; Undangan Admin
               </button>
             </div>
           </form>
+        </Card>
+      </div>
+
+      <div className="mt-6">
+        <Card>
+          <h2 className="mb-2 font-semibold text-emerald-950">
+            Checklist Onboarding Tenant Baru &amp; SOP Singkat
+          </h2>
+          <ol className="list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700">
+            <li>
+              Buat tenant lewat <strong>Tambah Sekolah/Madrasah Baru</strong>{" "}
+              dengan jenjang aktif yang benar (umum SD/SMP/SMA/SMK atau
+              madrasah RA/MI/MTs/MA/MAK) dan kirim tautan undangan ke Admin
+              awal; Admin mengatur kata sandinya sendiri.
+            </li>
+            <li>
+              Aktifkan fitur tambahan sesuai paket (landing page, WhatsApp,
+              pembayaran SPP, berkas, perpustakaan/inventaris/persuratan,
+              CBT/LMS, domain khusus) lewat Kelola pada daftar tenant.
+            </li>
+            <li>
+              Admin tenant menyiapkan tahun ajaran &amp; semester, mengimpor
+              data guru/siswa (menu Impor Data), menyusun rombel dan
+              penempatan, membuat jenis tagihan SPP, lalu membuat akun
+              pengguna dan portal siswa/wali. Checklist statusnya tampil di
+              dashboard Admin.
+            </li>
+            <li>
+              Setup Awal &amp; Tenant Demo hanya untuk operator (menu Setup
+              Awal &amp; Demo di konsol ini); tenant Admin/Kepala tidak dapat
+              membukanya setelah operator pertama terbentuk.
+            </li>
+          </ol>
+          <div className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-950">
+            <strong>Backup &amp; reset, apa adanya:</strong> backup otomatis
+            terjadwal <strong>belum tersedia</strong> — jangan menjanjikannya
+            ke pelanggan. SOP saat ini: Admin/Kepala mengunduh ekspor data
+            tenant secara berkala dari Privasi &amp; Data dan menyimpannya di
+            tempat aman milik sekolah/madrasah. Reset kata sandi staf/siswa/
+            wali dilakukan Admin lewat menu Pengguna; bila Admin terkunci,
+            operator memverifikasi identitas lewat jalur resmi lalu membantu
+            pemulihan — kata sandi tidak pernah dikirim lewat chat, dan
+            operator tidak membuka isi data tenant tanpa izin bantuan
+            sementara yang tercatat di audit log.
+          </div>
         </Card>
       </div>
 
@@ -700,12 +745,12 @@ export default async function OperatorPage({
           </h2>
           <p className="mb-4 text-sm text-slate-600">
             Izin diberikan Admin/Kepala Sekolah/Madrasah, berbatas waktu, dapat dicabut
-            kapan saja, dan setiap pemakaian tercatat di audit log madrasah.
+            kapan saja, dan setiap pemakaian tercatat di audit log sekolah/madrasah.
           </p>
           {izinAktif.length === 0 ? (
             <p className="text-sm text-slate-500">
               Tidak ada izin bantuan aktif. Anda tidak dapat membuka data
-              madrasah mana pun saat ini.
+              sekolah/madrasah mana pun saat ini.
             </p>
           ) : (
             <ul className="space-y-3">

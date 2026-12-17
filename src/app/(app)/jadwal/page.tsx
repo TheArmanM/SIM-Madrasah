@@ -4,6 +4,8 @@ import { getSemesterAktif, getTahunAjaranAktif } from "@/lib/konteks";
 import { requireRole } from "@/lib/auth";
 import { tambahJadwal, tambahRuang } from "@/app/actions/kegiatan";
 import { HARI_LABEL, HARI_LIST, menitKeJam } from "@/lib/kegiatan";
+import { ambilGuruScope } from "@/lib/guru-scope";
+import { GuruScopeNotice } from "@/components/guru-scope-notice";
 import {
   buttonClass,
   Card,
@@ -32,6 +34,7 @@ export default async function JadwalPage({
   const bisaTulis =
     session.role === "ADMIN_MADRASAH" || session.role === "TATA_USAHA";
   const madrasahId = session.madrasahId;
+  const scope = await ambilGuruScope(session);
 
   const [tahunAktif, semesterAktif] = await Promise.all([
     getTahunAjaranAktif(madrasahId),
@@ -45,16 +48,17 @@ export default async function JadwalPage({
         deletedAt: null,
         tingkat: { jenjang: { isAktif: true, deletedAt: null } },
         ...(tahunAktif ? { tahunAjaranId: tahunAktif.id } : {}),
+        ...(scope.terbatas ? { id: { in: scope.rombelAmpuanIds } } : {}),
       },
       orderBy: { nama: "asc" },
       include: { tingkat: { include: { jenjang: true } } },
     }),
     prisma.mataPelajaran.findMany({
-      where: { madrasahId, deletedAt: null },
+      where: { madrasahId, deletedAt: null, ...(scope.terbatas ? { id: { in: scope.mapelIds } } : {}) },
       orderBy: { nama: "asc" },
     }),
     prisma.guru.findMany({
-      where: { madrasahId, deletedAt: null, isAktif: true },
+      where: { madrasahId, deletedAt: null, isAktif: true, ...(scope.terbatas ? { id: { in: scope.guruIds } } : {}) },
       orderBy: { nama: "asc" },
     }),
     prisma.ruang.findMany({
@@ -71,6 +75,8 @@ export default async function JadwalPage({
             tahunAjaranId: tahunAktif.id,
             semesterId: semesterAktif.id,
             ...(rombelId ? { rombelId } : {}),
+            // Guru hanya melihat jadwal mengajarnya sendiri.
+            ...(scope.terbatas ? { guruId: { in: scope.guruIds } } : {}),
           },
           orderBy: [{ jamMulaiMenit: "asc" }],
           include: { rombel: true, mataPelajaran: true, guru: true, ruang: true },
@@ -89,6 +95,7 @@ export default async function JadwalPage({
       />
       <ErrorBanner message={error} />
       <SuccessBanner message={sukses} />
+      <GuruScopeNotice scope={scope} />
       {!tahunAktif || !semesterAktif ? (
         <p className="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           Tahun ajaran/semester aktif belum diatur. Buka{" "}
@@ -103,7 +110,7 @@ export default async function JadwalPage({
         <div className="w-full min-w-0 flex-1">
           <Field label="Filter Rombel">
             <select name="rombelId" defaultValue={rombelId ?? ""} className={inputClass}>
-              <option value="">— Semua rombel —</option>
+              <option value="">{scope.terbatas ? "— Semua rombel ampuan —" : "— Semua rombel —"}</option>
               {rombelList.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.tingkat.jenjang.kode} · {r.tingkat.nama} · {r.nama}
@@ -157,7 +164,7 @@ export default async function JadwalPage({
           {jadwalList.length === 0 && tahunAktif && semesterAktif ? (
             <Card>
               <p className="py-6 text-center text-sm text-slate-500">
-                Belum ada jadwal untuk semester aktif ini.
+                {scope.terbatas ? "Belum ada jadwal mengajar untukmu pada semester aktif ini." : "Belum ada jadwal untuk semester aktif ini."}
               </p>
             </Card>
           ) : null}

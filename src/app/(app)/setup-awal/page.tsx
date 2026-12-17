@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSession, validasiTenant } from "@/lib/auth";
 import { BuatKodeSetup } from "@/components/buat-kode-setup";
@@ -16,11 +17,15 @@ import {
 } from "@/components/ui";
 
 /**
- * Setup awal platform + empat tenant demo (MI, MTs, MA, SMP).
- * - Belum ada operator: Admin/Kepala tenant yang login membuat operator
- *   pertama (kata sandi diketik sendiri di form ini) + tenant demo.
- * - Operator sudah ada: hanya operator yang dapat membuat/melengkapi
- *   tenant demo; form sandi hanya tampil untuk admin demo yang belum ada.
+ * Setup awal platform + empat tenant demo (MI, MTs, MA, SMP). Halaman ini
+ * khusus Operator Platform:
+ * - Operator sudah ada: hanya sesi operator platform yang boleh membuka
+ *   halaman ini. Tenant Admin/Kepala (dan role tenant lain) ditolak di
+ *   server, bukan hanya disembunyikan dari menu.
+ * - Belum ada operator (bootstrap): Admin/Kepala tenant yang login, atau
+ *   pemegang kode setup sekali pakai yang dibuat Admin/Kepala itu, dapat
+ *   membuat operator pertama (kata sandi diketik sendiri di form ini) +
+ *   tenant demo. Begitu operator terbentuk, jalur bootstrap tertutup.
  * Kata sandi diketik Zahra langsung di form ini; setelah setup awal
  * berhasil, akun lama hasan@aliyah.com dinonaktifkan.
  */
@@ -87,9 +92,24 @@ export default async function SetupAwalPage({
     ),
   ]);
 
+  // Guard server: operator platform harus benar-benar ada di database
+  // (bukan sekadar klaim sesi) dan bukan sesi izin bantuan tenant.
+  const operatorLogin =
+    session?.isOperator && !session.aksesBantuanId
+      ? await prisma.user.findFirst({
+          where: {
+            id: session.userId,
+            isOperator: true,
+            isAktif: true,
+            deletedAt: null,
+          },
+          select: { id: true },
+        })
+      : null;
+
   let bolehSetup = false;
   let adminKepalaLogin = false;
-  if (session?.isOperator && !session.aksesBantuanId) {
+  if (operatorLogin) {
     bolehSetup = true;
   } else if (
     session &&
@@ -104,16 +124,31 @@ export default async function SetupAwalPage({
         hasil.session.role === "KEPALA_MADRASAH");
     bolehSetup = adminKepalaLogin;
   }
-  // Tanpa sesi, form tetap tampil selagi belum ada operator agar kode
-  // setup sekali pakai dapat dimasukkan di domain aplikasi. Action
-  // memvalidasi kode/sesi sebelum mengubah apa pun.
+  if (!bolehSetup && operatorList.length > 0) {
+    // Operator sudah ada: tenant Admin/Kepala dan role lain tidak dapat
+    // membuka halaman/status setup sama sekali.
+    redirect(
+      session?.madrasahId
+        ? "/dashboard?error=akses-ditolak"
+        : "/login?error=" +
+            encodeURIComponent(
+              "Setup Awal & Demo khusus Operator Platform. Masuk sebagai operator untuk membukanya.",
+            ),
+    );
+  }
+  if (!bolehSetup && session && operatorList.length === 0) {
+    // Bootstrap hanya untuk Admin/Kepala tenant yang login; sesi role
+    // lain ditolak. Tanpa sesi, form kode sekali pakai tetap tampil agar
+    // kode dapat dimasukkan di domain aplikasi.
+    redirect("/dashboard?error=akses-ditolak");
+  }
   const tampilForm = bolehSetup || operatorList.length === 0;
 
   return (
     <>
       <PageTitle
         title="Setup Awal & Tenant Demo"
-        description="Membuat akun Operator Platform pertama dan empat tenant demo (MI, MTs, MA, SMP) untuk bahan demo penjualan. Operator tidak menjadi anggota tenant mana pun dan tidak dapat membuka data madrasah tanpa izin bantuan sementara."
+        description="Khusus Operator Platform: membuat akun operator pertama dan empat tenant demo (MI, MTs, MA, SMP) untuk bahan demo penjualan. Operator tidak menjadi anggota tenant mana pun dan tidak dapat membuka data sekolah/madrasah tanpa izin bantuan sementara."
       />
       <ErrorBanner message={error} />
       <SuccessBanner message={sukses} />
@@ -312,8 +347,8 @@ export default async function SetupAwalPage({
             </form>
           ) : (
             <p className="text-sm text-slate-600">
-              Operator platform sudah ada. Masuk sebagai operator untuk
-              membuat/melengkapi tenant demo dari halaman ini.
+              Halaman ini khusus Operator Platform. Masuk sebagai operator
+              untuk membuat/melengkapi tenant demo dari halaman ini.
             </p>
           )}
         </Card>

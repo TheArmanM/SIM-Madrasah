@@ -23,106 +23,227 @@ import {
 } from "@/components/app-shell";
 
 interface MenuItem extends MenuItemShell {
-  roles?: Role[]; // kosong = semua role tenant
   fitur?: string; // kode fitur tambahan yang harus aktif
 }
 
-const GRUP_STAF: { judul: string; items: MenuItem[] }[] = [
-  {
-    judul: "Utama",
-    items: [
-      { href: "/dashboard", label: "Dashboard" },
-      { href: "/pengumuman", label: "Pengumuman" },
-      { href: "/notifikasi", label: "Notifikasi" },
-      { href: "/kalender", label: "Kalender Akademik" },
-    ],
-  },
-  {
-    judul: "Akademik",
-    items: [
-      { href: "/master/tahun-ajaran", label: "Tahun Ajaran" },
-      { href: "/master/jenjang", label: "Kelas & Rombel" },
-      { href: "/master/mata-pelajaran", label: "Mata Pelajaran" },
-      { href: "/master/guru", label: "Guru" },
-      { href: "/master/siswa", label: "Siswa" },
-      { href: "/jadwal", label: "Jadwal Pelajaran" },
-      { href: "/absensi/siswa", label: "Absensi Siswa" },
-      { href: "/absensi/guru", label: "Absensi Guru" },
-      { href: "/jurnal", label: "Jurnal Mengajar" },
-      { href: "/nilai", label: "Penilaian" },
-      { href: "/rapor", label: "Rapor" },
-      { href: "/cbt", label: "CBT / Ujian Online", fitur: "CBT_UJIAN_ONLINE", roles: ["ADMIN_MADRASAH", "KEPALA_MADRASAH", "GURU"] },
-      { href: "/lms", label: "LMS / Kelas Online", fitur: "LMS_KELAS_ONLINE", roles: ["ADMIN_MADRASAH", "KEPALA_MADRASAH", "GURU"] },
-    ],
-  },
-  {
-    judul: "Layanan",
-    items: [
-      { href: "/ppdb", label: "PPDB" },
-      { href: "/keuangan", label: "Keuangan" },
-      { href: "/perpustakaan", label: "Perpustakaan", fitur: "PERPUSTAKAAN" },
-      { href: "/inventaris", label: "Inventaris", fitur: "INVENTARIS" },
-      { href: "/persuratan", label: "Persuratan", fitur: "PERSURATAN" },
-      {
-        href: "/berkas",
-        label: "Berkas & Foto",
-        fitur: "UPLOAD_BERKAS",
-        roles: ["ADMIN_MADRASAH", "KEPALA_MADRASAH", "TATA_USAHA"],
-      },
-      {
-        href: "/landing",
-        label: "Landing Page",
-        fitur: "LANDING_PAGE_MADRASAH",
-        roles: ["ADMIN_MADRASAH", "KEPALA_MADRASAH"],
-      },
-      {
-        href: "/domain-khusus",
-        label: "Domain Khusus",
-        fitur: "DOMAIN_KHUSUS",
-        roles: ["ADMIN_MADRASAH", "KEPALA_MADRASAH"],
-      },
-      {
-        href: "/notifikasi-whatsapp",
-        label: "Notifikasi WhatsApp",
-        fitur: "NOTIFIKASI_WHATSAPP",
-        roles: ["ADMIN_MADRASAH", "KEPALA_MADRASAH", "TATA_USAHA", "BENDAHARA"],
-      },
-      {
-        href: "/keuangan/pembayaran-demo",
-        label: "Pembayaran SPP Demo",
-        fitur: "PAYMENT_GATEWAY_SPP",
-        roles: ["BENDAHARA", "ADMIN_MADRASAH", "KEPALA_MADRASAH"],
-      },
-    ],
-  },
-  {
-    judul: "Sistem",
-    items: [
-      {
-        href: "/laporan",
-        label: "Laporan Eksekutif",
-        roles: ["ADMIN_MADRASAH", "KEPALA_MADRASAH"],
-      },
-      { href: "/pengguna", label: "Pengguna", roles: ["ADMIN_MADRASAH"] },
-      {
-        href: "/privasi-data",
-        label: "Privasi & Data",
-        roles: ["ADMIN_MADRASAH", "KEPALA_MADRASAH"],
-      },
-      {
-        href: "/audit",
-        label: "Audit Log",
-        roles: ["ADMIN_MADRASAH", "KEPALA_MADRASAH"],
-      },
-      {
-        href: "/setup-awal",
-        label: "Setup Awal & Demo",
-        roles: ["ADMIN_MADRASAH", "KEPALA_MADRASAH"],
-      },
-      { href: "/akun", label: "Akun Saya" },
-    ],
-  },
-];
+/**
+ * Menu staf per role: ramping dan berkelompok jelas. Setiap role hanya
+ * melihat menu pekerjaannya; Setup Awal & Demo tidak pernah tampil di
+ * menu tenant (hanya konsol operator platform / bootstrap awal).
+ */
+type RoleStaf = Exclude<Role, "SISWA" | "WALI_MURID">;
+
+const MENU_PER_ROLE: Record<RoleStaf, { judul: string; items: MenuItem[] }[]> = {
+  ADMIN_MADRASAH: [
+    {
+      judul: "Utama",
+      items: [
+        { href: "/dashboard", label: "Dashboard" },
+        { href: "/pengumuman", label: "Pengumuman" },
+        { href: "/notifikasi", label: "Notifikasi" },
+        { href: "/kalender", label: "Kalender Akademik" },
+      ],
+    },
+    {
+      judul: "Data & Akademik",
+      items: [
+        { href: "/impor-data", label: "Impor Data" },
+        { href: "/master/siswa", label: "Siswa" },
+        { href: "/master/guru", label: "Guru" },
+        { href: "/master/jenjang", label: "Kelas & Rombel" },
+        { href: "/master/mata-pelajaran", label: "Mata Pelajaran" },
+        { href: "/jadwal", label: "Jadwal Pelajaran" },
+        { href: "/absensi/siswa", label: "Absensi Siswa" },
+        { href: "/absensi/guru", label: "Absensi Guru" },
+        { href: "/jurnal", label: "Jurnal Mengajar" },
+        { href: "/nilai", label: "Penilaian" },
+        { href: "/rapor", label: "Rapor" },
+        { href: "/cbt", label: "CBT / Ujian Online", fitur: "CBT_UJIAN_ONLINE" },
+        { href: "/lms", label: "LMS / Kelas Online", fitur: "LMS_KELAS_ONLINE" },
+      ],
+    },
+    {
+      judul: "Layanan",
+      items: [
+        { href: "/ppdb", label: "PPDB" },
+        { href: "/keuangan", label: "Keuangan" },
+        { href: "/keuangan/pembayaran", label: "Pembayaran SPP" },
+        {
+          href: "/keuangan/pembayaran-demo",
+          label: "Tinjau Pembayaran SPP",
+          fitur: "PAYMENT_GATEWAY_SPP",
+        },
+        {
+          href: "/notifikasi-whatsapp",
+          label: "Notifikasi WhatsApp",
+          fitur: "NOTIFIKASI_WHATSAPP",
+        },
+        { href: "/perpustakaan", label: "Perpustakaan", fitur: "PERPUSTAKAAN" },
+        { href: "/inventaris", label: "Inventaris", fitur: "INVENTARIS" },
+        { href: "/persuratan", label: "Persuratan", fitur: "PERSURATAN" },
+        { href: "/berkas", label: "Berkas & Foto", fitur: "UPLOAD_BERKAS" },
+        { href: "/landing", label: "Landing Page", fitur: "LANDING_PAGE_MADRASAH" },
+        { href: "/domain-khusus", label: "Domain Khusus", fitur: "DOMAIN_KHUSUS" },
+      ],
+    },
+    {
+      judul: "Pengaturan",
+      items: [
+        { href: "/master/tahun-ajaran", label: "Tahun Ajaran" },
+        { href: "/laporan", label: "Laporan Eksekutif" },
+        { href: "/pengguna", label: "Pengguna" },
+        { href: "/privasi-data", label: "Privasi & Data" },
+        { href: "/audit", label: "Audit Log" },
+        { href: "/akun", label: "Akun Saya" },
+      ],
+    },
+  ],
+  KEPALA_MADRASAH: [
+    {
+      judul: "Utama",
+      items: [
+        { href: "/dashboard", label: "Dashboard Keputusan" },
+        { href: "/pengumuman", label: "Pengumuman" },
+        { href: "/kalender", label: "Kalender Akademik" },
+      ],
+    },
+    {
+      judul: "Keputusan & Pantauan",
+      items: [
+        { href: "/laporan", label: "Laporan Eksekutif" },
+        { href: "/ppdb", label: "PPDB" },
+        { href: "/keuangan", label: "Keuangan" },
+        { href: "/keuangan/pembayaran", label: "Pembayaran SPP" },
+        {
+          href: "/keuangan/pembayaran-demo",
+          label: "Tinjau Pembayaran SPP",
+          fitur: "PAYMENT_GATEWAY_SPP",
+        },
+        {
+          href: "/landing",
+          label: "Persetujuan Landing Page",
+          fitur: "LANDING_PAGE_MADRASAH",
+        },
+        { href: "/cbt", label: "CBT / Ujian Online", fitur: "CBT_UJIAN_ONLINE" },
+        { href: "/lms", label: "LMS / Kelas Online", fitur: "LMS_KELAS_ONLINE" },
+      ],
+    },
+    {
+      judul: "Pengaturan",
+      items: [
+        { href: "/privasi-data", label: "Privasi & Data" },
+        { href: "/audit", label: "Audit Log" },
+        { href: "/akun", label: "Akun Saya" },
+      ],
+    },
+  ],
+  GURU: [
+    {
+      judul: "Utama",
+      items: [
+        { href: "/dashboard", label: "Dashboard" },
+        { href: "/kelas-saya", label: "Kelas Saya Hari Ini" },
+        { href: "/pengumuman", label: "Pengumuman" },
+        { href: "/notifikasi", label: "Notifikasi" },
+      ],
+    },
+    {
+      judul: "Mengajar",
+      items: [
+        { href: "/jadwal", label: "Jadwal Pelajaran" },
+        { href: "/absensi/siswa", label: "Absensi Siswa" },
+        { href: "/jurnal", label: "Jurnal Mengajar" },
+        { href: "/nilai", label: "Penilaian" },
+        { href: "/rapor", label: "Rapor" },
+        { href: "/cbt", label: "CBT / Ujian Online", fitur: "CBT_UJIAN_ONLINE" },
+        { href: "/lms", label: "LMS / Kelas Online", fitur: "LMS_KELAS_ONLINE" },
+      ],
+    },
+    { judul: "Sistem", items: [{ href: "/akun", label: "Akun Saya" }] },
+  ],
+  TATA_USAHA: [
+    {
+      judul: "Utama",
+      items: [
+        { href: "/dashboard", label: "Dashboard" },
+        { href: "/pengumuman", label: "Pengumuman" },
+        { href: "/kalender", label: "Kalender Akademik" },
+      ],
+    },
+    {
+      judul: "Data & Akademik",
+      items: [
+        { href: "/master/siswa", label: "Siswa" },
+        { href: "/master/guru", label: "Guru" },
+        { href: "/master/jenjang", label: "Kelas & Rombel" },
+        { href: "/absensi/siswa", label: "Absensi Siswa" },
+        { href: "/jurnal", label: "Jurnal Mengajar" },
+      ],
+    },
+    {
+      judul: "Layanan",
+      items: [
+        { href: "/ppdb", label: "PPDB" },
+        { href: "/berkas", label: "Berkas & Foto", fitur: "UPLOAD_BERKAS" },
+        { href: "/perpustakaan", label: "Perpustakaan", fitur: "PERPUSTAKAAN" },
+        { href: "/inventaris", label: "Inventaris", fitur: "INVENTARIS" },
+        { href: "/persuratan", label: "Persuratan", fitur: "PERSURATAN" },
+        {
+          href: "/notifikasi-whatsapp",
+          label: "Notifikasi WhatsApp",
+          fitur: "NOTIFIKASI_WHATSAPP",
+        },
+      ],
+    },
+    { judul: "Sistem", items: [{ href: "/akun", label: "Akun Saya" }] },
+  ],
+  BENDAHARA: [
+    {
+      judul: "Utama",
+      items: [
+        { href: "/dashboard", label: "Dashboard" },
+        { href: "/pengumuman", label: "Pengumuman" },
+        { href: "/notifikasi", label: "Notifikasi" },
+      ],
+    },
+    {
+      judul: "Keuangan",
+      items: [
+        { href: "/keuangan", label: "Keuangan" },
+        { href: "/keuangan/pembayaran", label: "Pembayaran SPP" },
+        {
+          href: "/keuangan/pembayaran-demo",
+          label: "Tinjau Pembayaran SPP",
+          fitur: "PAYMENT_GATEWAY_SPP",
+        },
+        { href: "/keuangan/kas", label: "Kas" },
+        {
+          href: "/notifikasi-whatsapp",
+          label: "Notifikasi WhatsApp",
+          fitur: "NOTIFIKASI_WHATSAPP",
+        },
+      ],
+    },
+    { judul: "Sistem", items: [{ href: "/akun", label: "Akun Saya" }] },
+  ],
+  PUSTAKAWAN: [
+    {
+      judul: "Utama",
+      items: [
+        { href: "/dashboard", label: "Dashboard" },
+        { href: "/pengumuman", label: "Pengumuman" },
+      ],
+    },
+    {
+      judul: "Layanan",
+      items: [
+        { href: "/perpustakaan", label: "Perpustakaan", fitur: "PERPUSTAKAAN" },
+        { href: "/inventaris", label: "Inventaris", fitur: "INVENTARIS" },
+      ],
+    },
+    { judul: "Sistem", items: [{ href: "/akun", label: "Akun Saya" }] },
+  ],
+};
 
 const GRUP_PORTAL: { judul: string; items: MenuItem[] }[] = [
   {
@@ -183,20 +304,27 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       items: grup.items.filter((item) => !item.fitur || fiturAktif.has(item.fitur)).map(({ href, label }) => ({ href, label })),
     }));
   } else {
-    grupMenu = GRUP_STAF.map((grup) => ({
-      judul: grup.judul,
-      items: grup.items
-        .filter(
-          (item) =>
-            (!item.roles ||
-              (session.role && item.roles.includes(session.role))) &&
-            (!item.fitur || fiturAktif.has(item.fitur)),
-        )
-        .map(({ href, label }) => ({ href, label })),
-    })).filter((grup) => grup.items.length > 0);
+    const menuRole =
+      session.role && session.role in MENU_PER_ROLE
+        ? MENU_PER_ROLE[session.role as RoleStaf]
+        : [];
+    grupMenu = menuRole
+      .map((grup) => ({
+        judul: grup.judul,
+        items: grup.items
+          .filter((item) => !item.fitur || fiturAktif.has(item.fitur))
+          .map(({ href, label }) => ({ href, label })),
+      }))
+      .filter((grup) => grup.items.length > 0);
     if (session.isOperator && !session.aksesBantuanId) {
-      grupMenu = grupMenu.map((grup) =>
-        grup.judul === "Sistem"
+      // Operator yang juga anggota tenant kembali ke konsol platform
+      // (Setup Awal & Demo hanya ada di sana, bukan di menu tenant).
+      const indeksSistem = grupMenu.findIndex(
+        (grup) => grup.judul === "Pengaturan" || grup.judul === "Sistem",
+      );
+      const tujuan = indeksSistem >= 0 ? indeksSistem : grupMenu.length - 1;
+      grupMenu = grupMenu.map((grup, i) =>
+        i === tujuan
           ? {
               ...grup,
               items: [

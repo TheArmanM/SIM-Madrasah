@@ -8,6 +8,14 @@ import { requireRole } from "@/lib/auth";
 import { catatAudit } from "@/lib/audit";
 import { parseTanggal } from "@/lib/kegiatan";
 import { JENIS_KOMPONEN_LIST, konteksAktif } from "@/lib/nilai";
+import {
+  ambilGuruScope,
+  parsePasanganForm,
+  scopeBolehMapel,
+  scopeBolehPasangan,
+  scopeBolehRombelWali,
+  scopeGuruIdUntukPasangan,
+} from "@/lib/guru-scope";
 
 // Tahap 3: admin, tata usaha, dan guru boleh menulis nilai/rapor;
 // kenaikan kelas dibatasi admin & tata usaha. madrasahId dari sesi.
@@ -47,6 +55,10 @@ export async function aturKkm(formData: FormData): Promise<void> {
     where: { id: mataPelajaranId, madrasahId, deletedAt: null },
   });
   if (!mapel) gagal(path, "Mata pelajaran tidak valid.");
+  const scopeKkm = await ambilGuruScope(session);
+  if (!scopeBolehMapel(scopeKkm, mapel.id)) {
+    gagal(path, "Mata pelajaran ini bukan ampuanmu. Hubungi Admin bila pengaturan pengampu belum sesuai.");
+  }
 
   await prisma.kkmMapel.upsert({
     where: {
@@ -70,9 +82,17 @@ export async function buatKomponenNilai(formData: FormData): Promise<void> {
   const session = await requireRole(ROLE_TULIS);
   const madrasahId = session.madrasahId;
   const path = "/nilai";
-  const rombelId = teks(formData, "rombelId");
-  const mataPelajaranId = teks(formData, "mataPelajaranId");
-  const guruId = teksOpsional(formData, "guruId");
+  const pasangan = parsePasanganForm(teks(formData, "pasangan"));
+  const rombelId = pasangan?.rombelId ?? teks(formData, "rombelId");
+  const mataPelajaranId = pasangan?.mataPelajaranId ?? teks(formData, "mataPelajaranId");
+  let guruId = teksOpsional(formData, "guruId");
+  const scopeKomponen = await ambilGuruScope(session);
+  if (scopeKomponen.terbatas) {
+    if (!scopeBolehPasangan(scopeKomponen, rombelId, mataPelajaranId)) {
+      gagal(path, "Kelas/mata pelajaran ini bukan ampuanmu. Hubungi Admin bila pengaturan pengampu belum sesuai.");
+    }
+    guruId = scopeGuruIdUntukPasangan(scopeKomponen, rombelId, mataPelajaranId);
+  }
   const nama = teks(formData, "nama");
   const jenis = teks(formData, "jenis") as JenisKomponenNilai;
   const bobot = Number(teks(formData, "bobot"));
@@ -147,6 +167,10 @@ export async function simpanNilaiSiswa(formData: FormData): Promise<void> {
     include: { rombel: true, mataPelajaran: true },
   });
   if (!komponen) gagal("/nilai", "Komponen nilai tidak ditemukan.");
+  const scopeNilai = await ambilGuruScope(session);
+  if (!scopeBolehPasangan(scopeNilai, komponen.rombelId, komponen.mataPelajaranId)) {
+    gagal("/nilai", "Komponen nilai ini bukan kelas/mata pelajaran ampuanmu.");
+  }
 
   const penempatan = await prisma.penempatanSiswa.findMany({
     where: {
@@ -240,6 +264,23 @@ export async function simpanSikapRapor(formData: FormData): Promise<void> {
     where: { id: siswaId, madrasahId, deletedAt: null },
   });
   if (!siswa) gagal("/rapor", "Siswa tidak ditemukan.");
+  const scopeRapor = await ambilGuruScope(session);
+  if (scopeRapor.terbatas) {
+    // Sikap & catatan wali hanya diisi wali kelas rombel siswa tersebut.
+    if (!scopeBolehRombelWali(scopeRapor, rombelId)) {
+      gagal(path, "Sikap dan catatan wali hanya dapat diisi wali kelas rombel ini.");
+    }
+    const penempatanSiswa = await prisma.penempatanSiswa.findFirst({
+      where: {
+        madrasahId,
+        siswaId: siswa.id,
+        rombelId,
+        ...(scopeRapor.tahunAjaranId ? { tahunAjaranId: scopeRapor.tahunAjaranId } : {}),
+      },
+      select: { id: true },
+    });
+    if (!penempatanSiswa) gagal("/rapor", "Siswa ini bukan siswa rombel wali kelasmu.");
+  }
 
   const data = {
     predikatSikap: predikatSikap?.toUpperCase() ?? null,

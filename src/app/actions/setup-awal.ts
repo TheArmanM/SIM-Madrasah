@@ -102,7 +102,7 @@ export async function buatKodeSetupAwal(): Promise<HasilKodeSetup> {
   if (!session) {
     return {
       error:
-        "Kode setup hanya dapat dibuat Admin/Kepala Madrasah yang sudah login, selagi belum ada operator platform.",
+        "Kode setup hanya dapat dibuat Admin/Kepala sekolah/madrasah yang sudah login, selagi belum ada operator platform.",
     };
   }
   const kode = buatKodeSetupMentah();
@@ -212,7 +212,12 @@ async function jalankanSetupAwalOperatorDemo(
           },
         },
       });
-      if (baris && kodeSetupMasihBerlaku(baris)) {
+      if (
+        baris &&
+        kodeSetupMasihBerlaku(baris) &&
+        baris.dibuatOleh.isAktif &&
+        !baris.dibuatOleh.deletedAt
+      ) {
         kodeSetupId = baris.id;
         session = {
           userId: baris.dibuatOleh.id,
@@ -226,8 +231,8 @@ async function jalankanSetupAwalOperatorDemo(
   if (!session) {
     gagal(
       operatorList.length === 0
-        ? "Setup awal memerlukan login Admin/Kepala Madrasah atau kode setup sekali pakai yang masih berlaku."
-        : "Operator platform sudah ada. Masuk sebagai operator untuk mengelola tenant demo.",
+        ? "Setup awal memerlukan login Admin/Kepala sekolah/madrasah atau kode setup sekali pakai yang masih berlaku."
+        : "Setup Awal & Demo khusus Operator Platform. Tenant Admin/Kepala tidak dapat menjalankannya; masuk sebagai operator untuk mengelola tenant demo.",
     );
   }
 

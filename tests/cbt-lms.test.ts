@@ -17,3 +17,11 @@ test("jadwal dan batas durasi ujian", () => {
   assert.equal(ujianBisaDikerjakan(new Date("2026-12-17T07:00:00Z"), mulai, selesai), false);
   assert.equal(batasPengerjaan(new Date("2026-12-17T09:30:00Z"), 60, selesai).toISOString(), selesai.toISOString());
 });
+import { nomorSoalKosong, formatSisaWaktu } from "../src/lib/cbt-lms";
+test("soal kosong dan format sisa waktu CBT", () => {
+  assert.deepEqual(nomorSoalKosong(["a", "b", "c"], { a: "x", b: "  ", c: "" }), [2, 3]);
+  assert.deepEqual(nomorSoalKosong(["a"], { a: "y" }), []);
+  assert.equal(formatSisaWaktu(61_000), "01:01");
+  assert.equal(formatSisaWaktu(3_661_000), "1:01:01");
+  assert.equal(formatSisaWaktu(-5), "00:00");
+});
