@@ -424,7 +424,7 @@ dengan string langsung tanpa `-pooler` (untuk migrasi Prisma).
 npm install
 cp .env.example .env   # sesuaikan DATABASE_URL dan AUTH_SECRET
 npm run db:migrate     # buat tabel dari prisma/schema.prisma
-npm run db:seed        # operator platform + 3 tenant demo MI/MTs/MA (password dari env SEED_*)
+npm run db:seed        # operator platform + tenant demo MI/MTs/MA/SMP (password dari env SEED_*)
 npm run dev            # http://localhost:3000
 ```
 
@@ -439,15 +439,21 @@ nama env lama `SEED_SUPERADMIN_*` masih diterima):
 - Admin tenant demo per jenjang: MI `demo@sim-madrasah.my.id`
   (kelas 1-6), MTs `demo-mts@sim-madrasah.my.id` (kelas 7-9), MA
   `demo-ma@sim-madrasah.my.id` (kelas 10-12)
+- Tenant demo sekolah umum SMP `sekolah-demo-smp` (kelas 7-9), login role
+  inti saja: Admin `demo-sekolah@simsekolahku.my.id`, Kepala
+  `kepala.demo@simsekolahku.my.id`, Guru `guru.demo@simsekolahku.my.id`,
+  Siswa `siswa.demo@simsekolahku.my.id`, Wali
+  `wali.demo@simsekolahku.my.id`. Role TU/Bendahara/Pustakawan tetap ada
+  di sistem sebagai opsi, tanpa akun demo.
 - Portal siswa/wali demo per tenant: `siswa.demo@`/`wali.demo@` (MI),
   `siswa.demo.mts@`/`wali.demo.mts@` (MTs), `siswa.demo.ma@`/
   `wali.demo.ma@sim-madrasah.my.id` (MA); password seed sama dengan
   `SEED_ADMIN_PASSWORD`
 
-Tanpa akses database, operator pertama dan tiga tenant demo juga dapat
+Tanpa akses database, operator pertama dan tenant demo juga dapat
 dibuat dari halaman `/setup-awal` dalam satu form: Admin/Kepala tenant
 yang sudah login (selagi belum ada operator) menetapkan kata sandi
-operator `admin@sim-madrasah.my.id` dan admin demo MI/MTs/MA sendiri
+operator `admin@sim-madrasah.my.id` dan admin demo MI/MTs/MA/SMP dan kata sandi bersama role inti demo SMP sendiri
 atau memakai tombol Buat Sandi Kuat di form (sandi hasil generate hanya
 tampil di form untuk disimpan pemilik akun, tidak dikirim ke mana pun).
 Sesudah operator ada, hanya operator yang dapat membuat/melengkapi

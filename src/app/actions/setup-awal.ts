@@ -257,6 +257,8 @@ async function jalankanSetupAwalOperatorDemo(
     adminId?: string;
     namaAdmin: string;
     passwordAdmin: string | null;
+    passwordRole: string | null;
+    roleSudahSah: boolean;
   }
   const rencanaDemo: RencanaTenantDemo[] = [];
   for (const konfigurasi of TENANT_DEMO) {
@@ -299,6 +301,37 @@ async function jalankanSetupAwalOperatorDemo(
       }
       adminSudahSah = true;
     }
+    // Akun role demo sekolah: semua email harus bebas atau sudah menjadi
+    // membership role yang benar di tenant demo ini.
+    const akunRoleDemo = [
+      ...(konfigurasi.akunRole ?? []).map((a) => ({ email: a.email, role: a.role, label: a.label })),
+      ...(konfigurasi.akunRole ? [
+        { email: konfigurasi.emailSiswa, role: "SISWA" as const, label: "Siswa" },
+        { email: konfigurasi.emailWali, role: "WALI_MURID" as const, label: "Wali" },
+      ] : []),
+    ];
+    let roleSudahSah = akunRoleDemo.length === 0;
+    if (akunRoleDemo.length > 0) {
+      let semuaSah = true;
+      for (const akun of akunRoleDemo) {
+        const pengguna = await prisma.user.findUnique({
+          where: { email: akun.email },
+          select: { id: true, isOperator: true, deletedAt: true },
+        });
+        if (!pengguna) { semuaSah = false; continue; }
+        if (pengguna.isOperator || pengguna.deletedAt) {
+          gagal(`Email ${akun.email} sudah dipakai akun lain. Setup tidak menimpa akun yang sudah ada.`);
+        }
+        const membership = tenantAda ? await prisma.membership.findFirst({
+          where: { userId: pengguna.id, madrasahId: tenantAda.id, role: akun.role },
+          select: { id: true },
+        }) : null;
+        if (!membership) {
+          gagal(`Email ${akun.email} sudah dipakai akun yang bukan ${akun.label} tenant demo ${konfigurasi.kodeJenjang}. Setup tidak menimpa akun yang sudah ada.`);
+        }
+      }
+      roleSudahSah = semuaSah;
+    }
     rencanaDemo.push({
       konfigurasi,
       adminSudahSah,
@@ -313,6 +346,15 @@ async function jalankanSetupAwalOperatorDemo(
             `passwordAdminDemo${konfigurasi.akhiranField}`,
             `konfirmasiAdminDemo${konfigurasi.akhiranField}`,
             `admin demo ${konfigurasi.kodeJenjang}`,
+          )
+        : null,
+      roleSudahSah,
+      passwordRole: !roleSudahSah
+        ? validasiKataSandiBaru(
+            formData,
+            `passwordRoleDemo${konfigurasi.akhiranField}`,
+            `konfirmasiRoleDemo${konfigurasi.akhiranField}`,
+            `role demo ${konfigurasi.kodeJenjang}`,
           )
         : null,
     });
@@ -423,6 +465,9 @@ async function jalankanSetupAwalOperatorDemo(
             randomBytes(32).toString("hex"),
             10,
           ),
+          hashKataSandiRole: rencana.passwordRole
+            ? await bcrypt.hash(rencana.passwordRole, 10)
+            : undefined,
         },
         konfigurasi,
       );
@@ -458,6 +503,7 @@ async function jalankanSetupAwalOperatorDemo(
         jenjang: konfigurasi.kodeJenjang,
         adminDemo: konfigurasi.emailAdmin,
         adminDemoDibuat: adminDibuat,
+        akunRole: (konfigurasi.akunRole ?? []).map((a) => a.email),
         operatorDibuat,
       },
     });
@@ -506,7 +552,7 @@ async function jalankanSetupAwalOperatorDemo(
   revalidatePath(PATH);
   revalidatePath("/operator");
 
-  const pesanSukses = `Setup selesai: operator ${EMAIL_OPERATOR_AWAL} dan tiga tenant demo (MI, MTs, MA) siap${adminLamaDinonaktifkan ? `, akun lama ${EMAIL_ADMIN_LAMA} dinonaktifkan` : ""}. Masuk sebagai operator untuk memeriksa /operator, atau sebagai admin demo MI/MTs/MA untuk membuka tenant demonya.`;
+  const pesanSukses = `Setup selesai: operator ${EMAIL_OPERATOR_AWAL} dan empat tenant demo (MI, MTs, MA, SMP) siap${adminLamaDinonaktifkan ? `, akun lama ${EMAIL_ADMIN_LAMA} dinonaktifkan` : ""}. Masuk sebagai operator untuk memeriksa /operator, atau sebagai admin demo MI/MTs/MA/SMP untuk membuka tenant demonya.`;
 
   // Bila sesi saat ini milik akun lama yang baru dinonaktifkan, akhiri
   // sesi dan arahkan ke login dengan akun baru.

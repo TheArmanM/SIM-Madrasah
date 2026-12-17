@@ -19,7 +19,7 @@ export const EMAIL_ADMIN_DEMO = "demo@sim-madrasah.my.id";
 export const EMAIL_SISWA_DEMO = "siswa.demo@sim-madrasah.my.id";
 export const EMAIL_WALI_DEMO = "wali.demo@sim-madrasah.my.id";
 
-export type KodeJenjangDemo = "MI" | "MTs" | "MA";
+export type KodeJenjangDemo = "MI" | "MTs" | "MA" | "SMP";
 
 export interface KonfigurasiTenantDemo {
   kodeJenjang: KodeJenjangDemo;
@@ -29,6 +29,8 @@ export interface KonfigurasiTenantDemo {
   emailAdmin: string;
   emailSiswa: string;
   emailWali: string;
+  /** Akun role tambahan selain admin/siswa/wali (demo sekolah umum). */
+  akunRole?: { role: "KEPALA_MADRASAH" | "GURU" | "TATA_USAHA" | "BENDAHARA" | "PUSTAKAWAN"; email: string; nama: string; label: string }[];
   /** Akhiran field form setup: "" (MI, kompatibel lama), "Mts", "Ma". */
   akhiranField: string;
   /** Tingkat pertama; MI 1-6, MTs 7-9, MA 10-12. */
@@ -190,6 +192,53 @@ export const TENANT_DEMO: KonfigurasiTenantDemo[] = [
         "Pendaftaran peserta didik baru kelas 10 Madrasah Demo MA dibuka bagi lulusan MTs/SMP. Daftar melalui tombol Daftar PPDB, lalu siapkan KK, akta, ijazah/SKL, dan pas foto untuk verifikasi.",
     },
   },
+  {
+    kodeJenjang: "SMP",
+    slug: "sekolah-demo-smp",
+    nama: "Sekolah Demo SMP",
+    namaAdmin: "Admin Sekolah Demo SMP",
+    emailAdmin: "demo-sekolah@simsekolahku.my.id",
+    emailSiswa: "siswa.demo@simsekolahku.my.id",
+    emailWali: "wali.demo@simsekolahku.my.id",
+    akunRole: [
+      { role: "KEPALA_MADRASAH", email: "kepala.demo@simsekolahku.my.id", nama: "Kepala Sekolah Demo SMP", label: "Kepala Sekolah" },
+      { role: "GURU", email: "guru.demo@simsekolahku.my.id", nama: "Guru Demo Satu", label: "Guru" },
+    ],
+    akhiranField: "Smp",
+    tingkatAwal: 7,
+    jumlahTingkat: 3,
+    kapasitasRombel: 32,
+    mapel: [
+      { kode: "MTK", nama: "Matematika", kelompok: "Umum" },
+      { kode: "BING", nama: "Bahasa Inggris", kelompok: "Umum" },
+    ],
+    materiJurnal: "Bilangan bulat dan operasinya (contoh)",
+    catatanJurnal: "Siswa berlatih soal cerita bilangan bulat.",
+    asalSekolahPPDB: "SD Contoh",
+    nominalSPP: 200000,
+    awalanId: "DEMO-SMP",
+    buku: [
+      { isbn: "9786020000031", judul: "Matematika untuk SMP", penulis: "Tim Penulis", kategori: "Pelajaran" },
+      { isbn: "9786020000032", judul: "Bahasa Inggris untuk SMP", penulis: "Tim Penulis", kategori: "Pelajaran" },
+    ],
+    landing: {
+      warnaAksen: "BIRU",
+      sambutanKepala:
+        "Selamat datang di Sekolah Demo SMP. Kami mendampingi peserta didik kelas 7-9 bertumbuh cerdas, berkarakter, dan siap menghadapi jenjang berikutnya. Ini adalah sekolah contoh untuk demo SIM Sekolah.",
+      namaKepala: "Kepala Sekolah Demo SMP",
+      profil:
+        "Sekolah Demo SMP adalah sekolah menengah pertama contoh dengan kelas 7 sampai 9. Pembelajaran menekankan literasi, numerasi, sains, bahasa Inggris, dan pembinaan karakter remaja.",
+      visi: "Terwujudnya peserta didik kelas 7-9 yang cerdas, berkarakter, terampil, dan siap melanjutkan pendidikan.",
+      misi: "Menguatkan literasi dan numerasi\nMengembangkan sains dan bahasa Inggris\nMembina kepemimpinan dan kemandirian siswa\nMembangun kemitraan dengan orang tua",
+      program: "Kelas Bahasa Inggris\nOlimpiade Sains & Matematika\nLiterasi Digital\nOSIS dan Pramuka",
+      fasilitas: "Ruang kelas 7-9\nLaboratorium komputer\nPerpustakaan\nLapangan olahraga\nRuang UKS",
+      kontak: "Telepon/WhatsApp: 0812-0000-0000\nEmail: demo-sekolah@simsekolahku.my.id",
+      alamat: "Jl. Pendidikan Contoh No. 4 (alamat demo)",
+      beritaJudul: "PPDB Sekolah Demo SMP Dibuka",
+      beritaIsi:
+        "Pendaftaran peserta didik baru kelas 7 Sekolah Demo SMP dibuka bagi lulusan SD/MI. Daftar melalui tombol Daftar PPDB, lalu siapkan KK, akta, ijazah/SKL, dan pas foto untuk verifikasi.",
+    },
+  },
 ];
 
 export interface OpsiTenantDemo {
@@ -202,6 +251,10 @@ export interface OpsiTenantDemo {
    * Pada jalur seed ini hash dari SEED_ADMIN_PASSWORD.
    */
   hashKataSandiPortal: string;
+  /** Hash kata sandi bersama akun role demo sekolah; dibuat hanya bila belum ada. */
+  hashKataSandiRole?: string;
+  /** Seed: samakan kata sandi role/portal dengan env. */
+  perbaruiKataSandiRole?: boolean;
   emailSiswa?: string;
   emailWali?: string;
   /** Seed: samakan kata sandi portal dengan env setiap seed dijalankan. */
@@ -850,8 +903,9 @@ export async function siapkanTenantDemo(
   // Akun portal siswa & wali demo tertaut ke Siswa Demo Satu.
   const emailSiswa = opsi.emailSiswa ?? konfigurasi.emailSiswa;
   const emailWali = opsi.emailWali ?? konfigurasi.emailWali;
-  const updatePortal = opsi.perbaruiKataSandiPortal
-    ? { passwordHash: opsi.hashKataSandiPortal }
+  const hashPortalEfektif = opsi.hashKataSandiRole ?? opsi.hashKataSandiPortal;
+  const updatePortal = opsi.perbaruiKataSandiPortal || opsi.perbaruiKataSandiRole
+    ? { passwordHash: hashPortalEfektif }
     : {};
   const siswaUser = await db.user.upsert({
     where: { email: emailSiswa },
@@ -859,7 +913,7 @@ export async function siapkanTenantDemo(
     create: {
       email: emailSiswa,
       nama: "Siswa Demo Satu",
-      passwordHash: opsi.hashKataSandiPortal,
+      passwordHash: hashPortalEfektif,
     },
   });
   await db.membership.upsert({
@@ -902,7 +956,7 @@ export async function siapkanTenantDemo(
     create: {
       email: emailWali,
       nama: "Wali Demo",
-      passwordHash: opsi.hashKataSandiPortal,
+      passwordHash: hashPortalEfektif,
     },
   });
   await db.membership.upsert({
@@ -935,6 +989,26 @@ export async function siapkanTenantDemo(
       where: { id: siswaDemo.id },
       data: { noWhatsApp: "6281200000000" },
     });
+  }
+
+  // Akun role demo sekolah umum: kepala dan guru (siswa/wali di portal).
+  // Create-only kata sandi (kecuali seed eksplisit): menjalankan ulang
+  // setup tidak menimpa kata sandi yang sudah ditetapkan Zahra.
+  for (const akun of konfigurasi.akunRole ?? []) {
+    const hashRole = opsi.hashKataSandiRole ?? opsi.hashKataSandiPortal;
+    const penggunaRole = await db.user.upsert({
+      where: { email: akun.email },
+      update: opsi.perbaruiKataSandiRole ? { passwordHash: hashRole, isAktif: true } : {},
+      create: { email: akun.email, nama: akun.nama, passwordHash: hashRole, isAktif: true },
+    });
+    await db.membership.upsert({
+      where: { userId_madrasahId_role: { userId: penggunaRole.id, madrasahId: madrasah.id, role: akun.role } },
+      update: { isAktif: true },
+      create: { userId: penggunaRole.id, madrasahId: madrasah.id, role: akun.role },
+    });
+    if (akun.role === "GURU") {
+      await db.guru.update({ where: { id: guruUtama.id }, data: { userId: penggunaRole.id, email: akun.email } });
+    }
   }
 
   // Contoh antrean WhatsApp + pengajuan pembayaran demo menunggu
@@ -1010,13 +1084,13 @@ export async function siapkanTenantDemo(
   }
 
   const pengumumanAda = await db.pengumuman.findFirst({
-    where: { madrasahId: madrasah.id, judul: "Selamat datang di portal SIM Madrasah" },
+    where: { madrasahId: madrasah.id, judul: konfigurasi.kodeJenjang === "SMP" ? "Selamat datang di portal SIM Sekolah" : "Selamat datang di portal SIM Madrasah" },
   });
   if (!pengumumanAda) {
     const pengumuman = await db.pengumuman.create({
       data: {
         madrasahId: madrasah.id,
-        judul: "Selamat datang di portal SIM Madrasah",
+        judul: konfigurasi.kodeJenjang === "SMP" ? "Selamat datang di portal SIM Sekolah" : "Selamat datang di portal SIM Madrasah",
         isi: "Siswa dan wali murid kini dapat melihat jadwal, kehadiran, nilai, dan tagihan melalui portal ini.",
         target: "SEMUA",
         dibuatOlehId: opsi.adminUserId,

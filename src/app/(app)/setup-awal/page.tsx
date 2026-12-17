@@ -16,7 +16,7 @@ import {
 } from "@/components/ui";
 
 /**
- * Setup awal platform + tiga tenant demo per jenjang (MI, MTs, MA).
+ * Setup awal platform + empat tenant demo (MI, MTs, MA, SMP).
  * - Belum ada operator: Admin/Kepala tenant yang login membuat operator
  *   pertama (kata sandi diketik sendiri di form ini) + tenant demo.
  * - Operator sudah ada: hanya operator yang dapat membuat/melengkapi
@@ -65,9 +65,20 @@ export default async function SetupAwalPage({
             },
           }),
         ]);
+        const akunRole = konfigurasi.akunRole ? [
+          ...konfigurasi.akunRole.map((a) => ({ email: a.email, role: a.role, label: a.label })),
+          { email: konfigurasi.emailSiswa, role: "SISWA" as const, label: "Siswa" },
+          { email: konfigurasi.emailWali, role: "WALI_MURID" as const, label: "Wali" },
+        ] : [];
+        const statusRole = await Promise.all(akunRole.map(async (akun) => {
+          const pengguna = await prisma.user.findUnique({ where: { email: akun.email }, select: { memberships: { where: { role: akun.role }, select: { madrasah: { select: { slug: true } } } } } });
+          return { ...akun, sudahSah: Boolean(pengguna?.memberships.some((m) => m.madrasah.slug === konfigurasi.slug)) };
+        }));
         return {
           konfigurasi,
           tenant,
+          statusRole,
+          roleSudahSah: statusRole.length === 0 || statusRole.every((r) => r.sudahSah),
           adminSudahSah: Boolean(
             admin?.memberships.some((m) => m.madrasah.slug === konfigurasi.slug),
           ),
@@ -102,7 +113,7 @@ export default async function SetupAwalPage({
     <>
       <PageTitle
         title="Setup Awal & Tenant Demo"
-        description="Membuat akun Operator Platform pertama dan tiga tenant demo per jenjang (MI, MTs, MA) untuk bahan demo penjualan. Operator tidak menjadi anggota tenant mana pun dan tidak dapat membuka data madrasah tanpa izin bantuan sementara."
+        description="Membuat akun Operator Platform pertama dan empat tenant demo (MI, MTs, MA, SMP) untuk bahan demo penjualan. Operator tidak menjadi anggota tenant mana pun dan tidak dapat membuka data madrasah tanpa izin bantuan sementara."
       />
       <ErrorBanner message={error} />
       <SuccessBanner message={sukses} />
@@ -120,7 +131,7 @@ export default async function SetupAwalPage({
                       .join(", ")}
               </dd>
             </div>
-            {statusDemo.map(({ konfigurasi, tenant, adminSudahSah }) => (
+            {statusDemo.map(({ konfigurasi, tenant, adminSudahSah, statusRole }) => (
               <div key={konfigurasi.slug}>
                 <dt className="text-slate-500">
                   Tenant Demo {konfigurasi.kodeJenjang}
@@ -139,11 +150,8 @@ export default async function SetupAwalPage({
                 </dd>
                 <dd className="mt-1 break-words text-slate-600 select-text [overflow-wrap:anywhere]">
                   Admin {konfigurasi.emailAdmin}{" "}
-                  {adminSudahSah ? "sudah siap" : "belum dibuat"} · Portal siswa{" "}
-                  {konfigurasi.emailSiswa} · Portal wali {konfigurasi.emailWali}.
-                  Kata sandi portal demo acak dan tidak diketahui siapa pun;
-                  admin demo meresetnya sendiri lewat menu Pengguna sebelum
-                  demo ke calon pelanggan.
+                  {adminSudahSah ? "sudah siap" : "belum dibuat"}.
+                  {statusRole.length > 0 ? <> Login role inti: {statusRole.map((r) => `${r.label} ${r.email} ${r.sudahSah ? "siap" : "belum dibuat"}`).join(" · ")}.</> : <> Portal siswa {konfigurasi.emailSiswa} · Portal wali {konfigurasi.emailWali}. Kata sandi portal demo acak; admin demo meresetnya lewat menu Pengguna sebelum demo.</>}
                 </dd>
               </div>
             ))}
@@ -164,8 +172,8 @@ export default async function SetupAwalPage({
         <Card>
           <h2 className="mb-2 font-semibold text-emerald-950">
             {operatorList.length === 0
-              ? "Buat Operator & 3 Tenant Demo"
-              : "Siapkan 3 Tenant Demo (MI, MTs, MA)"}
+              ? "Buat Operator & 4 Tenant Demo"
+              : "Siapkan Tenant Demo (MI, MTs, MA, SMP)"}
           </h2>
           {adminKepalaLogin && operatorList.length === 0 ? (
             <div className="mb-5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3">
@@ -228,14 +236,13 @@ export default async function SetupAwalPage({
                 </>
               ) : (
                 <p className="text-sm text-slate-600">
-                  Satu submit membuat/melengkapi ketiga tenant demo (MI
-                  kelas 1-6, MTs kelas 7-9, MA kelas 10-12) tanpa
+                  Satu submit membuat/melengkapi keempat tenant demo (MI kelas 1-6, MTs/SMP kelas 7-9, MA kelas 10-12) tanpa
                   menggandakan data dan tanpa menimpa kata sandi yang sudah
                   dibuat. Isi sandi hanya untuk admin demo yang belum ada.
                 </p>
               )}
-              {statusDemo.map(({ konfigurasi, adminSudahSah }) =>
-                adminSudahSah ? (
+              {statusDemo.map(({ konfigurasi, adminSudahSah, roleSudahSah }) =>
+                adminSudahSah && roleSudahSah ? (
                   <div
                     key={konfigurasi.slug}
                     className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-3 text-sm text-emerald-900 select-text [overflow-wrap:anywhere]"
@@ -252,6 +259,7 @@ export default async function SetupAwalPage({
                       {konfigurasi.nama} (kelas {konfigurasi.tingkatAwal}-
                       {konfigurasi.tingkatAwal + konfigurasi.jumlahTingkat - 1})
                     </legend>
+                    {adminSudahSah ? <p className="text-sm text-slate-600">Admin {konfigurasi.emailAdmin} sudah siap; sandinya tidak diubah.</p> : <>
                     <Field label={`Nama Admin Demo ${konfigurasi.kodeJenjang}`}>
                       <input
                         name={`namaAdminDemo${konfigurasi.akhiranField}`}
@@ -282,13 +290,24 @@ export default async function SetupAwalPage({
                       konfirmasiName={`konfirmasiAdminDemo${konfigurasi.akhiranField}`}
                       generatorLabel={`Admin Demo ${konfigurasi.kodeJenjang}`}
                     />
+                    </>}
+                    {!roleSudahSah ? <>
+                      <p className="text-sm text-slate-600">Satu kata sandi bersama untuk login role inti yang belum dibuat: Kepala Sekolah, Guru, Siswa, dan Wali. Akun yang sudah ada tidak ditimpa sandinya.</p>
+                      <SetupPasswordPair
+                        label="Kata Sandi Role Demo Sekolah (minimal 12 karakter)"
+                        labelKonfirmasi="Konfirmasi Kata Sandi Role Demo Sekolah"
+                        name={`passwordRoleDemo${konfigurasi.akhiranField}`}
+                        konfirmasiName={`konfirmasiRoleDemo${konfigurasi.akhiranField}`}
+                        generatorLabel="Role Demo Sekolah"
+                      />
+                    </> : null}
                   </fieldset>
                 ),
               )}
               <button type="submit" className={buttonClass}>
                 {operatorList.length === 0
-                  ? "Buat Operator & 3 Tenant Demo"
-                  : "Siapkan 3 Tenant Demo"}
+                  ? "Buat Operator & 4 Tenant Demo"
+                  : "Siapkan Tenant Demo"}
               </button>
             </form>
           ) : (

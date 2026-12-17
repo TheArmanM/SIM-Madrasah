@@ -49,7 +49,7 @@ async function main() {
     },
   });
 
-  // Tiga tenant demo per jenjang (MI, MTs, MA) + data contoh alur inti
+  // Empat tenant demo (MI, MTs, MA, SMP) + data contoh alur inti
   // (idempoten). Menjalankan seed ulang menyamakan kata sandi admin dan
   // portal demo dengan SEED_ADMIN_PASSWORD.
   for (const konfigurasi of TENANT_DEMO) {
@@ -72,6 +72,8 @@ async function main() {
         adminUserId: admin.id,
         hashKataSandiPortal: await bcrypt.hash(adminPassword, 10),
         perbaruiKataSandiPortal: true,
+        hashKataSandiRole: await bcrypt.hash(adminPassword, 10),
+        perbaruiKataSandiRole: true,
       },
       konfigurasi,
     );

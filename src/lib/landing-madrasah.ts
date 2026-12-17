@@ -53,6 +53,14 @@ export const WARNA_AKSEN_LIST: WarnaAksen[] = [
     aksen: "#f59e0b",
   },
   {
+    kode: "BIRU",
+    label: "Biru & Cyan",
+    utama: "#1d4ed8",
+    gelap: "#172554",
+    lembut: "#eff6ff",
+    aksen: "#06b6d4",
+  },
+  {
     kode: "MAROON",
     label: "Marun & Emas",
     utama: "#7f1d1d",
