@@ -27,6 +27,8 @@ export const KATEGORI_BERKAS_LIST: KategoriBerkas[] = [
   "HERO",
   "GALERI",
   "BUKTI_BAYAR",
+  "MATERI_LMS",
+  "TUGAS_LMS",
 ];
 
 export const KATEGORI_BERKAS_LABEL: Record<KategoriBerkas, string> = {
@@ -38,6 +40,8 @@ export const KATEGORI_BERKAS_LABEL: Record<KategoriBerkas, string> = {
   HERO: "Foto Hero Landing",
   GALERI: "Galeri Landing",
   BUKTI_BAYAR: "Bukti Bayar",
+  MATERI_LMS: "Materi LMS",
+  TUGAS_LMS: "Tugas LMS",
 };
 
 /** Kategori yang boleh ditandai publik (aset landing page saja). */
@@ -232,6 +236,8 @@ export const ROLE_LIHAT_BERKAS: Record<KategoriBerkas, Role[]> = {
     "TATA_USAHA",
     "BENDAHARA",
   ],
+  MATERI_LMS: ["ADMIN_MADRASAH", "KEPALA_MADRASAH", "GURU", "SISWA", "WALI_MURID"],
+  TUGAS_LMS: ["ADMIN_MADRASAH", "KEPALA_MADRASAH", "GURU", "SISWA"],
 };
 
 /** Role yang boleh mengunggah/menghapus berkas (Kepala hanya melihat). */
@@ -276,7 +282,7 @@ export function bolehAksesBerkas(k: KonteksAksesBerkas): boolean {
   // Pengaju pembayaran (wali/siswa) melihat bukti bayar unggahannya
   // sendiri; bukti milik orang lain tetap tertutup.
   return (
-    k.kategori === "BUKTI_BAYAR" &&
+    (k.kategori === "BUKTI_BAYAR" || k.kategori === "TUGAS_LMS") &&
     Boolean(k.sesi.userId) &&
     k.sesi.userId === k.diunggahOlehId
   );

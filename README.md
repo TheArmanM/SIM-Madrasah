@@ -466,3 +466,20 @@ sandi portal demo lewat menu Pengguna tenant demonya.
 ## Catatan keamanan
 
 Repository ini publik. Jangan pernah meng-commit data asli siswa/guru, kredensial, atau berkas `.env`. Gunakan `.env.example` untuk contoh konfigurasi tanpa nilai rahasia.
+
+
+## CBT & LMS (add-on per tenant)
+
+Entitlement terpisah `CBT_UJIAN_ONLINE` dan `LMS_KELAS_ONLINE` diatur
+Operator Platform per tenant; tenant demo MI/MTs/MA/SMP aktif sebagai contoh.
+
+- CBT `/cbt`: bank soal per mapel (pilihan ganda + esai, kategori, tingkat
+  kesulitan), ujian terjadwal per rombel dengan durasi/token opsional/acak
+  soal dan opsi, pengerjaan siswa dengan jawaban tersimpan di server,
+  nilai pilihan ganda otomatis, esai dinilai guru, rekap per rombel.
+- LMS `/lms`: kelas online per mapel/rombel, materi teks/tautan/berkas,
+  tugas bertenggat dengan pengumpulan teks/tautan/berkas, penilaian dan
+  feedback guru, pengumuman kelas. Siswa mengerjakan, wali melihat hasil.
+- Role inti demo sekolah: Admin Sekolah (termasuk TU/Bendahara/Pustakawan),
+  Kepala Sekolah, Guru (termasuk wali kelas/BK dasar), Siswa, Wali.
+  Operator Platform terpisah di luar tenant.

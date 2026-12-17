@@ -158,6 +158,9 @@ model Madrasah {
   pengajuanPembayaran PengajuanPembayaran[]
   domainKhusus        DomainKhususMadrasah[]
   hapusDimintaOleh    User?                       @relation("PenghapusanMadrasahDimintaOleh", fields: [hapusDimintaOlehId], references: [id], onDelete: SetNull)
+  bankSoals           BankSoal[]
+  ujians              Ujian[]
+  kelasOnlines        KelasOnline[]
 }
 
 model IzinAksesBantuan {
@@ -345,6 +348,8 @@ model Rombel {
   tahunAjaran     TahunAjaran                 @relation(fields: [tahunAjaranId], references: [id], onDelete: Restrict)
   waliKelas       Guru?                       @relation("WaliKelas", fields: [waliKelasId], references: [id], onDelete: SetNull)
   penempatanSiswa PenempatanSiswa[]
+  ujian           Ujian[]
+  kelasOnline     KelasOnline[]
   pengampuMapel   PengampuMapel[]
   jadwalPelajaran JadwalPelajaran[]
   jurnalMengajar  JurnalMengajar[]
@@ -371,6 +376,9 @@ model MataPelajaran {
   jurnalMengajar  JurnalMengajar[]
   kkmMapel        KkmMapel[]
   komponenNilai   KomponenNilai[]
+  bankSoals       BankSoal[]
+  ujians          Ujian[]
+  kelasOnlines    KelasOnline[]
 
   @@unique([madrasahId, kode])
   @@index([madrasahId])
@@ -934,6 +942,8 @@ model Pembayaran {
   kasTransaksi        KasTransaksi?
   antreanWhatsApp     AntreanNotifikasiWhatsApp[]
   pengajuanPembayaran PengajuanPembayaran?
+  materiLms           MateriLms[]
+  pengumpulanTugas    PengumpulanTugas[]
 
   @@unique([madrasahId, nomorKwitansi])
   @@index([madrasahId, tanggal])
@@ -1187,6 +1197,8 @@ enum KategoriBerkas {
   GALERI
   // Bukti pengajuan pembayaran SPP demo/manual dari portal wali/siswa.
   BUKTI_BAYAR
+  MATERI_LMS
+  TUGAS_LMS
 }
 
 enum VisibilitasBerkas {
@@ -1226,6 +1238,8 @@ model Berkas {
   landingHero         LandingMadrasah[]    @relation("LandingHero")
   landingGaleri       LandingGaleri[]
   pengajuanPembayaran PengajuanPembayaran?
+  materiLms           MateriLms[]
+  pengumpulanTugas    PengumpulanTugas[]
 
   @@index([madrasahId, kategori, createdAt])
   @@index([madrasahId, visibilitas])
@@ -1507,4 +1521,182 @@ model DomainKhususMadrasah {
 
   @@index([madrasahId, status, createdAt])
   @@index([status])
+}
+
+enum JenisSoal {
+  PILIHAN_GANDA
+  ESAI
+}
+
+enum StatusUjian {
+  DRAF
+  TERBIT
+}
+
+enum StatusPengerjaan {
+  BERLANGSUNG
+  SELESAI
+}
+
+model BankSoal {
+  id               String         @id @default(cuid())
+  madrasahId       String
+  mataPelajaranId  String
+  guruId           String?
+  dibuatOlehId     String
+  jenis            JenisSoal
+  kategori         String         @default("Umum")
+  tingkatKesulitan String         @default("SEDANG")
+  pertanyaan       String
+  opsi             Json?
+  jawabanBenar     String?
+  pembahasan       String?
+  poin             Int            @default(10)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  madrasah         Madrasah       @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  mataPelajaran    MataPelajaran  @relation(fields: [mataPelajaranId], references: [id], onDelete: Restrict)
+  ujianSoal        UjianSoal[]
+  jawaban          JawabanUjian[]
+
+  @@index([madrasahId, mataPelajaranId])
+}
+
+model Ujian {
+  id              String            @id @default(cuid())
+  madrasahId      String
+  mataPelajaranId String
+  rombelId        String
+  guruId          String?
+  dibuatOlehId    String
+  judul           String
+  mulaiAt         DateTime
+  selesaiAt       DateTime
+  durasiMenit     Int               @default(60)
+  token           String?
+  acakSoal        Boolean           @default(true)
+  acakOpsi        Boolean           @default(true)
+  status          StatusUjian       @default(DRAF)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  madrasah        Madrasah          @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  mataPelajaran   MataPelajaran     @relation(fields: [mataPelajaranId], references: [id], onDelete: Restrict)
+  rombel          Rombel            @relation(fields: [rombelId], references: [id], onDelete: Restrict)
+  soal            UjianSoal[]
+  pengerjaan      PengerjaanUjian[]
+
+  @@index([madrasahId, status, mulaiAt])
+}
+
+model UjianSoal {
+  ujianId    String
+  bankSoalId String
+  urutan     Int      @default(0)
+  poin       Int      @default(10)
+  ujian      Ujian    @relation(fields: [ujianId], references: [id], onDelete: Cascade)
+  bankSoal   BankSoal @relation(fields: [bankSoalId], references: [id], onDelete: Restrict)
+
+  @@id([ujianId, bankSoalId])
+}
+
+model PengerjaanUjian {
+  id         String           @id @default(cuid())
+  ujianId    String
+  siswaId    String
+  mulaiAt    DateTime         @default(now())
+  selesaiAt  DateTime?
+  status     StatusPengerjaan @default(BERLANGSUNG)
+  totalNilai Float?
+  ujian      Ujian            @relation(fields: [ujianId], references: [id], onDelete: Cascade)
+  jawaban    JawabanUjian[]
+
+  @@unique([ujianId, siswaId])
+}
+
+model JawabanUjian {
+  id           String          @id @default(cuid())
+  pengerjaanId String
+  bankSoalId   String
+  jawaban      String          @default("")
+  nilai        Float?
+  updatedAt    DateTime        @updatedAt
+  pengerjaan   PengerjaanUjian @relation(fields: [pengerjaanId], references: [id], onDelete: Cascade)
+  bankSoal     BankSoal        @relation(fields: [bankSoalId], references: [id], onDelete: Restrict)
+
+  @@unique([pengerjaanId, bankSoalId])
+}
+
+model KelasOnline {
+  id              String            @id @default(cuid())
+  madrasahId      String
+  mataPelajaranId String
+  rombelId        String
+  guruId          String?
+  dibuatOlehId    String
+  judul           String
+  deskripsi       String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  madrasah        Madrasah          @relation(fields: [madrasahId], references: [id], onDelete: Cascade)
+  mataPelajaran   MataPelajaran     @relation(fields: [mataPelajaranId], references: [id], onDelete: Restrict)
+  rombel          Rombel            @relation(fields: [rombelId], references: [id], onDelete: Restrict)
+  materi          MateriLms[]
+  tugas           TugasLms[]
+  pengumuman      PengumumanKelas[]
+
+  @@index([madrasahId, rombelId])
+}
+
+model MateriLms {
+  id            String      @id @default(cuid())
+  kelasOnlineId String
+  judul         String
+  isi           String
+  tautan        String?
+  berkasId      String?
+  createdAt     DateTime    @default(now())
+  kelasOnline   KelasOnline @relation(fields: [kelasOnlineId], references: [id], onDelete: Cascade)
+  berkas        Berkas?     @relation(fields: [berkasId], references: [id], onDelete: SetNull)
+  pembayaran    Pembayaran? @relation(fields: [pembayaranId], references: [id])
+  pembayaranId  String?
+}
+
+model TugasLms {
+  id            String             @id @default(cuid())
+  kelasOnlineId String
+  judul         String
+  deskripsi     String
+  tenggatAt     DateTime
+  poinMaks      Int                @default(100)
+  createdAt     DateTime           @default(now())
+  kelasOnline   KelasOnline        @relation(fields: [kelasOnlineId], references: [id], onDelete: Cascade)
+  pengumpulan   PengumpulanTugas[]
+}
+
+model PengumpulanTugas {
+  id           String      @id @default(cuid())
+  tugasId      String
+  siswaId      String
+  isi          String?
+  tautan       String?
+  berkasId     String?
+  nilai        Float?
+  feedback     String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  tugas        TugasLms    @relation(fields: [tugasId], references: [id], onDelete: Cascade)
+  berkas       Berkas?     @relation(fields: [berkasId], references: [id], onDelete: SetNull)
+  pembayaran   Pembayaran? @relation(fields: [pembayaranId], references: [id])
+  pembayaranId String?
+
+  @@unique([tugasId, siswaId])
+}
+
+model PengumumanKelas {
+  id            String      @id @default(cuid())
+  kelasOnlineId String
+  judul         String
+  isi           String
+  createdAt     DateTime    @default(now())
+  kelasOnline   KelasOnline @relation(fields: [kelasOnlineId], references: [id], onDelete: Cascade)
 }

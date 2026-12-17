@@ -78,6 +78,20 @@ export const KATALOG_FITUR_TAMBAHAN: FiturTambahan[] = [
     href: "/notifikasi-whatsapp",
   },
   {
+    kode: "CBT_UJIAN_ONLINE",
+    nama: "CBT / Ujian Online",
+    deskripsi: "Bank soal pilihan ganda dan esai, ujian terjadwal bertoken, acak soal/opsi, autosave, nilai PG otomatis, dan rekap hasil.",
+    tersedia: true,
+    href: "/cbt",
+  },
+  {
+    kode: "LMS_KELAS_ONLINE",
+    nama: "LMS / Kelas Online",
+    deskripsi: "Kelas online per mapel/rombel: materi, tugas, pengumpulan, penilaian/feedback guru, dan pengumuman kelas.",
+    tersedia: true,
+    href: "/lms",
+  },
+  {
     kode: "PAYMENT_GATEWAY_SPP",
     nama: "Payment Gateway SPP (Demo/Manual)",
     deskripsi:

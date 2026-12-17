@@ -51,6 +51,8 @@ const GRUP_STAF: { judul: string; items: MenuItem[] }[] = [
       { href: "/jurnal", label: "Jurnal Mengajar" },
       { href: "/nilai", label: "Penilaian" },
       { href: "/rapor", label: "Rapor" },
+      { href: "/cbt", label: "CBT / Ujian Online", fitur: "CBT_UJIAN_ONLINE", roles: ["ADMIN_MADRASAH", "KEPALA_MADRASAH", "GURU"] },
+      { href: "/lms", label: "LMS / Kelas Online", fitur: "LMS_KELAS_ONLINE", roles: ["ADMIN_MADRASAH", "KEPALA_MADRASAH", "GURU"] },
     ],
   },
   {
@@ -122,11 +124,13 @@ const GRUP_STAF: { judul: string; items: MenuItem[] }[] = [
   },
 ];
 
-const GRUP_PORTAL: MenuGrupShell[] = [
+const GRUP_PORTAL: { judul: string; items: MenuItem[] }[] = [
   {
     judul: "Utama",
     items: [
       { href: "/portal", label: "Portal Saya" },
+      { href: "/cbt", label: "CBT / Ujian Online", fitur: "CBT_UJIAN_ONLINE" },
+      { href: "/lms", label: "LMS / Kelas Online", fitur: "LMS_KELAS_ONLINE" },
       { href: "/pengumuman", label: "Pengumuman" },
       { href: "/notifikasi", label: "Notifikasi" },
       { href: "/kalender", label: "Kalender Akademik" },
@@ -174,7 +178,10 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   if (isPlatform) {
     grupMenu = GRUP_PLATFORM;
   } else if (isPortal) {
-    grupMenu = GRUP_PORTAL;
+    grupMenu = GRUP_PORTAL.map((grup) => ({
+      judul: grup.judul,
+      items: grup.items.filter((item) => !item.fitur || fiturAktif.has(item.fitur)).map(({ href, label }) => ({ href, label })),
+    }));
   } else {
     grupMenu = GRUP_STAF.map((grup) => ({
       judul: grup.judul,

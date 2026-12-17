@@ -306,6 +306,8 @@ export async function siapkanTenantDemo(
     "NOTIFIKASI_WHATSAPP",
     "PAYMENT_GATEWAY_SPP",
     "DOMAIN_KHUSUS",
+    "CBT_UJIAN_ONLINE",
+    "LMS_KELAS_ONLINE",
   ]) {
     await db.madrasahFitur.upsert({
       where: { madrasahId_kode: { madrasahId: madrasah.id, kode } },
@@ -1106,6 +1108,30 @@ export async function siapkanTenantDemo(
       })),
     });
   }
+
+  // Contoh CBT + LMS: bank soal, ujian terbit, kelas online, materi, tugas.
+  const soalDemo = [
+    { id: `soal-demo-${konfigurasi.slug}-1`, jenis: "PILIHAN_GANDA" as const, pertanyaan: "Hasil dari 7 + 5 adalah…", opsi: ["10", "11", "12", "13"], jawabanBenar: "12", kategori: "Bilangan", tingkatKesulitan: "MUDAH" },
+    { id: `soal-demo-${konfigurasi.slug}-2`, jenis: "PILIHAN_GANDA" as const, pertanyaan: "Hasil dari 9 × 3 adalah…", opsi: ["24", "27", "29", "32"], jawabanBenar: "27", kategori: "Bilangan", tingkatKesulitan: "SEDANG" },
+    { id: `soal-demo-${konfigurasi.slug}-3`, jenis: "ESAI" as const, pertanyaan: "Jelaskan dengan kalimatmu sendiri mengapa kita perlu belajar matematika.", opsi: null, jawabanBenar: null, kategori: "Penalaran", tingkatKesulitan: "SEDANG" },
+  ];
+  for (const soal of soalDemo) {
+    await db.bankSoal.upsert({ where: { id: soal.id }, update: {}, create: { ...soal, opsi: soal.opsi ?? undefined, madrasahId: madrasah.id, mataPelajaranId: mapelUtama.id, guruId: guruUtama.id, dibuatOlehId: opsi.adminUserId, poin: 10 } });
+  }
+  const ujianDemo = await db.ujian.upsert({
+    where: { id: `ujian-demo-${konfigurasi.slug}` }, update: {},
+    create: { id: `ujian-demo-${konfigurasi.slug}`, madrasahId: madrasah.id, mataPelajaranId: mapelUtama.id, rombelId: rombel.id, guruId: guruUtama.id, dibuatOlehId: opsi.adminUserId, judul: `Kuis ${konfigurasi.mapel[0].nama} Contoh`, mulaiAt: new Date("2026-12-01T00:00:00Z"), selesaiAt: new Date("2027-06-30T00:00:00Z"), durasiMenit: 30, token: "DEMO", acakSoal: true, acakOpsi: true, status: "TERBIT" },
+  });
+  for (const [i, soal] of soalDemo.entries()) {
+    await db.ujianSoal.upsert({ where: { ujianId_bankSoalId: { ujianId: ujianDemo.id, bankSoalId: soal.id } }, update: {}, create: { ujianId: ujianDemo.id, bankSoalId: soal.id, urutan: i, poin: 10 } });
+  }
+  const kelasDemo = await db.kelasOnline.upsert({
+    where: { id: `kelas-demo-${konfigurasi.slug}` }, update: {},
+    create: { id: `kelas-demo-${konfigurasi.slug}`, madrasahId: madrasah.id, mataPelajaranId: mapelUtama.id, rombelId: rombel.id, guruId: guruUtama.id, dibuatOlehId: opsi.adminUserId, judul: `Kelas Online ${konfigurasi.mapel[0].nama} ${rombel.nama}`, deskripsi: "Kelas online contoh untuk demo LMS." },
+  });
+  await db.materiLms.upsert({ where: { id: `materi-demo-${konfigurasi.slug}` }, update: {}, create: { id: `materi-demo-${konfigurasi.slug}`, kelasOnlineId: kelasDemo.id, judul: "Materi contoh: bilangan dan operasi hitung", isi: "Baca ringkasan materi ini, lalu kerjakan tugas contoh di bawah. Materi dapat berupa teks, tautan, atau berkas PDF/gambar." } });
+  await db.tugasLms.upsert({ where: { id: `tugas-demo-${konfigurasi.slug}` }, update: {}, create: { id: `tugas-demo-${konfigurasi.slug}`, kelasOnlineId: kelasDemo.id, judul: "Tugas contoh: latihan soal cerita", deskripsi: "Tulis jawabanmu atau unggah berkas jawaban.", tenggatAt: new Date("2027-06-30T00:00:00Z"), poinMaks: 100 } });
+  await db.pengumumanKelas.upsert({ where: { id: `pengumuman-kelas-demo-${konfigurasi.slug}` }, update: {}, create: { id: `pengumuman-kelas-demo-${konfigurasi.slug}`, kelasOnlineId: kelasDemo.id, judul: "Selamat datang di kelas online", isi: "Materi dan tugas akan diumumkan di kelas ini." } });
 
   return { madrasah, siswaDemo, siswaUser, waliUser };
 }
