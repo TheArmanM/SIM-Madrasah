@@ -6,8 +6,10 @@ import { tenantPunyaFitur } from "@/lib/fitur";
 import {
   daftarBaris,
   landingTampilPublik,
+  templateLandingDariKode,
   warnaAksenDariKode,
 } from "@/lib/landing-madrasah";
+import { tenantAdalahMadrasah } from "@/lib/jenjang";
 
 // Landing page publik per madrasah: /madrasah/<slug>.
 // Hanya tampil bila entitlement LANDING_PAGE_MADRASAH aktif, status
@@ -84,9 +86,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const data = await ambilLandingPublik(slug);
-  if (!data) return { title: "Madrasah tidak ditemukan — SIM Madrasah" };
+  if (!data) return { title: "Sekolah/Madrasah tidak ditemukan — SIM Sekolah" };
   return {
-    title: `${data.madrasah.nama} — Profil Madrasah`,
+    title: `${data.madrasah.nama} — Profil Sekolah/Madrasah`,
     description:
       data.landing.profil?.slice(0, 160) ??
       `Profil ${data.madrasah.nama}, program, fasilitas, dan pendaftaran PPDB.`,
@@ -112,6 +114,11 @@ export default async function LandingPublikPage({
   if (!data) notFound();
   const { madrasah, landing, jenjangAktif, tingkatList } = data;
   const warna = warnaAksenDariKode(landing.warnaAksen);
+  const premium = templateLandingDariKode(landing.template) === "PREMIUM";
+  const isMadrasah = tenantAdalahMadrasah(jenjangAktif.map((j) => j.kode));
+  const satuan = isMadrasah ? "madrasah" : "sekolah";
+  const satuanJudul = isMadrasah ? "Madrasah" : "Sekolah";
+  const brand = isMadrasah ? "SIM Madrasah" : "SIM Sekolah";
 
   const logo =
     landing.logoBerkas &&
@@ -158,7 +165,7 @@ export default async function LandingPublikPage({
   );
 
   return (
-    <main className="min-h-screen bg-[#f7f5ee] text-slate-900">
+    <main className={`min-h-screen text-slate-900 ${premium ? "bg-[#fffdf7]" : "bg-[#f7f5ee]"}`}>
       {/* Hero */}
       <header
         className="relative overflow-hidden text-white"
@@ -219,7 +226,8 @@ export default async function LandingPublikPage({
             )}
             <div className="min-w-0">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/75">
-                {jenjangAktif.map((j) => j.nama).join(" · ") || "Madrasah"}
+                {jenjangAktif.map((j) => j.nama).join(" · ") || satuanJudul}
+                {premium ? " · Template Premium" : ""}
                 {rentangKelas ? ` · ${rentangKelas}` : ""}
               </p>
               <h1 className="mt-1 font-serif text-3xl font-semibold leading-[1.12] tracking-[-0.01em] sm:text-5xl">
@@ -244,11 +252,29 @@ export default async function LandingPublikPage({
               href="#profil"
               className="inline-flex min-h-12 items-center rounded-xl border border-white/40 bg-white/10 px-6 py-3 text-base font-semibold text-white backdrop-blur transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white"
             >
-              Kenali Madrasah Kami
+              Kenali {satuanJudul} Kami
             </a>
           </div>
         </div>
       </header>
+
+      {premium ? (
+        <section className="relative z-10 mx-auto -mt-8 w-full max-w-6xl px-4 sm:px-6" aria-label="Ringkasan">
+          <dl className="grid grid-cols-2 gap-3 rounded-3xl bg-white p-4 shadow-xl ring-1 ring-slate-900/10 sm:grid-cols-4 sm:p-6">
+            {[
+              [String(jenjangAktif.length || 1), "Jenjang Aktif"],
+              [String(tingkatList.length || 0), "Tingkat Kelas"],
+              [String(program.length || 0), "Program Unggulan"],
+              ["PPDB", "Pendaftaran Online"],
+            ].map(([nilai, label]) => (
+              <div key={label} className="text-center">
+                <dt className="order-2 mt-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</dt>
+                <dd className="font-serif text-3xl font-semibold" style={{ color: warna.gelap }}>{nilai}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ) : null}
 
       <div className="mx-auto w-full max-w-6xl space-y-12 px-4 py-10 sm:px-6 sm:py-14">
         {landing.beritaJudul ? (
@@ -275,7 +301,7 @@ export default async function LandingPublikPage({
 
         {landing.sambutanKepala ? (
           <section>
-            {judulSeksi("Sambutan Kepala Madrasah")}
+            {judulSeksi(`Sambutan Kepala ${satuanJudul}`)}
             <blockquote className="max-w-3xl whitespace-pre-line text-base leading-8 text-slate-700 sm:text-lg">
               {landing.sambutanKepala}
             </blockquote>
@@ -292,7 +318,7 @@ export default async function LandingPublikPage({
 
         {landing.profil ? (
           <section id="profil">
-            {judulSeksi("Profil Madrasah")}
+            {judulSeksi(`Profil ${satuanJudul}`)}
             <p className="max-w-3xl whitespace-pre-line leading-8 text-slate-700">
               {landing.profil}
             </p>
@@ -509,9 +535,9 @@ export default async function LandingPublikPage({
         </p>
         {alamat ? <p className="mt-1">{alamat}</p> : null}
         <p className="mt-3 text-white/60">
-          Halaman ini dikelola madrasah melalui{" "}
+          Halaman ini dikelola {satuan} melalui{" "}
           <Link href="/" className="font-semibold text-white/85 underline">
-            SIM Madrasah
+            {brand}
           </Link>
           .
         </p>

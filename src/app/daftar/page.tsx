@@ -12,11 +12,11 @@ export default async function DaftarPage({
   const { error } = await searchParams;
   return (
     <AuthShell
-      judul="Daftarkan Madrasah"
-      deskripsi="Buat akun madrasah baru beserta akun adminnya. Pilihan jenjang di bawah adalah pengajuan; jenjang aktif dikonfirmasi Operator Platform."
+      judul="Daftarkan Sekolah/Madrasah"
+      deskripsi="Buat akun sekolah/madrasah baru beserta akun adminnya. Pilihan jenjang di bawah adalah pengajuan; jenjang aktif dikonfirmasi Operator Platform."
       foto="https://images.pexels.com/photos/17502790/pexels-photo-17502790.jpeg?auto=compress&cs=tinysrgb&w=1200"
       fotoAlt="Foto ilustrasi siswa Indonesia berpeci membaca Al-Qur'an"
-      tagline="Mulai dalam hitungan menit: PPDB online, jadwal, absensi, nilai, rapor, dan SPP dalam satu platform untuk semua jenjang madrasah."
+      tagline="Mulai dalam hitungan menit: PPDB online, jadwal, absensi, nilai, rapor, dan SPP dalam satu platform untuk SD, SMP, SMA, SMK, RA, MI, MTs, dan MA/MAK."
       bawah={
         <>
           Sudah punya akun?{" "}
@@ -31,12 +31,12 @@ export default async function DaftarPage({
     >
       <ErrorBanner message={error} />
       <form action={daftarAction} className="space-y-4">
-        <Field label="Nama Madrasah">
+        <Field label="Nama Sekolah/Madrasah">
           <input
             name="namaMadrasah"
             required
             className={inputClass}
-            placeholder="Contoh: MTs Al-Hikmah"
+            placeholder="Contoh: SMP Al-Hikmah atau MTs Al-Hikmah"
           />
         </Field>
         <Field label="Nama Admin">
@@ -55,7 +55,7 @@ export default async function DaftarPage({
             required
             autoComplete="email"
             className={inputClass}
-            placeholder="admin@madrasah.sch.id"
+            placeholder="admin@sekolah.sch.id"
           />
         </Field>
         <fieldset>
@@ -71,7 +71,7 @@ export default async function DaftarPage({
             ))}
           </div>
           <p className="mt-2 text-xs text-slate-500">
-            Contoh madrasah MTs saja cukup centang MTs. Jenjang belum aktif
+            Contoh SMP saja cukup centang SMP; MTs saja cukup centang MTs. Jenjang belum aktif
             sebelum dikonfirmasi operator, agar admin tidak melihat jenjang
             yang tidak dipakai.
           </p>

@@ -4,6 +4,7 @@ import { requireRole } from "@/lib/auth";
 import { requireFitur, tenantPunyaFitur } from "@/lib/fitur";
 import {
   STATUS_LANDING_LABEL,
+  TEMPLATE_LANDING_LIST,
   WARNA_AKSEN_LIST,
   pathLandingPublik,
 } from "@/lib/landing-madrasah";
@@ -140,8 +141,8 @@ export default async function LandingAdminPage({
   return (
     <div>
       <PageTitle
-        title="Landing Page Madrasah"
-        description="Halaman publik profil madrasah dengan tombol PPDB. Admin mengedit draf dan mengajukan, Kepala Madrasah menyetujui publikasi. Operator platform tidak mengubah isi halaman ini."
+        title="Landing Page Sekolah/Madrasah"
+        description="Halaman publik profil sekolah/madrasah dengan tombol PPDB. Admin mengedit draf (termasuk pilihan template premium, logo, warna, foto, dan isi) lalu mengajukan; Kepala Sekolah/Madrasah menyetujui publikasi. Operator platform tidak mengubah isi halaman ini."
       />
       <ErrorBanner message={params.error} />
       <SuccessBanner message={params.sukses} />
@@ -270,7 +271,25 @@ export default async function LandingAdminPage({
                   ))}
                 </select>
               </Field>
-              <Field label="Sambutan Kepala Madrasah">
+              <Field label="Template Landing">
+                <select
+                  name="template"
+                  className={inputClass}
+                  defaultValue={landing?.template ?? "STANDAR"}
+                >
+                  {TEMPLATE_LANDING_LIST.map((t) => (
+                    <option key={t.kode} value={t.kode}>
+                      {t.label}
+                    </option>
+                  ))}
+                </select>
+                <span className="mt-1 block text-xs leading-5 text-slate-500">
+                  Premium memakai tampilan Modern Sekolah/Madrasah seperti
+                  landing platform; logo, warna, foto, dan isi di bawah
+                  tetap dapat dikustom admin.
+                </span>
+              </Field>
+              <Field label="Sambutan Kepala Sekolah/Madrasah">
                 <textarea
                   name="sambutanKepala"
                   rows={4}
@@ -278,14 +297,14 @@ export default async function LandingAdminPage({
                   defaultValue={landing?.sambutanKepala ?? ""}
                 />
               </Field>
-              <Field label="Nama Kepala Madrasah">
+              <Field label="Nama Kepala Sekolah/Madrasah">
                 <input
                   name="namaKepala"
                   className={inputClass}
                   defaultValue={landing?.namaKepala ?? ""}
                 />
               </Field>
-              <Field label="Profil Madrasah">
+              <Field label="Profil Sekolah/Madrasah">
                 <textarea
                   name="profil"
                   rows={4}

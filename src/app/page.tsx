@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -121,7 +123,7 @@ const FITUR_STRIP = [
   {
     ikon: "ppdb",
     judul: "PPDB Online",
-    teks: "Pendaftaran calon siswa lewat tautan publik madrasah",
+    teks: "Pendaftaran calon siswa lewat tautan publik sekolah/madrasah",
   },
   {
     ikon: "kalender",
@@ -136,7 +138,7 @@ const FITUR_STRIP = [
   {
     ikon: "kartu",
     judul: "Keuangan/SPP",
-    teks: "Tagihan massal, pembayaran, kwitansi, dan kas madrasah",
+    teks: "Tagihan massal, pembayaran, kwitansi, dan kas sekolah/madrasah",
   },
   {
     ikon: "buku",
@@ -154,7 +156,7 @@ const MODUL = [
   {
     ikon: "toga",
     judul: "Absensi & Jadwal",
-    teks: "Jadwal pelajaran tanpa bentrok, absensi siswa dan guru, jurnal mengajar, serta kalender madrasah.",
+    teks: "Jadwal pelajaran tanpa bentrok, absensi siswa dan guru, jurnal mengajar, serta kalender sekolah/madrasah.",
   },
   {
     ikon: "kitab",
@@ -200,31 +202,77 @@ const FASILITAS = [
   },
 ];
 
+type Segmen = "semua" | "umum" | "madrasah";
+
+async function segmenDariHostDanQuery(
+  searchParams: Promise<{ segmen?: string }>,
+): Promise<Segmen> {
+  const [params, headerList] = await Promise.all([searchParams, headers()]);
+  if (params.segmen === "umum" || params.segmen === "madrasah") {
+    return params.segmen;
+  }
+  const host = (headerList.get("x-forwarded-host") ?? headerList.get("host") ?? "")
+    .toLowerCase()
+    .split(":")[0];
+  if (host === "sim-madrasah.my.id" || host === "app.sim-madrasah.my.id") {
+    return "madrasah";
+  }
+  return "semua";
+}
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ segmen?: string }>;
+}): Promise<Metadata> {
+  const segmen = await segmenDariHostDanQuery(searchParams);
+  if (segmen === "madrasah") {
+    return {
+      title: "SIM Madrasah — Sistem Informasi Manajemen Madrasah",
+      description:
+        "Segmen madrasah dari SIM Sekolah untuk RA, MI, MTs, dan MA/MAK: PPDB, absensi, SPP, nilai/rapor, dan portal wali.",
+    };
+  }
+  return {
+    title: "SIM Sekolah — Sistem Informasi Manajemen Sekolah & Madrasah",
+    description:
+      "SIM Sekolah untuk SD, SMP, SMA, SMK dan madrasah RA, MI, MTs, MA/MAK. Promo Rp148.000/bulan untuk 5 sekolah/madrasah pertama.",
+  };
+}
+
 const MENU = [
   { label: "Beranda", href: "#beranda" },
   { label: "Fitur", href: "#fitur" },
   { label: "Modul", href: "#modul" },
   { label: "Fasilitas", href: "#fasilitas" },
+  { label: "Harga", href: "#harga" },
   { label: "Galeri", href: "#galeri" },
   { label: "FAQ", href: "#faq" },
   { label: "Kontak", href: "#kontak" },
 ];
 
-function Logo() {
+function Logo({ segmen }: { segmen: Segmen }) {
+  const brand = segmen === "madrasah" ? "SIM MADRASAH" : "SIM SEKOLAH";
+  const jenjang =
+    segmen === "madrasah"
+      ? "RA · MI · MTs · MA/MAK"
+      : segmen === "umum"
+        ? "SD · SMP · SMA · SMK"
+        : "SEKOLAH & MADRASAH";
   return (
     <span className="flex items-center gap-3">
       <span
         aria-hidden="true"
         className="flex h-11 w-10 shrink-0 items-start justify-center bg-emerald-900 pt-1.5 font-serif text-base font-semibold tracking-[-0.01em] text-amber-400 [clip-path:polygon(50%_0,100%_12%,100%_62%,50%_100%,0_62%,0_12%)]"
       >
-        SM
+        SS
       </span>
       <span className="leading-tight">
         <span className="block font-serif text-base font-semibold tracking-[-0.01em] whitespace-nowrap text-emerald-950 sm:text-xl">
-          SIM MADRASAH
+          {brand}
         </span>
         <span className="block text-[11px] font-medium tracking-[0.18em] text-amber-600 uppercase">
-          RA · MI · MTs · MA/MAK
+          {jenjang}
         </span>
       </span>
     </span>
@@ -239,8 +287,24 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function Beranda() {
+export default async function Beranda({
+  searchParams,
+}: {
+  searchParams: Promise<{ segmen?: string }>;
+}) {
   const tahun = new Date().getFullYear();
+  const segmen = await segmenDariHostDanQuery(searchParams);
+  const isMadrasah = segmen === "madrasah";
+  const brand = isMadrasah ? "SIM Madrasah" : "SIM Sekolah";
+  const satuan = isMadrasah ? "madrasah" : segmen === "umum" ? "sekolah" : "sekolah/madrasah";
+  const satuanJudul = isMadrasah ? "Madrasah" : segmen === "umum" ? "Sekolah" : "Sekolah/Madrasah";
+  const jenjangTeks =
+    segmen === "madrasah"
+      ? "RA, MI, MTs, dan MA/MAK"
+      : segmen === "umum"
+        ? "SD, SMP, SMA, dan SMK"
+        : "SD, SMP, SMA, SMK, RA, MI, MTs, dan MA/MAK";
+  const jumlahJenjang = segmen === "semua" ? 9 : segmen === "madrasah" ? 5 : 4;
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[#fffdf7] font-sans text-slate-700">
@@ -248,9 +312,9 @@ export default function Beranda() {
       <div className="bg-emerald-950 text-emerald-50">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-x-4 px-4 py-1 text-xs sm:px-6 sm:py-2 sm:text-sm">
           <p className="min-w-0 truncate font-medium">
-            <span className="sm:hidden">SIM Madrasah — RA s.d. MA/MAK</span>
+            <span className="sm:hidden">{brand} — {jenjangTeks}</span>
             <span className="hidden sm:inline">
-              Sistem Informasi Manajemen Madrasah — RA · MI · MTs · MA/MAK
+              {brand} — Sistem Informasi Manajemen {satuanJudul} · {jenjangTeks}
             </span>
           </p>
           <nav aria-label="Akun" className="flex shrink-0 items-center gap-1 sm:gap-4">
@@ -267,8 +331,8 @@ export default function Beranda() {
       {/* 2. Navigasi */}
       <NavKaca>
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2.5 sm:gap-4 sm:px-6 sm:py-3">
-          <Link href="#beranda" aria-label="SIM Madrasah — Beranda">
-            <Logo />
+          <Link href="#beranda" aria-label={`${brand} — Beranda`}>
+            <Logo segmen={segmen} />
           </Link>
           <nav
             aria-label="Menu utama"
@@ -290,7 +354,7 @@ export default function Beranda() {
               className="flex min-h-11 items-center rounded-md bg-amber-500 px-3 text-xs font-bold tracking-wide text-emerald-950 uppercase shadow-sm transition duration-300 hover:scale-[1.03] hover:bg-amber-400 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:outline-none sm:px-5 sm:text-sm"
             >
               <span className="min-[420px]:hidden">Daftar</span>
-              <span className="hidden min-[420px]:inline">Daftarkan Madrasah</span>
+              <span className="hidden min-[420px]:inline">Daftarkan {satuanJudul}</span>
             </Link>
             <MenuMobile items={MENU} />
           </div>
@@ -322,24 +386,28 @@ export default function Beranda() {
                 <div className="max-w-2xl">
                   <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-[11px] font-bold tracking-[0.22em] text-amber-300 uppercase ring-1 ring-white/25 backdrop-blur-md">
                     <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-                    Platform Manajemen Madrasah
+                    {isMadrasah ? "Segmen Madrasah dari SIM Sekolah" : "Platform Manajemen Sekolah & Madrasah"}
                   </p>
                   <h1 className="mt-4 font-serif text-[34px] font-semibold leading-[1.12] tracking-[-0.025em] text-balance text-white min-[420px]:text-4xl sm:text-5xl lg:text-6xl">
-                    Mengelola Madrasah, Membangun Generasi{" "}
-                    <span className="text-amber-400">Qurani</span>
+                    {isMadrasah ? (
+                      <>Mengelola Madrasah, Membangun Generasi <span className="text-amber-400">Qurani</span></>
+                    ) : (
+                      <>Mengelola {satuanJudul}, Fokus Mendidik <span className="text-amber-400">Generasi</span></>
+                    )}
                   </h1>
                   <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-emerald-50/95 sm:mt-5 sm:text-lg">
-                    Satu platform untuk semua jenjang RA, MI, MTs, dan MA/MAK.
-                    Alur intinya jelas: PPDB, data siswa dan guru, absensi,
-                    SPP, nilai dan rapor, sampai portal wali. Setiap madrasah
-                    memiliki ruang datanya sendiri yang terisolasi.
+                    Satu platform untuk jenjang {jenjangTeks}. Alur intinya
+                    jelas: PPDB, data siswa dan guru, absensi, SPP, nilai dan
+                    rapor, sampai portal wali. Setiap {satuan} memiliki ruang
+                    datanya sendiri yang terisolasi, dengan Kepala {satuanJudul}
+                    sebagai otoritas tertinggi di {satuan}nya.
                   </p>
                   <div className="mt-7 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap sm:mt-8">
                     <Link
                       href="/daftar"
                       className="flex min-h-12 items-center justify-center rounded-md bg-amber-500 px-5 py-3.5 text-center text-sm font-bold tracking-wide text-emerald-950 uppercase shadow-lg sm:px-6 shadow-amber-500/25 transition duration-300 hover:scale-[1.03] hover:bg-amber-400 hover:shadow-xl hover:shadow-amber-500/30 focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:outline-none"
                     >
-                      Mulai Gratis — Daftarkan Madrasah
+                      Mulai — Daftarkan {satuanJudul}
                     </Link>
                     <Link
                       href="#fitur"
@@ -348,7 +416,18 @@ export default function Beranda() {
                       Lihat Fitur
                     </Link>
                   </div>
-                  <p className="mt-6 inline-flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-1 rounded-2xl px-4 py-2 text-xs sm:mt-8 sm:gap-x-3 sm:rounded-full bg-emerald-950/35 px-4 py-2 text-xs font-semibold text-emerald-50 ring-1 ring-white/20 backdrop-blur-md sm:text-sm">
+                  <nav aria-label="Pilih segmen" className="mt-6 flex flex-wrap gap-2">
+                    {([
+                      ["semua", "Semua", "/?segmen=semua"],
+                      ["umum", "Sekolah Umum · SD/SMP/SMA/SMK", "/?segmen=umum"],
+                      ["madrasah", "Madrasah · RA/MI/MTs/MA/MAK", "/?segmen=madrasah"],
+                    ] as const).map(([kode, label, href]) => (
+                      <Link key={kode} href={href} aria-current={segmen === kode ? "page" : undefined} className={`flex min-h-11 items-center rounded-full px-4 py-2 text-xs font-bold ring-1 backdrop-blur-md transition sm:text-sm ${segmen === kode ? "bg-amber-500 text-emerald-950 ring-amber-300" : "bg-white/10 text-white ring-white/30 hover:bg-white/20"}`}>
+                        {label}
+                      </Link>
+                    ))}
+                  </nav>
+                  <p className="mt-4 inline-flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-1 rounded-2xl px-4 py-2 text-xs sm:mt-8 sm:gap-x-3 sm:rounded-full bg-emerald-950/35 px-4 py-2 text-xs font-semibold text-emerald-50 ring-1 ring-white/20 backdrop-blur-md sm:text-sm">
                     PPDB <span aria-hidden="true" className="text-amber-400">✦</span>
                     Absensi <span aria-hidden="true" className="text-amber-400">✦</span>
                     SPP <span aria-hidden="true" className="text-amber-400">✦</span>
@@ -433,14 +512,14 @@ export default function Beranda() {
             <Reveal delay={120}>
               <Eyebrow>Selamat Datang</Eyebrow>
               <h2 className="mt-3 font-serif text-3xl font-semibold leading-[1.16] tracking-[-0.022em] text-emerald-950 sm:text-4xl">
-                Selamat datang di SIM Madrasah
+                Selamat datang di {brand}
               </h2>
               <p className="mt-5 leading-relaxed">
-                SIM Madrasah membantu kepala madrasah, guru, tata usaha, dan
-                bendahara mengelola operasional madrasah secara tertib dan
-                transparan. Data setiap madrasah terpisah dan aman dalam
+                {brand} membantu kepala {satuan}, guru, tata usaha, dan
+                bendahara mengelola operasional {satuan} secara tertib dan
+                transparan. Data setiap {satuan} terpisah dan aman dalam
                 akunnya masing-masing, dengan peran pengguna yang jelas —
-                admin, kepala madrasah, guru, tata usaha, bendahara, hingga
+                admin, kepala {satuan}, guru, tata usaha, bendahara, hingga
                 pustakawan.
               </p>
               <p className="mt-4 leading-relaxed">
@@ -450,7 +529,7 @@ export default function Beranda() {
                 sebagai modul tambahan bila madrasah membutuhkannya.
               </p>
               <dl className="mt-8 grid grid-cols-4 gap-3 sm:gap-6">
-                <Counter target={5} label="Jenjang" />
+                <Counter target={jumlahJenjang} label="Jenjang" />
                 <Counter target={6} label="Alur Inti" />
                 <Counter target={1} label="Platform" />
                 <Counter target={24} suffix="/7" label="Akses" />
@@ -544,7 +623,7 @@ export default function Beranda() {
         >
           <Eyebrow>Fasilitas & Layanan</Eyebrow>
           <h2 className="mt-3 font-serif text-3xl font-semibold leading-[1.16] tracking-[-0.022em] text-emerald-950 sm:text-4xl">
-            Mendukung Setiap Ruang Madrasah
+            Mendukung Setiap Ruang {satuanJudul}
           </h2>
           <div className="mt-10 grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {FASILITAS.map((item, i) => (
@@ -591,7 +670,7 @@ export default function Beranda() {
           <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
             <Eyebrow>Galeri</Eyebrow>
             <h2 className="mt-3 font-serif text-3xl font-semibold leading-[1.16] tracking-[-0.022em] text-emerald-950 sm:text-4xl">
-              Kehidupan Madrasah
+              Kehidupan {satuanJudul}
             </h2>
             <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
               {GALERI.map((foto, i) => (
@@ -616,7 +695,7 @@ export default function Beranda() {
                     className="absolute inset-0 bg-gradient-to-t from-emerald-950/70 via-emerald-950/0 to-transparent opacity-0 transition duration-500 group-hover:opacity-100"
                   />
                   <p className="absolute inset-x-0 bottom-0 translate-y-3 px-4 pb-4 text-sm font-semibold text-white opacity-0 transition duration-500 group-hover:translate-y-0 group-hover:opacity-100">
-                    Kehidupan Madrasah
+                    Kehidupan {satuanJudul}
                   </p>
                 </div>
                 </Reveal>
@@ -648,35 +727,67 @@ export default function Beranda() {
                   {
                     tanya: "Apakah bisa mulai secara gratis?",
                     jawab:
-                      "Bisa. Daftarkan madrasah Anda lewat tombol Daftarkan Madrasah, buat akun admin, dan langsung gunakan modul-modulnya — mulai dari data master, jadwal, sampai PPDB online.",
+                      "Bisa. Daftarkan sekolah/madrasah Anda lewat tombol daftar, buat akun admin, dan langsung gunakan modul-modulnya — mulai dari data master, jadwal, sampai PPDB online.",
                   },
                   {
                     tanya: "Jenjang apa saja yang didukung?",
                     jawab:
-                      "Semua jenjang madrasah: RA, MI, MTs, dan MA/MAK. Tingkat kelas, rombel, mata pelajaran, dan kurikulum dapat disesuaikan dengan kebutuhan masing-masing jenjang.",
+                      "Sekolah umum SD, SMP, SMA, SMK dan madrasah RA, MI, MTs, MA/MAK. Tingkat kelas, rombel, mata pelajaran, dan kurikulum dapat disesuaikan dengan kebutuhan masing-masing jenjang.",
                   },
                   {
                     tanya: "Bagaimana PPDB publik bekerja?",
                     jawab:
-                      "Setiap madrasah memperoleh tautan publik sendiri berbentuk /ppdb/nama-madrasah. Calon wali murid mengisi formulir tanpa login dan menerima nomor pendaftaran, lalu panitia memverifikasi berkas, mengatur kuota gelombang, dan menerima pendaftar yang otomatis menjadi data siswa.",
+                      "Setiap sekolah/madrasah memperoleh tautan publik sendiri berbentuk /ppdb/nama-sekolah. Calon wali murid mengisi formulir tanpa login dan menerima nomor pendaftaran, lalu panitia memverifikasi berkas, mengatur kuota gelombang, dan menerima pendaftar yang otomatis menjadi data siswa.",
                   },
                   {
-                    tanya: "Apakah data antar madrasah terpisah?",
+                    tanya: "Apakah data antar sekolah/madrasah terpisah?",
                     jawab:
-                      "Ya. Setiap madrasah memiliki ruang datanya sendiri yang terisolasi, dan Kepala Madrasah adalah otoritas tertinggi di dalam madrasahnya. Operator platform hanya mengurus pendaftaran dan status langganan; operator tidak dapat membuka data siswa, nilai, absensi, atau keuangan tanpa izin bantuan sementara dari Admin/Kepala Madrasah. Izin itu berbatas waktu, dapat dicabut, dan pemakaiannya tercatat di audit log.",
+                      "Ya. Setiap sekolah/madrasah memiliki ruang datanya sendiri yang terisolasi, dan Kepala Sekolah/Madrasah adalah otoritas tertinggi di dalam lembaganya. Operator platform hanya mengurus pendaftaran dan status langganan; operator tidak dapat membuka data siswa, nilai, absensi, atau keuangan tanpa izin bantuan sementara dari Admin/Kepala. Izin itu berbatas waktu, dapat dicabut, dan pemakaiannya tercatat di audit log.",
                   },
                   {
-                    tanya: "Apakah madrasah dapat membawa pulang datanya?",
+                    tanya: "Apakah sekolah/madrasah dapat membawa pulang datanya?",
                     jawab:
-                      "Bisa. Admin/Kepala Madrasah dapat mengekspor seluruh data tenant dalam satu berkas JSON, termasuk saat langganan nonaktif. Penghapusan tenant hanya dapat diminta madrasah sendiri dengan konfirmasi kata sandi dan slug, melewati masa tenggang 30 hari yang masih dapat dibatalkan; operator tidak dapat menghapus data madrasah sepihak.",
+                      "Bisa. Admin/Kepala dapat mengekspor seluruh data tenant dalam satu berkas JSON, termasuk saat langganan nonaktif. Penghapusan tenant hanya dapat diminta sekolah/madrasah sendiri dengan konfirmasi kata sandi dan slug, melewati masa tenggang 30 hari yang masih dapat dibatalkan; operator tidak dapat menghapus data sekolah/madrasah sepihak.",
                   },
                   {
-                    tanya: "Apa alamat resmi SIM Madrasah?",
+                    tanya: "Apa alamat resmi SIM Sekolah dan SIM Madrasah?",
                     jawab:
-                      "Domain sim-madrasah.my.id sudah dimiliki dan sedang disiapkan sebagai alamat resmi platform, dengan aplikasi di app.sim-madrasah.my.id. Selama penyambungan domain berlangsung, aplikasi demo masih dapat diakses lewat alamat yang sedang Anda buka ini.",
+                      "Brand utama SIM Sekolah di simsekolahku.my.id dengan aplikasi app.simsekolahku.my.id. Segmen madrasah tetap di sim-madrasah.my.id dengan aplikasi app.sim-madrasah.my.id.",
                   },
                 ]}
               />
+            </Reveal>
+          </div>
+        </section>
+
+        {/* Harga promo */}
+        <section id="harga" className="scroll-mt-24 bg-white">
+          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:py-24">
+            <Reveal className="mx-auto max-w-3xl text-center">
+              <Eyebrow>Harga Promo</Eyebrow>
+              <h2 className="mt-3 font-serif text-3xl font-semibold leading-[1.16] tracking-[-0.022em] text-emerald-950 sm:text-4xl">
+                Rp148.000/bulan untuk 5 {satuan} pertama
+              </h2>
+              <p className="mt-4 leading-relaxed">
+                Harga bulanan, bukan tahunan di muka. Sudah termasuk fitur
+                inti operasional {satuan} dan landing page premium yang dapat
+                dikustom admin (logo, warna, foto, isi) dengan persetujuan
+                kepala {satuan}.
+              </p>
+            </Reveal>
+            <Reveal delay={120} className="mx-auto mt-10 max-w-2xl">
+              <article className="rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 p-6 text-white shadow-xl sm:p-8">
+                <p className="text-xs font-bold tracking-[0.22em] text-amber-400 uppercase">Promo 5 Pertama</p>
+                <p className="mt-3 font-serif text-4xl font-semibold sm:text-5xl">Rp148.000<span className="text-lg font-normal text-emerald-100">/bulan</span></p>
+                <ul className="mt-6 grid gap-3 text-sm leading-relaxed text-emerald-50 sm:grid-cols-2">
+                  {["PPDB online per sekolah/madrasah","Data siswa, guru, kelas & rombel","Absensi, jadwal & jurnal","SPP, kwitansi & kas","Nilai, rapor & portal wali","Landing page premium"].map((item) => (
+                    <li key={item} className="flex gap-2"><span aria-hidden="true" className="text-amber-400">✓</span>{item}</li>
+                  ))}
+                </ul>
+                <Link href="/daftar" className="mt-7 flex min-h-12 items-center justify-center rounded-md bg-amber-500 px-6 py-3 text-sm font-bold tracking-wide text-emerald-950 uppercase transition hover:bg-amber-400">
+                  Daftarkan {satuanJudul}
+                </Link>
+              </article>
             </Reveal>
           </div>
         </section>
@@ -694,13 +805,12 @@ export default function Beranda() {
                   PPDB Online untuk Tahun Ajaran Baru
                 </h2>
                 <p className="mt-4 leading-relaxed text-emerald-50/95">
-                  Setiap madrasah yang terdaftar memperoleh tautan PPDB publik
+                  Setiap sekolah/madrasah yang terdaftar memperoleh tautan PPDB publik
                   sendiri, misalnya{" "}
                   <code className="rounded bg-emerald-950/70 px-2 py-0.5 font-mono text-[13px] break-all text-amber-300 sm:text-sm">
-                    /ppdb/nama-madrasah
+                    /ppdb/nama-sekolah
                   </code>
-                  . Calon wali murid mendaftar lewat tautan madrasah
-                  tujuannya, lalu panitia memverifikasi berkas dan
+                  . Calon wali murid mendaftar lewat tautan sekolah/madrasah tujuannya, lalu panitia memverifikasi berkas dan
                   mengumumkan hasil seleksi dari dashboard.
                 </p>
               </div>
@@ -708,7 +818,7 @@ export default function Beranda() {
                 href="/daftar"
                 className="flex min-h-12 w-full shrink-0 items-center justify-center rounded-md bg-amber-500 px-6 py-4 text-center text-sm font-bold sm:w-auto sm:px-7 tracking-wide text-emerald-950 uppercase shadow-lg shadow-amber-500/25 transition duration-300 hover:scale-[1.04] hover:bg-amber-400 hover:shadow-xl focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:outline-none"
               >
-                Daftarkan Madrasah Anda
+                Daftarkan {satuanJudul} Anda
               </Link>
             </div>
           </div></Reveal>
@@ -724,18 +834,14 @@ export default function Beranda() {
                 aria-hidden="true"
                 className="flex h-11 w-10 shrink-0 items-start justify-center bg-amber-500 pt-1.5 font-serif text-base font-semibold tracking-[-0.01em] text-emerald-950 [clip-path:polygon(50%_0,100%_12%,100%_62%,50%_100%,0_62%,0_12%)]"
               >
-                SM
+                SS
               </span>
               <span className="font-serif text-xl font-semibold leading-snug tracking-[-0.015em] text-white">
-                SIM MADRASAH
+                {brand.toUpperCase()}
               </span>
             </span>
             <p className="mt-4 text-sm leading-relaxed text-emerald-100/80">
-              Platform Sistem Informasi Manajemen Madrasah untuk semua
-              jenjang RA, MI, MTs, dan MA/MAK — alur inti PPDB, data siswa
-              dan guru, absensi, SPP, nilai dan rapor, serta portal wali,
-              dengan data tiap madrasah terpisah. Domain resmi
-              sim-madrasah.my.id sedang disiapkan.
+              {brand} adalah {isMadrasah ? "segmen madrasah dari SIM Sekolah" : "platform Sistem Informasi Manajemen Sekolah & Madrasah"} untuk jenjang {jenjangTeks} — PPDB, data siswa dan guru, absensi, SPP, nilai dan rapor, serta portal wali, dengan data tiap {satuan} terpisah.
             </p>
           </div>
           <nav aria-label="Tautan cepat">
@@ -783,19 +889,19 @@ export default function Beranda() {
               </li>
               <li>
                 <Link href="/daftar" className="flex min-h-11 items-center hover:text-amber-300 sm:min-h-0">
-                  Daftarkan Madrasah
+                  Daftarkan {satuanJudul}
                 </Link>
               </li>
               <li>
                 <Link href="#ppdb" className="flex min-h-11 items-center hover:text-amber-300 sm:min-h-0">
-                  PPDB Online per Madrasah
+                  PPDB Online per {satuanJudul}
                 </Link>
               </li>
             </ul>
             <p className="mt-5 text-sm leading-relaxed text-emerald-100/80">
-              Tautan PPDB publik tiap madrasah berbentuk{" "}
+              Tautan PPDB publik tiap {satuan} berbentuk{" "}
               <code className="font-mono text-amber-300">
-                /ppdb/nama-madrasah
+                /ppdb/nama-sekolah
               </code>
               .
             </p>
@@ -803,7 +909,7 @@ export default function Beranda() {
         </div>
         <div className="border-t border-white/10">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-xs text-emerald-100/70 sm:px-6">
-            <p>© {tahun} SIM Madrasah. Seluruh hak cipta dilindungi.</p>
+            <p>© {tahun} {brand}. Seluruh hak cipta dilindungi.</p>
             <p>Foto ilustrasi dari Pexels.</p>
           </div>
         </div>

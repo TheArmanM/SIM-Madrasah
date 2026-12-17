@@ -210,10 +210,14 @@ export interface OpsiTenantDemo {
 
 const JENJANG_STANDAR = [
   { kode: "RA", nama: "Raudhatul Athfal", urutan: 1 },
-  { kode: "MI", nama: "Madrasah Ibtidaiyah", urutan: 2 },
-  { kode: "MTs", nama: "Madrasah Tsanawiyah", urutan: 3 },
-  { kode: "MA", nama: "Madrasah Aliyah", urutan: 4 },
-  { kode: "MAK", nama: "Madrasah Aliyah Kejuruan", urutan: 5 },
+  { kode: "SD", nama: "Sekolah Dasar", urutan: 2 },
+  { kode: "MI", nama: "Madrasah Ibtidaiyah", urutan: 3 },
+  { kode: "SMP", nama: "Sekolah Menengah Pertama", urutan: 4 },
+  { kode: "MTs", nama: "Madrasah Tsanawiyah", urutan: 5 },
+  { kode: "SMA", nama: "Sekolah Menengah Atas", urutan: 6 },
+  { kode: "SMK", nama: "Sekolah Menengah Kejuruan", urutan: 7 },
+  { kode: "MA", nama: "Madrasah Aliyah", urutan: 8 },
+  { kode: "MAK", nama: "Madrasah Aliyah Kejuruan", urutan: 9 },
 ];
 
 export async function siapkanTenantDemo(
@@ -266,6 +270,7 @@ export async function siapkanTenantDemo(
     create: {
       madrasahId: madrasah.id,
       status: "TERBIT",
+      template: "PREMIUM",
       diterbitkanAt: new Date(),
       ...konfigurasi.landing,
     },
@@ -310,7 +315,7 @@ export async function siapkanTenantDemo(
   for (const j of JENJANG_STANDAR) {
     const hasil = await db.jenjang.upsert({
       where: { madrasahId_kode: { madrasahId: madrasah.id, kode: j.kode } },
-      update: { isAktif: j.kode === konfigurasi.kodeJenjang },
+      update: { nama: j.nama, urutan: j.urutan, isAktif: j.kode === konfigurasi.kodeJenjang },
       create: { madrasahId: madrasah.id, ...j, isAktif: j.kode === konfigurasi.kodeJenjang },
     });
     if (j.kode === konfigurasi.kodeJenjang) jenjangAktif = hasil;

@@ -8,6 +8,7 @@ import { requireRole } from "@/lib/auth";
 import { requireFitur, tenantPunyaFitur } from "@/lib/fitur";
 import { catatAudit } from "@/lib/audit";
 import {
+  TEMPLATE_LANDING_LIST,
   WARNA_AKSEN_LIST,
   tautanPetaAman,
   transisiLanding,
@@ -63,6 +64,10 @@ export async function simpanDrafLanding(formData: FormData): Promise<void> {
   if (!WARNA_AKSEN_LIST.some((w) => w.kode === warnaAksen)) {
     gagal("Pilihan warna aksen tidak valid.");
   }
+  const template = String(formData.get("template") ?? "STANDAR");
+  if (!TEMPLATE_LANDING_LIST.some((t) => t.kode === template)) {
+    gagal("Pilihan template landing tidak valid.");
+  }
   const tautanMentah = teks(formData, "tautanPeta", 500);
   const tautanPeta = tautanMentah ? tautanPetaAman(tautanMentah) : null;
   if (tautanMentah && !tautanPeta) {
@@ -76,6 +81,7 @@ export async function simpanDrafLanding(formData: FormData): Promise<void> {
       diajukanAt: null,
       diajukanOlehId: null,
       warnaAksen,
+      template,
       sambutanKepala: teks(formData, "sambutanKepala"),
       namaKepala: teks(formData, "namaKepala", 200),
       profil: teks(formData, "profil"),

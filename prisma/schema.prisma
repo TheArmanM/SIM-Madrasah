@@ -1,4 +1,4 @@
-// SIM Madrasah — skema Tahap 1–7 (fondasi, akademik, kegiatan, nilai, PPDB,
+// SIM Sekolah (segmen SIM Madrasah) — skema fondasi, akademik, kegiatan, nilai, PPDB,
 // keuangan, perpustakaan/inventaris/persuratan, portal & notifikasi)
 // Aturan utama: setiap entitas operasional membawa madrasahId dan semua
 // query wajib terfilter madrasahId dari sesi login.
@@ -294,7 +294,7 @@ model Semester {
 model Jenjang {
   id         String    @id @default(cuid())
   madrasahId String
-  kode       String // RA, MI, MTs, MA, MAK
+  kode       String // RA, SD, MI, SMP, MTs, SMA, SMK, MA, MAK
   nama       String
   urutan     Int       @default(0)
   isAktif    Boolean   @default(false)
@@ -1267,6 +1267,9 @@ model LandingMadrasah {
   // Pilihan terbatas dari katalog di src/lib/landing-madrasah.ts,
   // bukan warna bebas dari input pengguna.
   warnaAksen       String                @default("EMERALD")
+  // STANDAR (tampilan lama) atau PREMIUM (Modern Sekolah/Madrasah,
+  // mirip landing platform; isi tetap dikustom admin + persetujuan kepala).
+  template         String                @default("STANDAR")
   logoBerkasId     String?
   heroBerkasId     String?
   sambutanKepala   String?

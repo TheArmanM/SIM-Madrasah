@@ -78,6 +78,29 @@ export const WARNA_AKSEN_LIST: WarnaAksen[] = [
   },
 ];
 
+export const TEMPLATE_LANDING_LIST = [
+  {
+    kode: "STANDAR",
+    label: "Standar",
+    keterangan: "Tampilan profil sekolah/madrasah yang ringkas.",
+  },
+  {
+    kode: "PREMIUM",
+    label: "Premium — Modern Sekolah/Madrasah",
+    keterangan:
+      "Hero besar, statistik, program, fasilitas, galeri, dan PPDB seperti landing platform. Logo, warna, foto, dan isi tetap milik sekolah/madrasah.",
+  },
+] as const;
+
+export type KodeTemplateLanding =
+  (typeof TEMPLATE_LANDING_LIST)[number]["kode"];
+
+export function templateLandingDariKode(
+  kode: string | null | undefined,
+): KodeTemplateLanding {
+  return kode === "PREMIUM" ? "PREMIUM" : "STANDAR";
+}
+
 export function warnaAksenDariKode(kode: string | null | undefined): WarnaAksen {
   return (
     WARNA_AKSEN_LIST.find((w) => w.kode === kode) ?? WARNA_AKSEN_LIST[0]

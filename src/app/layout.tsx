@@ -19,9 +19,9 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "SIM Madrasah",
+  title: "SIM Sekolah — Sistem Informasi Manajemen Sekolah & Madrasah",
   description:
-    "Sistem Informasi Manajemen Madrasah multi-tenant untuk semua jenjang RA, MI, MTs, MA/MAK.",
+    "SIM Sekolah multi-tenant untuk SD, SMP, SMA, SMK dan segmen SIM Madrasah RA, MI, MTs, MA/MAK: PPDB, absensi, SPP, nilai/rapor, dan portal wali.",
 };
 
 export const viewport: Viewport = {

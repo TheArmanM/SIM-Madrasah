@@ -276,8 +276,8 @@ export const ROLE_LIST: Role[] = [
 ];
 
 export const ROLE_LABEL: Record<Role, string> = {
-  ADMIN_MADRASAH: "Admin Madrasah",
-  KEPALA_MADRASAH: "Kepala Madrasah",
+  ADMIN_MADRASAH: "Admin Sekolah/Madrasah",
+  KEPALA_MADRASAH: "Kepala Sekolah/Madrasah",
   GURU: "Guru",
   TATA_USAHA: "Tata Usaha",
   BENDAHARA: "Bendahara",

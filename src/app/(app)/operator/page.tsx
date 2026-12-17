@@ -656,7 +656,7 @@ export default async function OperatorPage({
             </Field>
             <fieldset className="md:col-span-2">
               <legend className="mb-2 text-sm font-medium text-slate-700">
-                Jenjang Aktif Madrasah (wajib, boleh lebih dari satu)
+                Jenjang Aktif Sekolah/Madrasah (wajib, boleh lebih dari satu)
               </legend>
               <div className="flex flex-wrap gap-4">
                 {JENJANG_STANDAR.map((j) => (
@@ -667,7 +667,7 @@ export default async function OperatorPage({
                 ))}
               </div>
               <p className="mt-2 text-xs text-slate-500">
-                Contoh pelanggan MTs saja cukup centang MTs. Admin madrasah
+                Contoh SMP saja centang SMP, MTs saja centang MTs. Admin sekolah/madrasah
                 hanya melihat jenjang aktif ini dan mengelola kelas/rombelnya.
               </p>
             </fieldset>

@@ -1,9 +1,12 @@
-# SIM Madrasah
+# SIM Sekolah (segmen SIM Madrasah)
 
-Sistem Informasi Manajemen Madrasah model hybrid untuk semua jenjang (RA, MI, MTs, MA/MAK). Banyak madrasah memakai satu platform, tetapi setiap madrasah memiliki ruang datanya sendiri yang terisolasi dan Kepala Madrasah adalah otoritas tertinggi di dalam madrasahnya.
+Sistem Informasi Manajemen Sekolah & Madrasah model hybrid untuk sekolah umum (SD, SMP, SMA, SMK) dan madrasah (RA, MI, MTs, MA/MAK). Banyak sekolah/madrasah memakai satu platform, tetapi setiap tenant memiliki ruang datanya sendiri yang terisolasi dan Kepala Sekolah/Madrasah adalah otoritas tertinggi di lembaganya.
 
-**Aplikasi live:** https://sim-madrasah.my.id/ dan https://app.sim-madrasah.my.id/
-**Domain resmi:** `sim-madrasah.my.id` (landing) dan `app.sim-madrasah.my.id` (aplikasi), terhubung ke Vercel dengan HTTPS.
+**Brand utama:** SIM Sekolah di https://simsekolahku.my.id/ dan aplikasi https://app.simsekolahku.my.id/
+**Segmen madrasah:** SIM Madrasah di https://sim-madrasah.my.id/ dan aplikasi https://app.sim-madrasah.my.id/
+Keduanya satu aplikasi/Vercel project; host menentukan brand landing, query `?segmen=umum|madrasah` dapat dipakai untuk pratinjau segmen.
+
+**Harga promo:** Rp148.000/bulan untuk 5 sekolah/madrasah pertama, termasuk fitur inti operasional dan landing page premium tenant (template Modern Sekolah/Madrasah; logo, warna, foto, dan isi dikustom admin, publikasi disetujui kepala).
 
 Alur inti produk: **PPDB → data siswa/guru → absensi → SPP → nilai/rapor → portal wali**. Perpustakaan, inventaris, dan persuratan adalah modul tambahan.
 
@@ -142,7 +145,7 @@ Rancangan lengkapnya ada di [docs/blueprint.md](docs/blueprint.md).
   sekali pakai; admin mengatur kata sandinya sendiri). Operator tanpa membership
   tidak dapat membuka isi data tenant; sesi divalidasi ulang ke database
   pada setiap request sehingga pencabutan akses langsung berlaku.
-- Jenjang aktif tenant (RA/MI/MTs/MA/MAK, boleh lebih dari satu) ditentukan
+- Jenjang aktif tenant (SD/SMP/SMA/SMK dan RA/MI/MTs/MA/MAK, boleh lebih dari satu) ditentukan
   Operator Platform saat menambah madrasah dan dapat diubah dari konsol
   operator. Admin madrasah tidak dapat menambah/mengubah jenjang; menu
   **Kelas & Rombel** hanya mengelola tingkat dan rombel pada jenjang aktif,
