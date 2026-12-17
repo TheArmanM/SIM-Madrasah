@@ -125,7 +125,7 @@ export default async function JadwalPage({
       </form>
 
       <div className="grid gap-4 sm:gap-6 lg:grid-cols-[1fr_360px]">
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           {HARI_LIST.map((hari) => {
             const perHari = jadwalList.filter((j) => j.hari === hari);
             if (perHari.length === 0) return null;
@@ -171,7 +171,7 @@ export default async function JadwalPage({
         </div>
 
         {bisaTulis ? (
-          <div className="space-y-6">
+          <div className="min-w-0 space-y-6">
             <Card>
               <h2 className="mb-4 font-semibold">Tambah Jadwal</h2>
               <form action={tambahJadwal} className="space-y-4">

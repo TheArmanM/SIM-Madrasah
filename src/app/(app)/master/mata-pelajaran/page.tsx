@@ -72,7 +72,7 @@ export default async function MataPelajaranPage({
                     <td className={tdClass}>{m.kelompok ?? "—"}</td>
                     {bisaTulis ? (
                       <td className={tdClass}>
-                        <EditHapus nama={m.nama} idValue={m.id} editAction={ubahMataPelajaran} hapusAction={hapusMataPelajaran}>
+                        <EditHapus jenis="Mata Pelajaran" nama={m.nama} idValue={m.id} editAction={ubahMataPelajaran} hapusAction={hapusMataPelajaran}>
                           <Field label="Kode"><input name="kode" required defaultValue={m.kode} className={inputClass} /></Field>
                           <Field label="Nama"><input name="nama" required defaultValue={m.nama} className={inputClass} /></Field>
                           <Field label="Kelompok"><input name="kelompok" defaultValue={m.kelompok ?? ""} className={inputClass} /></Field>

@@ -106,7 +106,7 @@ export default async function InventarisPage({
                     <td className={tdClass}>{a.jumlah - dipinjam}</td>
                     {bolehTulis ? (
                       <td className={tdClass}>
-                        <EditHapus nama={a.nama} idValue={a.id} editAction={ubahAset} hapusAction={hapusAset}>
+                        <EditHapus jenis="Aset" nama={a.nama} idValue={a.id} editAction={ubahAset} hapusAction={hapusAset}>
                           <Field label="Kode"><input name="kode" required defaultValue={a.kode} className={inputClass} /></Field>
                           <Field label="Nama"><input name="nama" required defaultValue={a.nama} className={inputClass} /></Field>
                           <Field label="Kategori"><input name="kategori" defaultValue={a.kategori ?? ""} className={inputClass} /></Field>

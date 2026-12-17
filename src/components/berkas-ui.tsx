@@ -9,6 +9,7 @@ import {
   formatUkuran,
 } from "@/lib/berkas";
 import { buttonClass, inputClass, labelClass } from "@/components/ui";
+import { ModalAksi } from "@/components/modal-aksi";
 
 /** Form unggah satu berkas untuk kategori + relasi tertentu. */
 export function FormUnggahBerkas({
@@ -22,6 +23,7 @@ export function FormUnggahBerkas({
   denganKeterangan = true,
   denganJenisPPDB = false,
   formId,
+  tanpaTombol = false,
 }: {
   kategori: KategoriBerkas;
   kembaliKe: string;
@@ -34,6 +36,8 @@ export function FormUnggahBerkas({
   denganJenisPPDB?: boolean;
   /** Id form agar field di luar form dapat ikut terkirim (atribut form). */
   formId?: string;
+  /** Sembunyikan tombol submit bawaan (footer modal yang menyubmit). */
+  tanpaTombol?: boolean;
 }) {
   const hanyaGambar = KATEGORI_HANYA_GAMBAR.includes(kategori);
   return (
@@ -82,9 +86,11 @@ export function FormUnggahBerkas({
           />
         </label>
       ) : null}
-      <button type="submit" className={buttonClass}>
-        {labelTombol ?? "Unggah Berkas"}
-      </button>
+      {tanpaTombol ? null : (
+        <button type="submit" className={buttonClass}>
+          {labelTombol ?? "Unggah Berkas"}
+        </button>
+      )}
     </form>
   );
 }
@@ -175,34 +181,27 @@ export function DaftarBerkas({
               Unduh
             </a>
             {bolehHapus ? (
-              <details>
-                <summary className="flex min-h-11 cursor-pointer list-none items-center rounded-lg border border-red-200 bg-red-50/60 px-3 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-100 sm:min-h-0 sm:text-xs [&::-webkit-details-marker]:hidden">
-                  Hapus
-                </summary>
-                <form
-                  action={hapusBerkas}
-                  className="animate-naik mt-2 w-[min(16rem,calc(100vw-6rem))] space-y-2.5 rounded-2xl border border-red-100 bg-red-50/80 p-3.5 shadow-lg"
-                >
-                  <input type="hidden" name="berkasId" value={b.id} />
-                  <input type="hidden" name="kembaliKe" value={kembaliKe} />
-                  <label className="flex items-start gap-2.5 text-sm leading-relaxed text-red-800 sm:text-xs">
-                    <input
-                      name="konfirmasi"
-                      type="checkbox"
-                      required
-                      className="mt-0.5 accent-red-700"
-                    />
-                    Saya yakin menghapus berkas ini. Isi berkas hilang
-                    permanen dan kuota penyimpanan kembali.
-                  </label>
-                  <button
-                    type="submit"
-                    className="min-h-11 w-full rounded-lg bg-gradient-to-br from-red-600 to-red-800 px-3 py-2 text-sm font-semibold text-white shadow transition hover:brightness-110 sm:min-h-0 sm:text-xs"
-                  >
-                    Ya, Hapus
-                  </button>
-                </form>
-              </details>
+              <ModalAksi
+                pemicu="Hapus"
+                judul="Hapus Berkas"
+                subjudul={b.namaAsli}
+                varian="hapus"
+                action={hapusBerkas}
+                labelUtama="Ya, Hapus"
+              >
+                <input type="hidden" name="berkasId" value={b.id} />
+                <input type="hidden" name="kembaliKe" value={kembaliKe} />
+                <label className="flex items-start gap-2.5 rounded-xl border border-red-100 bg-red-50/70 p-3.5 text-sm leading-relaxed text-red-800">
+                  <input
+                    name="konfirmasi"
+                    type="checkbox"
+                    required
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-red-700"
+                  />
+                  Saya yakin menghapus berkas ini. Isi berkas hilang
+                  permanen dan kuota penyimpanan kembali.
+                </label>
+              </ModalAksi>
             ) : null}
           </div>
         </li>

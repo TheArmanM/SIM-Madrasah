@@ -98,7 +98,7 @@ export default async function PerpustakaanPage({
                   <td className={tdClass}>{b.jumlahEksemplar - b._count.peminjamanBuku}</td>
                   {bolehTulis ? (
                     <td className={tdClass}>
-                      <EditHapus nama={b.judul} idValue={b.id} editAction={ubahBuku} hapusAction={hapusBuku}>
+                      <EditHapus jenis="Buku" nama={b.judul} idValue={b.id} editAction={ubahBuku} hapusAction={hapusBuku}>
                         <Field label="Judul"><input name="judul" required defaultValue={b.judul} className={inputClass} /></Field>
                         <Field label="Penulis"><input name="penulis" defaultValue={b.penulis ?? ""} className={inputClass} /></Field>
                         <Field label="Penerbit"><input name="penerbit" defaultValue={b.penerbit ?? ""} className={inputClass} /></Field>

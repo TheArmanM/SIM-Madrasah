@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ModalAksi } from "@/components/modal-aksi";
 
 export function PageTitle({
   title,
@@ -143,9 +144,10 @@ export function StatusBadge({ children }: { children: ReactNode }) {
   );
 }
 
-/** Tombol Edit (form terisi dalam <details>) + Hapus berkonfirmasi checkbox. */
+/** Tombol Edit + Hapus sebaris; klik membuka pop up modal berheader/footer. */
 export function EditHapus({
   nama,
+  jenis,
   idName = "id",
   idValue,
   editAction,
@@ -153,6 +155,8 @@ export function EditHapus({
   children,
 }: {
   nama: string;
+  /** Jenis data untuk judul modal, mis. "Siswa" -> "Edit Siswa". */
+  jenis?: string;
   idName?: string;
   idValue: string;
   editAction: (formData: FormData) => Promise<void>;
@@ -161,46 +165,32 @@ export function EditHapus({
 }) {
   return (
     <div className="inline-flex items-center gap-1.5 print:hidden">
-      <details className="group">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50/60 px-2.5 py-1.5 text-center text-sm sm:min-h-9 sm:text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-emerald-600 [&::-webkit-details-marker]:hidden">
-          Edit
-        </summary>
-        <form
-          action={editAction}
-          className="panel-detail-tabel animate-naik space-y-3 rounded-2xl border border-emerald-100 bg-gradient-to-b from-emerald-50/70 to-white p-3.5 shadow-lg shadow-emerald-950/[0.06]"
-        >
-          <input type="hidden" name={idName} value={idValue} />
-          {children}
-          <button
-            type="submit"
-            className="w-full rounded-lg bg-gradient-to-br from-emerald-700 to-emerald-900 min-h-11 px-3 py-2 text-sm font-semibold text-white shadow transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-emerald-700 sm:min-h-0 sm:text-xs"
-          >
-            Simpan Perubahan
-          </button>
-        </form>
-      </details>
-      <details>
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center rounded-lg border border-red-200 bg-red-50/60 px-2.5 py-1.5 text-center text-sm sm:min-h-9 sm:text-xs font-semibold text-red-700 transition hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-red-500 [&::-webkit-details-marker]:hidden">
-          Hapus
-        </summary>
-        <form
-          action={hapusAction}
-          className="panel-detail-tabel animate-naik space-y-2.5 rounded-2xl border border-red-100 bg-gradient-to-b from-red-50/80 to-white p-3.5 shadow-lg shadow-red-950/[0.05]"
-        >
-          <input type="hidden" name={idName} value={idValue} />
-          <label className="flex items-start gap-2.5 text-sm leading-relaxed text-red-800 sm:text-xs">
-            <input name="konfirmasi" type="checkbox" required className="mt-0.5 accent-red-700" />
-            Saya yakin menghapus {nama}. Data hilang dari daftar, riwayat
-            terkait tetap tersimpan.
-          </label>
-          <button
-            type="submit"
-            className="w-full rounded-lg bg-gradient-to-br from-red-600 to-red-800 min-h-11 px-3 py-2 text-sm font-semibold text-white shadow transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-red-600 sm:min-h-0 sm:text-xs"
-          >
-            Ya, Hapus
-          </button>
-        </form>
-      </details>
+      <ModalAksi
+        pemicu="Edit"
+        judul={jenis ? `Edit ${jenis}` : "Edit Data"}
+        subjudul={nama}
+        varian="edit"
+        action={editAction}
+        labelUtama="Simpan Perubahan"
+      >
+        <input type="hidden" name={idName} value={idValue} />
+        {children}
+      </ModalAksi>
+      <ModalAksi
+        pemicu="Hapus"
+        judul={jenis ? `Hapus ${jenis}` : "Hapus Data"}
+        subjudul={nama}
+        varian="hapus"
+        action={hapusAction}
+        labelUtama="Ya, Hapus"
+      >
+        <input type="hidden" name={idName} value={idValue} />
+        <label className="flex items-start gap-2.5 rounded-xl border border-red-100 bg-red-50/70 p-3.5 text-sm leading-relaxed text-red-800">
+          <input name="konfirmasi" type="checkbox" required className="mt-0.5 h-4 w-4 shrink-0 accent-red-700" />
+          Saya yakin menghapus {nama}. Data hilang dari daftar, riwayat
+          terkait tetap tersimpan.
+        </label>
+      </ModalAksi>
     </div>
   );
 }

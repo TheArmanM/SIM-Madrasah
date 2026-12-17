@@ -16,6 +16,8 @@ export const prisma =
     },
   });
 
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma;
-}
+// Selalu simpan di global: di produksi tiap chunk route bisa memuat
+// modul ini terpisah, dan tanpa singleton tiap chunk membuat
+// PrismaClient + pool koneksi sendiri (boros koneksi, bisa gagal
+// "can't reach database" saat pool database terbatas).
+globalForPrisma.prisma = prisma;

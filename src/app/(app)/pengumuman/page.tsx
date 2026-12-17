@@ -21,6 +21,7 @@ import {
   PageTitle,
   SuccessBanner,
 } from "@/components/ui";
+import { ModalAksi } from "@/components/modal-aksi";
 
 export default async function PengumumanPage({
   searchParams,
@@ -87,11 +88,15 @@ export default async function PengumumanPage({
                     {p.isi}
                   </p>
                   {bisaBuat ? (
-                    <details className="mt-2">
-                      <summary className="inline-flex min-h-11 items-center justify-center cursor-pointer rounded-md border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 inline-block sm:min-h-0 sm:px-2 sm:py-1">
-                        Edit Pengumuman
-                      </summary>
-                      <form action={ubahPengumuman} className="mt-2 max-w-md space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                    <div className="mt-2">
+                      <ModalAksi
+                        pemicu="Edit Pengumuman"
+                        judul="Edit Pengumuman"
+                        subjudul={p.judul}
+                        varian="edit"
+                        action={ubahPengumuman}
+                        labelUtama="Simpan Perubahan"
+                      >
                         <input type="hidden" name="pengumumanId" value={p.id} />
                         <Field label="Judul"><input name="judul" required defaultValue={p.judul} className={inputClass} /></Field>
                         <Field label="Isi Pengumuman"><textarea name="isi" required rows={4} defaultValue={p.isi} className={inputClass} /></Field>
@@ -105,9 +110,8 @@ export default async function PengumumanPage({
                         <label className="flex items-center gap-2 text-sm text-slate-700">
                           <input name="isAktif" type="checkbox" defaultChecked={p.isAktif} /> Aktif (tampil untuk penerima)
                         </label>
-                        <button type="submit" className={buttonClass}>Simpan Perubahan</button>
-                      </form>
-                    </details>
+                      </ModalAksi>
+                    </div>
                   ) : null}
                   {bisaBuat ? (
                     <form action={toggleAktifPengumuman} className="mt-2">

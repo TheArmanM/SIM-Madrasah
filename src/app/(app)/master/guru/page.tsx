@@ -4,6 +4,7 @@ import { hapusGuru, tambahGuru, ubahGuru } from "@/app/actions/master";
 import { tenantPunyaFitur } from "@/lib/fitur";
 import { FormUnggahBerkas, ThumbnailBerkas } from "@/components/berkas-ui";
 import { SuccessBanner } from "@/components/ui";
+import { ModalAksi } from "@/components/modal-aksi";
 import {
   buttonClass,
   Card,
@@ -113,7 +114,7 @@ export default async function GuruPage({
                     <td className={tdClass}>{g.isAktif ? "Aktif" : "Nonaktif"}</td>
                     {bisaTulis ? (
                       <td className={tdClass}>
-                        <EditHapus nama={g.nama} idValue={g.id} editAction={ubahGuru} hapusAction={hapusGuru}>
+                        <div className="inline-flex items-center gap-1.5"><EditHapus jenis="Guru" nama={g.nama} idValue={g.id} editAction={ubahGuru} hapusAction={hapusGuru}>
                           <Field label="Nama Lengkap"><input name="nama" required defaultValue={g.nama} className={inputClass} /></Field>
                           <Field label="NIP"><input name="nip" defaultValue={g.nip ?? ""} className={inputClass} /></Field>
                           <Field label="Jenis Kelamin">
@@ -132,21 +133,24 @@ export default async function GuruPage({
                           </label>
                         </EditHapus>
                         {uploadAktif && !session.aksesBantuanId ? (
-                          <details className="mt-1.5">
-                            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50/60 px-3 py-2 text-center text-sm font-semibold text-emerald-900 transition hover:bg-emerald-100 sm:min-h-0 sm:text-xs [&::-webkit-details-marker]:hidden">
-                              {fotoPerGuru.has(g.id) ? "Ganti Foto" : "Unggah Foto"}
-                            </summary>
-                            <div className="animate-naik mt-2 w-[min(16rem,calc(100vw-6rem))] rounded-2xl border border-emerald-100 bg-gradient-to-b from-emerald-50/70 to-white p-3.5 shadow-lg">
-                              <FormUnggahBerkas
-                                kategori="FOTO_GURU"
-                                kembaliKe="/master/guru"
-                                guruId={g.id}
-                                denganKeterangan={false}
-                                labelTombol="Unggah Foto Guru"
-                              />
-                            </div>
-                          </details>
-                        ) : null}
+                          <ModalAksi
+                            pemicu={fotoPerGuru.has(g.id) ? "Ganti Foto" : "Unggah Foto"}
+                            judul={fotoPerGuru.has(g.id) ? "Ganti Foto Guru" : "Unggah Foto Guru"}
+                            subjudul={g.nama}
+                            varian="unggah"
+                            labelUtama="Unggah"
+                            formIdUtama={`unggah-foto-guru-${g.id}`}
+                          >
+                            <FormUnggahBerkas
+                              kategori="FOTO_GURU"
+                              kembaliKe="/master/guru"
+                              guruId={g.id}
+                              denganKeterangan={false}
+                              tanpaTombol
+                              formId={`unggah-foto-guru-${g.id}`}
+                            />
+                          </ModalAksi>
+                        ) : null}</div>
                       </td>
                     ) : null}
                   </tr>

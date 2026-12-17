@@ -314,69 +314,11 @@ table {
   object-fit: cover;
 }
 /*
- * Detail/edit/hapus di dalam tabel dibuka sebagai panel melayang di
- * tengah layar, jadi baris tabel tidak ikut meninggi. Klik tombol yang
- * sama lagi untuk menutup. Di dalam panel teks kembali wrap normal.
+ * Detail/edit/hapus/unggah dibuka sebagai pop up modal sungguhan
+ * (komponen ModalAksi, portal ke body): header + footer sticky,
+ * isi form scroll internal, scroll halaman belakang dikunci.
+ * Aturan tabel sebaris di atas hanya mengatur baris tabelnya.
  */
-.tabel-sebaris td details[open]::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 70;
-  background: rgb(2 44 34 / 0.35);
-}
-/* Tombol pemicu tetap terlihat di atas backdrop untuk menutup pop up. */
-.tabel-sebaris td details[open] > summary {
-  position: relative;
-  z-index: 81;
-  background: white;
-  box-shadow: 0 8px 24px -8px rgb(2 44 34 / 0.45);
-}
-.tabel-sebaris td details[open] > form,
-.tabel-sebaris td details[open] > div {
-  position: fixed;
-  left: 50%;
-  top: 50%;
-  z-index: 80;
-  display: block;
-  width: min(24rem, calc(100vw - 2rem));
-  max-height: min(85dvh, 44rem);
-  overflow-y: auto;
-  transform: translate(-50%, -50%);
-  white-space: normal;
-  text-align: left;
-  background: white;
-  box-shadow: 0 24px 60px -12px rgb(2 44 34 / 0.45);
-}
-.tabel-sebaris td details[open] > form > * + *,
-.tabel-sebaris td details[open] > div > * + * {
-  margin-top: 0.75rem !important;
-}
-.tabel-sebaris td details[open] form,
-.tabel-sebaris td details[open] div {
-  display: block;
-}
-.tabel-sebaris td details[open] label,
-.tabel-sebaris td details[open] .block,
-.tabel-sebaris td details[open] p {
-  display: block;
-  margin-left: 0;
-  white-space: normal;
-}
-.tabel-sebaris td details[open] label:has(> input[type="checkbox"]) {
-  display: flex;
-  align-items: flex-start;
-}
-.tabel-sebaris td details[open] input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
-.tabel-sebaris td details[open] select,
-.tabel-sebaris td details[open] textarea {
-  width: 100%;
-  max-width: none;
-}
-.tabel-sebaris td details[open] button {
-  width: 100%;
-}
-
 @media (max-width: 639px) {
   .tabel-sebaris th,
   .tabel-sebaris td {

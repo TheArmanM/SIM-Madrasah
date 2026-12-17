@@ -210,38 +210,8 @@ export function AppShell({
     pasangTooltip();
     window.addEventListener("resize", pasangTooltip);
 
-    // Pop up aksi tabel (Edit/Hapus/Unggah): klik backdrop atau Esc menutup.
-    const klikLuar = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      document
-        .querySelectorAll<HTMLDetailsElement>(".tabel-sebaris td details[open]")
-        .forEach((d) => {
-          const panel = d.querySelector(":scope > form, :scope > div");
-          const pemicu = d.querySelector(":scope > summary");
-          if (
-            panel &&
-            !panel.contains(target) &&
-            pemicu &&
-            !pemicu.contains(target)
-          ) {
-            d.open = false;
-          }
-        });
-    };
-    const esc = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      document
-        .querySelectorAll<HTMLDetailsElement>(".tabel-sebaris td details[open]")
-        .forEach((d) => {
-          d.open = false;
-        });
-    };
-    document.addEventListener("click", klikLuar);
-    document.addEventListener("keydown", esc);
     return () => {
       window.removeEventListener("resize", pasangTooltip);
-      document.removeEventListener("click", klikLuar);
-      document.removeEventListener("keydown", esc);
     };
   }, [pathname]);
 

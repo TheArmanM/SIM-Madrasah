@@ -6,6 +6,7 @@ import { ambilGuruScope, whereRombelScope, whereSiswaScope } from "@/lib/guru-sc
 import { GuruScopeNotice } from "@/components/guru-scope-notice";
 import { FormUnggahBerkas, ThumbnailBerkas } from "@/components/berkas-ui";
 import { SuccessBanner } from "@/components/ui";
+import { ModalAksi } from "@/components/modal-aksi";
 import {
   buttonClass,
   Card,
@@ -169,7 +170,7 @@ export default async function SiswaPage({
                       <td className={tdClass}>{s.status}</td>
                       {bisaTulis ? (
                         <td className={tdClass}>
-                          <EditHapus nama={s.nama} idValue={s.id} editAction={ubahSiswa} hapusAction={hapusSiswa}>
+                          <div className="inline-flex items-center gap-1.5"><EditHapus jenis="Siswa" nama={s.nama} idValue={s.id} editAction={ubahSiswa} hapusAction={hapusSiswa}>
                             <Field label="Nama Lengkap"><input name="nama" required defaultValue={s.nama} className={inputClass} /></Field>
                             <Field label="NIS"><input name="nis" defaultValue={s.nis ?? ""} className={inputClass} /></Field>
                             <Field label="NISN"><input name="nisn" defaultValue={s.nisn ?? ""} className={inputClass} /></Field>
@@ -195,21 +196,24 @@ export default async function SiswaPage({
                             </Field>
                           </EditHapus>
                           {uploadAktif && !session.aksesBantuanId ? (
-                            <details className="mt-1.5">
-                              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50/60 px-3 py-2 text-center text-sm font-semibold text-emerald-900 transition hover:bg-emerald-100 sm:min-h-0 sm:text-xs [&::-webkit-details-marker]:hidden">
-                                {fotoPerSiswa.has(s.id) ? "Ganti Foto" : "Unggah Foto"}
-                              </summary>
-                              <div className="animate-naik mt-2 w-[min(16rem,calc(100vw-6rem))] rounded-2xl border border-emerald-100 bg-gradient-to-b from-emerald-50/70 to-white p-3.5 shadow-lg">
-                                <FormUnggahBerkas
-                                  kategori="FOTO_SISWA"
-                                  kembaliKe="/master/siswa"
-                                  siswaId={s.id}
-                                  denganKeterangan={false}
-                                  labelTombol="Unggah Foto Siswa"
-                                />
-                              </div>
-                            </details>
-                          ) : null}
+                            <ModalAksi
+                              pemicu={fotoPerSiswa.has(s.id) ? "Ganti Foto" : "Unggah Foto"}
+                              judul={fotoPerSiswa.has(s.id) ? "Ganti Foto Siswa" : "Unggah Foto Siswa"}
+                              subjudul={s.nama}
+                              varian="unggah"
+                              labelUtama="Unggah"
+                              formIdUtama={`unggah-foto-siswa-${s.id}`}
+                            >
+                              <FormUnggahBerkas
+                                kategori="FOTO_SISWA"
+                                kembaliKe="/master/siswa"
+                                siswaId={s.id}
+                                denganKeterangan={false}
+                                tanpaTombol
+                                formId={`unggah-foto-siswa-${s.id}`}
+                              />
+                            </ModalAksi>
+                          ) : null}</div>
                         </td>
                       ) : null}
                     </tr>

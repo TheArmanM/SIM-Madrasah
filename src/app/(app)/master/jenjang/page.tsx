@@ -179,7 +179,7 @@ export default async function JenjangPage({
                     <td className={tdClass}>{r._count.penempatanSiswa}</td>
                     {bisaTulis ? (
                       <td className={tdClass}>
-                        <EditHapus nama={`rombel ${r.nama}`} idValue={r.id} editAction={ubahRombel} hapusAction={hapusRombel}>
+                        <EditHapus jenis="Rombel" nama={`rombel ${r.nama}`} idValue={r.id} editAction={ubahRombel} hapusAction={hapusRombel}>
                           <Field label="Nama Rombel"><input name="nama" required defaultValue={r.nama} className={inputClass} /></Field>
                           <Field label="Tingkat">
                             <select name="tingkatId" required defaultValue={r.tingkatId} className={inputClass}>

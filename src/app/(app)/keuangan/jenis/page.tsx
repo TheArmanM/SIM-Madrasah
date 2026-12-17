@@ -86,7 +86,7 @@ export default async function JenisTagihanPage({
                     <td className={tdClass}>{j.isAktif ? "Ya" : "Tidak"}</td>
                     {bisaTulis ? (
                       <td className={tdClass}>
-                        <EditHapus nama={j.nama} idValue={j.id} editAction={ubahJenisTagihan} hapusAction={hapusJenisTagihan}>
+                        <EditHapus jenis="Jenis Tagihan" nama={j.nama} idValue={j.id} editAction={ubahJenisTagihan} hapusAction={hapusJenisTagihan}>
                           <Field label="Nama"><input name="nama" required defaultValue={j.nama} className={inputClass} /></Field>
                           <Field label="Nominal Default (Rp)"><input name="nominalDefault" type="number" min={0} step={1} required defaultValue={j.nominalDefault} className={inputClass} /></Field>
                           <Field label="Periode">
