@@ -118,7 +118,7 @@ export default async function LandingPublikPage({
   const isMadrasah = tenantAdalahMadrasah(jenjangAktif.map((j) => j.kode));
   const satuan = isMadrasah ? "madrasah" : "sekolah";
   const satuanJudul = isMadrasah ? "Madrasah" : "Sekolah";
-  const brand = isMadrasah ? "SIM Madrasah" : "SIM Sekolah";
+  const brand = "SIM Sekolah";
 
   const logo =
     landing.logoBerkas &&
