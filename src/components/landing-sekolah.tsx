@@ -3,12 +3,10 @@ import Link from "next/link";
 import { Reveal } from "@/components/landing";
 
 /**
- * Landing brand utama SIM Sekolah (simsekolahku.my.id).
+ * Landing brand tunggal SIM Sekolah (simsekolahku.my.id).
  * Identitas general modern: biru/indigo + cyan, latar terang, sans dominan.
- * Berbeda tegas dari segmen SIM Madrasah (emerald-emas, serif, Islami).
+ * Berlaku untuk sekolah umum dan madrasah; tidak ada brand terpisah.
  */
-
-export type SegmenSekolah = "semua" | "umum" | "madrasah";
 
 const FOTO = {
   hero: "https://images.pexels.com/photos/8617762/pexels-photo-8617762.jpeg?auto=compress&cs=tinysrgb&w=1200",
@@ -111,14 +109,9 @@ function DashboardMock() {
   );
 }
 
-export function LandingSekolah({ segmen }: { segmen: SegmenSekolah }) {
+export function LandingSekolah() {
   const tahun = new Date().getFullYear();
-  const jenjangTeks =
-    segmen === "madrasah"
-      ? "RA, MI, MTs, dan MA/MAK"
-      : segmen === "umum"
-        ? "SD, SMP, SMA, dan SMK"
-        : "SD, SMP, SMA, SMK, dan madrasah RA–MA/MAK";
+  const jenjangTeks = "SD, SMP, SMA, SMK, dan madrasah RA, MI, MTs, MA/MAK";
 
   return (
     <div className="min-h-screen overflow-x-clip bg-slate-50 font-sans text-slate-700">
@@ -168,25 +161,6 @@ export function LandingSekolah({ segmen }: { segmen: SegmenSekolah }) {
                   Lihat Alur Kerja
                 </Link>
               </div>
-              <nav aria-label="Pilih segmen" className="mt-7 flex flex-wrap gap-2">
-                {([
-                  ["semua", "Semua Jenjang", "/?segmen=semua"],
-                  ["umum", "Sekolah Umum · SD–SMK", "/?segmen=umum"],
-                  ["madrasah", "Madrasah · RA–MA/MAK", "/?segmen=madrasah"],
-                ] as const).map(([kode, label, href]) => (
-                  <Link key={kode} href={href} aria-current={segmen === kode ? "page" : undefined}
-                    className={`flex min-h-11 items-center rounded-full px-4 py-2 text-xs font-bold ring-1 transition sm:text-sm ${segmen === kode ? "bg-blue-700 text-white ring-blue-700" : "bg-white text-slate-700 ring-slate-300 hover:ring-blue-400 hover:text-blue-800"}`}>
-                    {label}
-                  </Link>
-                ))}
-              </nav>
-              {segmen === "madrasah" ? (
-                <p className="mt-4 max-w-xl rounded-2xl bg-emerald-50 px-4 py-3 text-sm leading-relaxed text-emerald-950 ring-1 ring-emerald-200">
-                  Segmen madrasah punya rumah khususnya sendiri:{" "}
-                  <a href="https://sim-madrasah.my.id" className="font-bold underline decoration-amber-500 decoration-2 underline-offset-4">SIM Madrasah di sim-madrasah.my.id</a>{" "}
-                  — fitur operasionalnya sama, tampilannya khas madrasah.
-                </p>
-              ) : null}
               <p className="mt-6 text-sm font-semibold text-slate-500">
                 Promo pembuka: <span className="font-extrabold text-slate-900">Rp148.000/bulan</span> untuk 5 sekolah/madrasah pertama, terkunci selama berlangganan tanpa putus. Harga normal Rp248.000/bulan.
               </p>
@@ -266,7 +240,7 @@ export function LandingSekolah({ segmen }: { segmen: SegmenSekolah }) {
           <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
             <Reveal>
               <p className="text-xs font-extrabold tracking-[0.2em] text-blue-700 uppercase">Jenjang</p>
-              <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Untuk sekolah umum, madrasah tetap punya segmennya</h2>
+              <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Untuk sekolah umum dan madrasah</h2>
             </Reveal>
             <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {[
@@ -292,13 +266,13 @@ export function LandingSekolah({ segmen }: { segmen: SegmenSekolah }) {
             <Reveal delay={100}>
               <div className="mt-4 flex flex-col items-start justify-between gap-4 rounded-3xl bg-gradient-to-r from-emerald-950 to-emerald-800 p-6 text-white sm:flex-row sm:items-center sm:p-8">
                 <div>
-                  <p className="text-xs font-extrabold tracking-[0.2em] text-amber-400 uppercase">Segmen Madrasah</p>
-                  <h3 className="mt-2 text-xl font-extrabold tracking-tight sm:text-2xl">RA · MI · MTs · MA/MAK — SIM Madrasah</h3>
-                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-emerald-50/90">Sistem yang sama dengan identitas khas madrasah. Sekolah dan madrasah dalam satu yayasan pun bisa dikelola dalam platform yang sama.</p>
+                  <p className="text-xs font-extrabold tracking-[0.2em] text-amber-400 uppercase">Madrasah</p>
+                  <h3 className="mt-2 text-xl font-extrabold tracking-tight sm:text-2xl">RA · MI · MTs · MA/MAK</h3>
+                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-emerald-50/90">Madrasah memakai SIM Sekolah yang sama, dengan jenjang dan istilah yang menyesuaikan di dalam aplikasi. Sekolah dan madrasah dalam satu yayasan pun bisa dikelola dalam platform yang sama.</p>
                 </div>
-                <a href="https://sim-madrasah.my.id" className="flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-amber-500 px-6 py-3 text-sm font-extrabold text-emerald-950 transition hover:bg-amber-400">
-                  Kunjungi SIM Madrasah
-                </a>
+                <Link href="/daftar" className="flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-amber-500 px-6 py-3 text-sm font-extrabold text-emerald-950 transition hover:bg-amber-400">
+                  Daftarkan Madrasah
+                </Link>
               </div>
             </Reveal>
           </div>
@@ -351,7 +325,7 @@ export function LandingSekolah({ segmen }: { segmen: SegmenSekolah }) {
                 ["Jenjang apa saja yang didukung?", "Sekolah umum SD, SMP, SMA, SMK dan madrasah RA, MI, MTs, MA/MAK. Operator mengaktifkan jenjang yang dipakai sekolah, jadi admin hanya melihat jenjangnya sendiri."],
                 ["Bagaimana PPDB publik bekerja?", "Setiap sekolah memperoleh tautan publik sendiri berbentuk /ppdb/nama-sekolah. Calon wali mengisi formulir tanpa login dan menerima nomor pendaftaran; panitia memverifikasi berkas, mengatur kuota, dan pendaftar yang diterima otomatis menjadi data siswa."],
                 ["Apakah data antar sekolah terpisah?", "Ya. Setiap sekolah/madrasah memiliki ruang data terisolasi dan kepala sekolah adalah otoritas tertinggi di lembaganya. Operator platform tidak dapat membuka data siswa, nilai, absensi, atau keuangan tanpa izin bantuan sementara dari Admin/Kepala yang tercatat di audit log."],
-                ["Apa bedanya SIM Sekolah dan SIM Madrasah?", "SIM Sekolah adalah brand utama untuk semua sekolah dan madrasah di simsekolahku.my.id. SIM Madrasah adalah segmen khusus madrasah di sim-madrasah.my.id dengan tampilan khas madrasah. Sistem dan fiturnya sama."],
+                ["Apakah madrasah bisa memakai SIM Sekolah?", "Bisa. SIM Sekolah satu brand untuk sekolah umum dan madrasah (RA, MI, MTs, MA/MAK) di simsekolahku.my.id. Jenjang dan istilah di dalam aplikasi menyesuaikan tenant madrasah."],
                 ["Berapa biayanya?", "Harga normal Rp248.000/bulan. Lima sekolah/madrasah pertama mendapat promo Rp148.000/bulan yang terkunci selama berlangganan tanpa putus, termasuk fitur inti operasional dan landing page premium. Tanpa coba gratis penuh: demo 10 menit, lalu bulan pertama berbayar dengan pendampingan input data. Berhenti kapan pun tanpa denda, berlaku akhir bulan yang sudah dibayar, dan data dapat diekspor sampai 30 hari setelah berhenti."],
               ].map(([tanya, jawab]) => (
                 <details key={tanya} className="group rounded-2xl bg-slate-50 ring-1 ring-slate-200/80 open:bg-white open:shadow-lg open:shadow-blue-900/5">
@@ -400,10 +374,10 @@ export function LandingSekolah({ segmen }: { segmen: SegmenSekolah }) {
             </ul>
           </nav>
           <div>
-            <h3 className="text-sm font-extrabold tracking-[0.16em] text-white uppercase">Segmen</h3>
+            <h3 className="text-sm font-extrabold tracking-[0.16em] text-white uppercase">Jenjang</h3>
             <ul className="mt-3 text-sm">
-              <li><Link href="/?segmen=umum" className="flex min-h-11 items-center hover:text-cyan-300 sm:min-h-0 sm:py-1.5">Sekolah Umum · SD–SMK</Link></li>
-              <li><a href="https://sim-madrasah.my.id" className="flex min-h-11 items-center hover:text-cyan-300 sm:min-h-0 sm:py-1.5">SIM Madrasah · RA–MA/MAK</a></li>
+              <li><Link href="#jenjang" className="flex min-h-11 items-center hover:text-cyan-300 sm:min-h-0 sm:py-1.5">Sekolah Umum · SD–SMK</Link></li>
+              <li><Link href="#jenjang" className="flex min-h-11 items-center hover:text-cyan-300 sm:min-h-0 sm:py-1.5">Madrasah · RA–MA/MAK</Link></li>
               <li><Link href="#harga" className="flex min-h-11 items-center hover:text-cyan-300 sm:min-h-0 sm:py-1.5">Harga Promo Rp148.000/bulan</Link></li>
             </ul>
           </div>
