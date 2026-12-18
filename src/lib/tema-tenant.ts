@@ -9,7 +9,7 @@ const KODE_MADRASAH = new Set<string>(JENJANG_MADRASAH.map((j) => j.kode));
 
 /**
  * Tema halaman role ditentukan jenjang aktif tenant:
- * - hanya madrasah (RA/MI/MTs/MA/MAK) -> emerald-emas SIM Madrasah
+ * - hanya madrasah (RA/MI/MTs/MA/MAK) -> emerald-emas (brand tetap SIM Sekolah)
  * - hanya umum (SD/SMP/SMA/SMK) atau campuran -> biru SIM Sekolah
  * - belum ada jenjang aktif -> ikuti host (simsekolahku = sekolah)
  */
@@ -37,8 +37,10 @@ export function satuanTenant(
   return hostBrand === "madrasah" ? "madrasah" : "sekolah";
 }
 
+/** Brand tunggal SIM Sekolah; tema tenant hanya mengubah warna/istilah. */
 export function brandTema(tema: TemaTenant): string {
-  return tema === "madrasah" ? "SIM Madrasah" : "SIM Sekolah";
+  void tema;
+  return "SIM Sekolah";
 }
 
 /** Label role menyesuaikan tema tenant (Kepala Sekolah vs Kepala Madrasah). */

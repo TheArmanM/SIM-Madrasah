@@ -1,14 +1,11 @@
-import { headers } from "next/headers";
-
 export type HostBrand = "sekolah" | "madrasah";
 
-/** Brand ditentukan host: domain madrasah = segmen Islami, selain itu brand utama general. */
+/**
+ * Brand publik tunggal: SIM Sekolah. Domain lama SIM Madrasah
+ * di-redirect ke SIM Sekolah di proxy, jadi halaman publik/auth
+ * selalu identitas SIM Sekolah biru. Tema di dalam aplikasi tetap
+ * mengikuti jenjang tenant (madrasah boleh emerald).
+ */
 export async function brandDariHost(): Promise<HostBrand> {
-  const headerList = await headers();
-  const host = (headerList.get("x-forwarded-host") ?? headerList.get("host") ?? "")
-    .toLowerCase()
-    .split(":")[0];
-  return host === "sim-madrasah.my.id" || host === "app.sim-madrasah.my.id"
-    ? "madrasah"
-    : "sekolah";
+  return "sekolah";
 }
