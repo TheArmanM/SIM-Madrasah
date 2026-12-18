@@ -4,6 +4,7 @@ import {
   adalahHostPlatform,
   normalisasiHost,
   rencanaRewriteDomainKhusus,
+  tujuanRedirectBrandLama,
   type PemetaanDomainKhusus,
 } from "@/lib/routing-domain";
 
@@ -81,6 +82,16 @@ async function pemetaanDariHost(
 }
 
 export async function proxy(request: NextRequest) {
+  // Brand tunggal SIM Sekolah: domain lama SIM Madrasah redirect
+  // permanen (308) ke domain SIM Sekolah, path/query dipertahankan.
+  const tujuanRedirect = tujuanRedirectBrandLama(
+    request.headers.get("x-forwarded-host") ?? request.headers.get("host"),
+    request.nextUrl.pathname,
+    request.nextUrl.search,
+  );
+  if (tujuanRedirect) {
+    return NextResponse.redirect(tujuanRedirect, 308);
+  }
   if (process.env.DOMAIN_KHUSUS_ROUTING !== "1") {
     return NextResponse.next();
   }
@@ -100,5 +111,8 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/ppdb"],
+  // Semua path: redirect brand lama harus menangkap login/demo lama.
+  // Rewrite domain khusus tetap hanya "/" dan "/ppdb" (diperiksa di
+  // rencanaRewriteDomainKhusus).
+  matcher: ["/:path*"],
 };
