@@ -1,10 +1,9 @@
-# SIM Sekolah (segmen SIM Madrasah)
+# SIM Sekolah
 
 Sistem Informasi Manajemen Sekolah & Madrasah model hybrid untuk sekolah umum (SD, SMP, SMA, SMK) dan madrasah (RA, MI, MTs, MA/MAK). Banyak sekolah/madrasah memakai satu platform, tetapi setiap tenant memiliki ruang datanya sendiri yang terisolasi dan Kepala Sekolah/Madrasah adalah otoritas tertinggi di lembaganya.
 
-**Brand utama:** SIM Sekolah di https://simsekolahku.my.id/ dan aplikasi https://app.simsekolahku.my.id/
-**Segmen madrasah:** SIM Madrasah di https://sim-madrasah.my.id/ dan aplikasi https://app.sim-madrasah.my.id/
-Keduanya satu aplikasi/Vercel project; host menentukan brand landing, query `?segmen=umum|madrasah` dapat dipakai untuk pratinjau segmen.
+**Brand tunggal:** SIM Sekolah di https://simsekolahku.my.id/ dan aplikasi https://app.simsekolahku.my.id/, untuk sekolah umum maupun madrasah.
+Domain lama SIM Madrasah (sim-madrasah.my.id dan app.sim-madrasah.my.id) di-redirect permanen (308) ke domain SIM Sekolah dengan path/query dipertahankan; domain, DNS, dan email Zoho-nya tidak dihapus, dan akun lama (termasuk operator admin@sim-madrasah.my.id) tetap bisa login. Tenant madrasah existing tetap berfungsi dengan tema/istilah yang menyesuaikan di dalam aplikasi.
 
 **Harga:** normal Rp248.000/bulan. Promo Rp148.000/bulan untuk 5 sekolah/madrasah pertama, terkunci selama berlangganan tanpa putus, termasuk fitur inti operasional dan landing page premium tenant (template Modern Sekolah/Madrasah; logo, warna, foto, dan isi dikustom admin, publikasi disetujui kepala). Tanpa coba gratis penuh: demo 10 menit, lalu bulan pertama berbayar dengan pendampingan input data. Berhenti kapan pun tanpa denda, berlaku akhir bulan yang sudah dibayar; data dapat diekspor sampai 30 hari setelah berhenti. Pembayaran SPP saat ini pencatatan/persetujuan manual dan WhatsApp berupa antrean manual wa.me — bukan payment gateway atau pengiriman WhatsApp otomatis.
 
@@ -486,7 +485,7 @@ Operator Platform per tenant; tenant demo MI/MTs/MA/SMP aktif sebagai contoh.
 
 ## Perbaikan audit login UI per role
 
-Berlaku sama untuk SIM Sekolah dan SIM Madrasah:
+Berlaku untuk sekolah dan madrasah:
 
 - Impor data Admin di `/impor-data`: template CSV siswa, guru, rombel,
   dan mata pelajaran; unggah CSV/XLSX, pratinjau validasi per baris,
