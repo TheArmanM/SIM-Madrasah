@@ -10,6 +10,7 @@ import {
 import {
   adalahHostPlatform,
   rencanaRewriteDomainKhusus,
+  tujuanRedirectBrandLama,
 } from "../src/lib/routing-domain";
 
 test("normalisasi domain: URL, huruf besar, port, titik akhir", () => {
@@ -254,4 +255,26 @@ test("routing: belum terverifikasi/entitlement mati/landing draf/flag mati tidak
     rencanaRewriteDomainKhusus({ ...dasar, pemetaan: null }),
     { aksi: "lewat" },
   );
+});
+
+test("redirect brand lama SIM Madrasah ke SIM Sekolah, path/query utuh", () => {
+  assert.equal(
+    tujuanRedirectBrandLama("sim-madrasah.my.id", "/", ""),
+    "https://simsekolahku.my.id/",
+  );
+  assert.equal(
+    tujuanRedirectBrandLama("www.sim-madrasah.my.id", "/daftar", "?x=1"),
+    "https://simsekolahku.my.id/daftar?x=1",
+  );
+  assert.equal(
+    tujuanRedirectBrandLama("app.sim-madrasah.my.id", "/login", "?sukses=halo"),
+    "https://app.simsekolahku.my.id/login?sukses=halo",
+  );
+  assert.equal(
+    tujuanRedirectBrandLama("APP.SIM-MADRASAH.MY.ID:443", "/madrasah/madrasah-demo-mts", ""),
+    "https://app.simsekolahku.my.id/madrasah/madrasah-demo-mts",
+  );
+  assert.equal(tujuanRedirectBrandLama("simsekolahku.my.id", "/", ""), null);
+  assert.equal(tujuanRedirectBrandLama("app.simsekolahku.my.id", "/login", ""), null);
+  assert.equal(tujuanRedirectBrandLama("localhost", "/", ""), null);
 });

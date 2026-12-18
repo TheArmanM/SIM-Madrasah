@@ -7,13 +7,13 @@ import {
   temaDariJenjang,
 } from "../src/lib/tema-tenant";
 
-test("tenant umum biru SIM Sekolah, madrasah emerald SIM Madrasah", () => {
+test("tenant umum biru, madrasah emerald, brand tunggal SIM Sekolah", () => {
   assert.equal(temaDariJenjang(["SD"]), "sekolah");
   assert.equal(temaDariJenjang(["SMP", "SMA", "SMK"]), "sekolah");
   assert.equal(temaDariJenjang(["MI"]), "madrasah");
   assert.equal(temaDariJenjang(["RA", "MTs", "MA", "MAK"]), "madrasah");
   assert.equal(brandTema("sekolah"), "SIM Sekolah");
-  assert.equal(brandTema("madrasah"), "SIM Madrasah");
+  assert.equal(brandTema("madrasah"), "SIM Sekolah");
 });
 
 test("tenant campuran netral biru, belum ada jenjang ikut host", () => {
