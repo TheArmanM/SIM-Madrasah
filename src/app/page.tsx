@@ -232,13 +232,13 @@ export async function generateMetadata({
     return {
       title: "SIM Madrasah — Sistem Informasi Manajemen Madrasah",
       description:
-        "Segmen madrasah dari SIM Sekolah untuk RA, MI, MTs, dan MA/MAK: PPDB, absensi, SPP, nilai/rapor, dan portal wali.",
+        "Segmen madrasah dari SIM Sekolah untuk RA, MI, MTs, dan MA/MAK: PPDB, absensi, SPP, nilai/rapor, dan portal wali. Promo Rp148.000/bulan untuk 5 pertama, terkunci selama berlangganan tanpa putus; harga normal Rp248.000/bulan.",
     };
   }
   return {
     title: "SIM Sekolah — Sistem Informasi Manajemen Sekolah & Madrasah",
     description:
-      "SIM Sekolah untuk SD, SMP, SMA, SMK dan madrasah RA, MI, MTs, MA/MAK. Promo Rp148.000/bulan untuk 5 sekolah/madrasah pertama.",
+      "SIM Sekolah untuk SD, SMP, SMA, SMK dan madrasah RA, MI, MTs, MA/MAK. Promo Rp148.000/bulan untuk 5 pertama, terkunci selama berlangganan tanpa putus; harga normal Rp248.000/bulan.",
   };
 }
 
@@ -756,6 +756,11 @@ export default async function Beranda({
                       "Bisa. Admin/Kepala dapat mengekspor seluruh data tenant dalam satu berkas JSON, termasuk saat langganan nonaktif. Penghapusan tenant hanya dapat diminta sekolah/madrasah sendiri dengan konfirmasi kata sandi dan slug, melewati masa tenggang 30 hari yang masih dapat dibatalkan; operator tidak dapat menghapus data sekolah/madrasah sepihak.",
                   },
                   {
+                    tanya: "Berapa biayanya dan bagaimana syarat promonya?",
+                    jawab:
+                      "Harga normal Rp248.000/bulan. Lima sekolah/madrasah pertama mendapat promo Rp148.000/bulan yang terkunci selama berlangganan tanpa putus, termasuk fitur inti operasional dan landing page premium. Tanpa coba gratis penuh: demo 10 menit, lalu bulan pertama berbayar dengan pendampingan input data. Berhenti kapan pun tanpa denda, berlaku akhir bulan yang sudah dibayar, dan data dapat diekspor sampai 30 hari setelah berhenti.",
+                  },
+                  {
                     tanya: "Apa alamat resmi SIM Sekolah dan SIM Madrasah?",
                     jawab:
                       "Brand utama SIM Sekolah di simsekolahku.my.id dengan aplikasi app.simsekolahku.my.id. Segmen madrasah tetap di sim-madrasah.my.id dengan aplikasi app.sim-madrasah.my.id.",
@@ -775,21 +780,28 @@ export default async function Beranda({
                 Rp148.000/bulan untuk 5 {satuan} pertama
               </h2>
               <p className="mt-4 leading-relaxed">
-                Harga bulanan, bukan tahunan di muka. Sudah termasuk fitur
-                inti operasional {satuan} dan landing page premium yang dapat
-                dikustom admin (logo, warna, foto, isi) dengan persetujuan
-                kepala {satuan}.
+                Harga bulanan, bukan tahunan di muka. Harga normal
+                Rp248.000/bulan; 5 {satuan} pertama mendapat promo
+                Rp148.000/bulan yang terkunci selama berlangganan tanpa
+                putus. Sudah termasuk fitur inti operasional {satuan} dan
+                landing page premium yang dapat dikustom admin (logo, warna,
+                foto, isi) dengan persetujuan kepala {satuan}.
               </p>
             </Reveal>
             <Reveal delay={120} className="mx-auto mt-10 max-w-2xl">
               <article className="rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 p-6 text-white shadow-xl sm:p-8">
                 <p className="text-xs font-bold tracking-[0.22em] text-amber-400 uppercase">Promo 5 Pertama</p>
                 <p className="mt-3 font-serif text-4xl font-semibold sm:text-5xl">Rp148.000<span className="text-lg font-normal text-emerald-100">/bulan</span></p>
+                <p className="mt-2 text-sm font-semibold text-emerald-100/80">Harga normal <span className="line-through">Rp248.000/bulan</span> · promo terkunci selama berlangganan tanpa putus</p>
                 <ul className="mt-6 grid gap-3 text-sm leading-relaxed text-emerald-50 sm:grid-cols-2">
-                  {["PPDB online per sekolah/madrasah","Data siswa, guru, kelas & rombel","Absensi, jadwal & jurnal","SPP, kwitansi & kas","Nilai, rapor & portal wali","Landing page premium"].map((item) => (
+                  {["PPDB online per sekolah/madrasah","Data siswa, guru, kelas & rombel","Absensi, jadwal & jurnal","Pencatatan SPP, kwitansi & kas","Nilai, rapor & portal wali","Landing page premium"].map((item) => (
                     <li key={item} className="flex gap-2"><span aria-hidden="true" className="text-amber-400">✓</span>{item}</li>
                   ))}
                 </ul>
+                <div className="mt-6 rounded-2xl bg-white/[0.07] p-4 text-sm leading-relaxed text-emerald-50 ring-1 ring-white/10">
+                  <p><strong className="text-white">Syarat ringkas:</strong> tanpa coba gratis penuh — mulai dengan demo 10 menit, lalu bulan pertama berbayar dengan pendampingan input data. Berhenti kapan pun tanpa denda, berlaku akhir bulan yang sudah dibayar; data dapat diekspor sampai 30 hari setelah berhenti.</p>
+                  <p className="mt-2">Pembayaran SPP saat ini pencatatan/persetujuan manual dan WhatsApp berupa antrean manual wa.me — bukan payment gateway atau pengiriman WhatsApp otomatis.</p>
+                </div>
                 <Link href="/daftar" className="mt-7 flex min-h-12 items-center justify-center rounded-md bg-amber-500 px-6 py-3 text-sm font-bold tracking-wide text-emerald-950 uppercase transition hover:bg-amber-400">
                   Daftarkan {satuanJudul}
                 </Link>

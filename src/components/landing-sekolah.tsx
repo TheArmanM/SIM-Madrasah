@@ -37,7 +37,7 @@ const ALUR = [
 
 const MODUL_TAMBAHAN = [
   "Perpustakaan", "Inventaris", "Persuratan", "Landing Page Sekolah",
-  "Upload Berkas & Foto", "Notifikasi WhatsApp", "Pembayaran SPP", "Domain Khusus",
+  "Upload Berkas & Foto", "Antrean WhatsApp Manual", "Pembayaran SPP Manual/Demo", "Domain Khusus",
 ];
 
 function LogoSekolah() {
@@ -188,7 +188,7 @@ export function LandingSekolah({ segmen }: { segmen: SegmenSekolah }) {
                 </p>
               ) : null}
               <p className="mt-6 text-sm font-semibold text-slate-500">
-                Promo pembuka: <span className="font-extrabold text-slate-900">Rp148.000/bulan</span> untuk 5 sekolah/madrasah pertama.
+                Promo pembuka: <span className="font-extrabold text-slate-900">Rp148.000/bulan</span> untuk 5 sekolah/madrasah pertama, terkunci selama berlangganan tanpa putus. Harga normal Rp248.000/bulan.
               </p>
             </Reveal>
             <Reveal delay={120} className="relative">
@@ -310,7 +310,7 @@ export function LandingSekolah({ segmen }: { segmen: SegmenSekolah }) {
             <Reveal className="mx-auto max-w-3xl text-center">
               <p className="text-xs font-extrabold tracking-[0.2em] text-blue-700 uppercase">Harga Promo</p>
               <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Bulanan, ringan untuk mulai</h2>
-              <p className="mt-4 leading-relaxed text-slate-600">Tidak perlu membayar tahunan di muka. Harga promo untuk 5 sekolah/madrasah pertama, sudah termasuk fitur inti operasional dan landing page premium.</p>
+              <p className="mt-4 leading-relaxed text-slate-600">Tidak perlu membayar tahunan di muka. Harga normal Rp248.000/bulan; 5 sekolah/madrasah pertama mendapat Rp148.000/bulan yang terkunci selama berlangganan tanpa putus. Sudah termasuk fitur inti operasional dan landing page premium.</p>
             </Reveal>
             <Reveal delay={100} className="mx-auto mt-10 max-w-2xl">
               <article className="rounded-[2rem] bg-white p-6 shadow-2xl shadow-blue-900/10 ring-1 ring-blue-100 sm:p-8">
@@ -321,11 +321,16 @@ export function LandingSekolah({ segmen }: { segmen: SegmenSekolah }) {
                   </div>
                   <span className="rounded-full bg-cyan-50 px-3 py-1.5 text-xs font-extrabold text-cyan-800 ring-1 ring-cyan-200">Semua jenjang</span>
                 </div>
+                <p className="mt-2 text-sm font-semibold text-slate-500">Harga normal <span className="line-through">Rp248.000/bulan</span> · promo terkunci selama berlangganan tanpa putus</p>
                 <ul className="mt-6 grid gap-3 text-sm leading-relaxed text-slate-700 sm:grid-cols-2">
-                  {["PPDB online per sekolah","Data siswa, guru, kelas & rombel","Absensi, jadwal & jurnal","SPP, kwitansi & kas","Nilai, rapor & portal wali","Landing page premium"].map((item) => (
+                  {["PPDB online per sekolah","Data siswa, guru, kelas & rombel","Absensi, jadwal & jurnal","Pencatatan SPP, kwitansi & kas","Nilai, rapor & portal wali","Landing page premium"].map((item) => (
                     <li key={item} className="flex gap-2"><span aria-hidden="true" className="font-extrabold text-blue-700">✓</span>{item}</li>
                   ))}
                 </ul>
+                <div className="mt-6 rounded-2xl bg-slate-50 p-4 text-sm leading-relaxed text-slate-600 ring-1 ring-slate-200">
+                  <p><strong className="text-slate-900">Syarat ringkas:</strong> tanpa coba gratis penuh — mulai dengan demo 10 menit, lalu bulan pertama berbayar dengan pendampingan input data. Berhenti kapan pun tanpa denda, berlaku akhir bulan yang sudah dibayar; data dapat diekspor sampai 30 hari setelah berhenti.</p>
+                  <p className="mt-2">Pembayaran SPP saat ini pencatatan/persetujuan manual dan WhatsApp berupa antrean manual wa.me — bukan payment gateway atau pengiriman WhatsApp otomatis.</p>
+                </div>
                 <Link href="/daftar" className="mt-7 flex min-h-12 items-center justify-center rounded-xl bg-blue-700 px-6 py-3.5 text-sm font-bold text-white shadow-xl shadow-blue-700/25 transition hover:bg-blue-800">
                   Daftarkan Sekolah
                 </Link>
@@ -347,7 +352,7 @@ export function LandingSekolah({ segmen }: { segmen: SegmenSekolah }) {
                 ["Bagaimana PPDB publik bekerja?", "Setiap sekolah memperoleh tautan publik sendiri berbentuk /ppdb/nama-sekolah. Calon wali mengisi formulir tanpa login dan menerima nomor pendaftaran; panitia memverifikasi berkas, mengatur kuota, dan pendaftar yang diterima otomatis menjadi data siswa."],
                 ["Apakah data antar sekolah terpisah?", "Ya. Setiap sekolah/madrasah memiliki ruang data terisolasi dan kepala sekolah adalah otoritas tertinggi di lembaganya. Operator platform tidak dapat membuka data siswa, nilai, absensi, atau keuangan tanpa izin bantuan sementara dari Admin/Kepala yang tercatat di audit log."],
                 ["Apa bedanya SIM Sekolah dan SIM Madrasah?", "SIM Sekolah adalah brand utama untuk semua sekolah dan madrasah di simsekolahku.my.id. SIM Madrasah adalah segmen khusus madrasah di sim-madrasah.my.id dengan tampilan khas madrasah. Sistem dan fiturnya sama."],
-                ["Berapa biayanya?", "Promo Rp148.000/bulan untuk 5 sekolah/madrasah pertama, dibayar bulanan, termasuk fitur inti operasional dan landing page premium."],
+                ["Berapa biayanya?", "Harga normal Rp248.000/bulan. Lima sekolah/madrasah pertama mendapat promo Rp148.000/bulan yang terkunci selama berlangganan tanpa putus, termasuk fitur inti operasional dan landing page premium. Tanpa coba gratis penuh: demo 10 menit, lalu bulan pertama berbayar dengan pendampingan input data. Berhenti kapan pun tanpa denda, berlaku akhir bulan yang sudah dibayar, dan data dapat diekspor sampai 30 hari setelah berhenti."],
               ].map(([tanya, jawab]) => (
                 <details key={tanya} className="group rounded-2xl bg-slate-50 ring-1 ring-slate-200/80 open:bg-white open:shadow-lg open:shadow-blue-900/5">
                   <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-bold text-slate-900 [&::-webkit-details-marker]:hidden">
